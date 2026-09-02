@@ -26,11 +26,16 @@ Contract, rule, or adapter changes require fixtures. Rule changes require positi
 
 Use concise imperative messages. Do not mix mechanical formatting with behavioral changes when avoidable.
 
-## Developer certificate / contributor agreement
+## Developer Certificate of Origin
 
-The final contribution-signoff model is not yet approved. Maintainers must choose DCO, CLA, or another policy before accepting external contributions.
+Nexus Lens uses the Developer Certificate of Origin (DCO) as its initial contribution sign-off model. External contributors must certify commits with:
+
+```bash
+git commit -s
+```
+
+Automated DCO enforcement will be enabled before the repository begins accepting outside contributions.
 
 ## Code of conduct
 
 Add an approved code of conduct before public community launch.
-

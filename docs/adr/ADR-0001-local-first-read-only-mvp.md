@@ -1,6 +1,6 @@
 # ADR-0001: Local-first, read-only MVP
 
-**Status:** Proposed  
+**Status:** Approved
 **Decision owners:** Nexus Lens maintainers
 
 ## Context
@@ -29,4 +29,3 @@ Tradeoffs:
 ## Revisit when
 
 Real users demonstrate that a local daemon or managed collector is necessary and a new threat/privacy review is complete.
-

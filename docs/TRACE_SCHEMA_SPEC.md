@@ -40,21 +40,21 @@ Every JSONL line is one event:
 
 ### Required envelope fields
 
-| Field | Type | Rule |
-|---|---|---|
-| `schemaVersion` | string | Exact supported major version required. |
-| `eventId` | string | Globally unique within the trace bundle. |
-| `traceId` | string | Groups related work across sessions/executions. |
-| `sessionId` | string | Groups one interactive or managed-agent session. |
-| `taskId` | string or null | Stable unit of requested work when known. |
-| `executionId` | string or null | One runtime attempt. |
-| `sequence` | decimal string | Non-negative monotonic source sequence; string avoids JSON precision loss. |
-| `occurredAt` | ISO 8601 UTC | Source event time. |
-| `observedAt` | ISO 8601 UTC | Adapter observation time. |
-| `source` | object | Adapter/runtime provenance. |
-| `eventType` | string | Registered standard or namespaced extension type. |
-| `dataClassification` | enum | `public`, `internal`, `confidential`, `restricted`. |
-| `payload` | object | Event-specific validated content. |
+| Field                | Type           | Rule                                                                       |
+| -------------------- | -------------- | -------------------------------------------------------------------------- |
+| `schemaVersion`      | string         | Exact supported major version required.                                    |
+| `eventId`            | string         | Globally unique within the trace bundle.                                   |
+| `traceId`            | string         | Groups related work across sessions/executions.                            |
+| `sessionId`          | string         | Groups one interactive or managed-agent session.                           |
+| `taskId`             | string or null | Stable unit of requested work when known.                                  |
+| `executionId`        | string or null | One runtime attempt.                                                       |
+| `sequence`           | decimal string | Non-negative monotonic source sequence; string avoids JSON precision loss. |
+| `occurredAt`         | ISO 8601 UTC   | Source event time.                                                         |
+| `observedAt`         | ISO 8601 UTC   | Adapter observation time.                                                  |
+| `source`             | object         | Adapter/runtime provenance.                                                |
+| `eventType`          | string         | Registered standard or namespaced extension type.                          |
+| `dataClassification` | enum           | `public`, `internal`, `confidential`, `restricted`.                        |
+| `payload`            | object         | Event-specific validated content.                                          |
 
 Optional extension fields must be placed under `extensions` and use a reverse-domain or project namespace.
 
@@ -314,4 +314,3 @@ At v1.0:
 - Minor versions add backward-compatible optional fields/event types.
 - Patch versions correct validation without changing semantics.
 - Unknown optional extension fields are preserved.
-

@@ -311,4 +311,3 @@ Recommended order:
 - Golden fixtures for each rule.
 - Negative fixtures prove a rule does not fire.
 - Rule output changes require version bump and changelog entry.
-

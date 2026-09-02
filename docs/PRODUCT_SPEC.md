@@ -73,20 +73,20 @@ Operators commonly have one or more of these gaps:
 
 ### P0 — Required for v0.1
 
-| ID | Requirement | Acceptance condition |
-|---|---|---|
-| P0-01 | JSONL import | Imports a conforming fixture and reports exact line/field errors for invalid records. |
-| P0-02 | Versioned validation | Rejects unsupported major schema versions; preserves unknown forward-compatible extension fields. |
-| P0-03 | Deterministic redaction | Produces the same redacted output for the same input/configuration; never modifies the source file. |
-| P0-04 | Derived metrics | Calculates cost, duration, request count, input/output units, retries, tool calls, fallback count, and outcome status. |
-| P0-05 | Outcome economics | Calculates cost per completed and accepted outcome when the required outcome records exist. |
-| P0-06 | Anti-pattern detection | Runs at least six explainable rules with evidence and configurable thresholds. |
-| P0-07 | Configuration comparison | Compares at least two configurations on the same benchmark cases. |
-| P0-08 | Pareto analysis | Identifies non-dominated configurations using declared quality, cost, latency, and reliability measures. |
-| P0-09 | Local JSON output | Writes a versioned analysis artifact without requiring network access. |
-| P0-10 | Local HTML output | Creates a self-contained report viewable from disk with no external CDN calls. |
-| P0-11 | Privacy-safe defaults | Prompt bodies, hidden reasoning, credentials, and full tool payloads are absent unless explicitly enabled. |
-| P0-12 | Synthetic example | Ships a small fictional trace and expected analysis snapshot. |
+| ID    | Requirement              | Acceptance condition                                                                                                   |
+| ----- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| P0-01 | JSONL import             | Imports a conforming fixture and reports exact line/field errors for invalid records.                                  |
+| P0-02 | Versioned validation     | Rejects unsupported major schema versions; preserves unknown forward-compatible extension fields.                      |
+| P0-03 | Deterministic redaction  | Produces the same redacted output for the same input/configuration; never modifies the source file.                    |
+| P0-04 | Derived metrics          | Calculates cost, duration, request count, input/output units, retries, tool calls, fallback count, and outcome status. |
+| P0-05 | Outcome economics        | Calculates cost per completed and accepted outcome when the required outcome records exist.                            |
+| P0-06 | Anti-pattern detection   | Runs at least six explainable rules with evidence and configurable thresholds.                                         |
+| P0-07 | Configuration comparison | Compares at least two configurations on the same benchmark cases.                                                      |
+| P0-08 | Pareto analysis          | Identifies non-dominated configurations using declared quality, cost, latency, and reliability measures.               |
+| P0-09 | Local JSON output        | Writes a versioned analysis artifact without requiring network access.                                                 |
+| P0-10 | Local HTML output        | Creates a self-contained report viewable from disk with no external CDN calls.                                         |
+| P0-11 | Privacy-safe defaults    | Prompt bodies, hidden reasoning, credentials, and full tool payloads are absent unless explicitly enabled.             |
+| P0-12 | Synthetic example        | Ships a small fictional trace and expected analysis snapshot.                                                          |
 
 ### P1 — Candidate for v0.2
 
@@ -190,4 +190,3 @@ The open-source project remains independently useful.
 - Whether optional local SQLite enters v0.1 or v0.2.
 - Whether prompt text support ships at all, even behind explicit opt-in.
 - Stable public schema release criteria.
-

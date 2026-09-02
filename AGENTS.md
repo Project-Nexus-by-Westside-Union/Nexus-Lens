@@ -90,4 +90,3 @@ Every coding-agent handoff states:
 - Remaining maintainer decision.
 
 Do not claim completion when required verification was not run.
-

@@ -13,20 +13,20 @@ Lens may analyze Nexus Platform events. It does not replace the Nexus Usage Ledg
 
 The current Nexus Platform contracts already contain useful source fields:
 
-| Nexus Platform concept | Lens concept |
-|---|---|
-| `tenantId` | Hashed or omitted analysis scope identifier; never public by default |
-| `taskId` | `taskId` |
-| `executionId` | `executionId` |
-| Audit `correlationId` | `traceId` or extension correlation reference |
-| Runtime usage event | `request.completed` usage fields |
-| Runtime health | Configuration/runtime reliability context |
-| Task/execution audit events | Lifecycle events |
-| Tool requested/executed/failed | Tool call events |
-| Approval events | Approval events |
-| Usage `estimatedCostMicros` | Provider/internal cost micros |
-| Usage `pricingVersion` | Lens pricing version |
-| Nexus customer credits | **Not** provider cost; omit from public trace core or use a private extension |
+| Nexus Platform concept         | Lens concept                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `tenantId`                     | Hashed or omitted analysis scope identifier; never public by default          |
+| `taskId`                       | `taskId`                                                                      |
+| `executionId`                  | `executionId`                                                                 |
+| Audit `correlationId`          | `traceId` or extension correlation reference                                  |
+| Runtime usage event            | `request.completed` usage fields                                              |
+| Runtime health                 | Configuration/runtime reliability context                                     |
+| Task/execution audit events    | Lifecycle events                                                              |
+| Tool requested/executed/failed | Tool call events                                                              |
+| Approval events                | Approval events                                                               |
+| Usage `estimatedCostMicros`    | Provider/internal cost micros                                                 |
+| Usage `pricingVersion`         | Lens pricing version                                                          |
+| Nexus customer credits         | **Not** provider cost; omit from public trace core or use a private extension |
 
 ## 3. Required distinction: internal cost vs customer credits
 
@@ -134,4 +134,3 @@ Using fictional Nexus data:
 6. Verify cost includes the failed attempt and fallback.
 7. Verify no tenant/customer content appears.
 8. Generate a local report with evidence-linked findings.
-

@@ -105,4 +105,3 @@ Rule behavior changes require:
 ## 7. Rollback
 
 Releases are immutable. A broken release is deprecated and replaced by a fixed version. Do not rewrite published packages/tags. Document schema migration or pinning guidance.
-

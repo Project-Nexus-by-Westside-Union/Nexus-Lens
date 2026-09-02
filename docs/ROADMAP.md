@@ -171,4 +171,3 @@ Ask:
 - Are quality and reliability treated as constraints on cost optimization?
 - Are new dependencies justified?
 - Does the release avoid hidden commercial lock-in?
-

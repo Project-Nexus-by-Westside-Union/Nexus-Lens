@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 **Package version:** 1.0  
-**Status:** Development baseline  
+**Status:** Active repository — Phase 0
 **Owner:** Westside Union / Project Nexus  
 **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -24,11 +24,10 @@ It is **not** another agent harness and it does not execute, control, or automat
 9. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
 10. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
-## Recommended first action
+## Current action
 
-Create a new public repository and copy this package into its root. Do not copy the private Nexus Platform source code into the public repository. Use [`ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md`](ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md) to ask Antigravity for an implementation plan and scaffold proposal before it writes production code.
+Follow the approved Phase 0/1 decisions and the reviewed plan under [`docs/plans/`](docs/plans/). Do not copy the private Nexus Platform source code, customer traces, or proprietary routing data into this repository.
 
-## Licensing gate
+## Licence
 
-Apache-2.0 is the current recommendation, not a completed legal decision. Confirm the project name, ownership, third-party licenses, contributor policy, and patent posture before publishing a `LICENSE` file or accepting external contributions. See [`LICENSE_RECOMMENDATION.md`](LICENSE_RECOMMENDATION.md).
-
+Apache-2.0 is the approved project licence. Keep the official [`LICENSE`](LICENSE) text unmodified. Exact project attribution and final name/package publication remain gated as described in [`LICENSE_RECOMMENDATION.md`](LICENSE_RECOMMENDATION.md).

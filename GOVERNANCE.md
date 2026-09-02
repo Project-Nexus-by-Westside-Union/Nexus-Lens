@@ -31,4 +31,3 @@ At least one maintainer who did not implement the change reviews public schema a
 ## Future evolution
 
 After meaningful external adoption, maintainers may propose a technical steering model. Do not promise a foundation or independent governance body before contributors and responsibilities exist.
-

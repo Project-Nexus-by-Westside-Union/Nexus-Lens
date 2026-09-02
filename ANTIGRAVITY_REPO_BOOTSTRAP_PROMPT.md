@@ -1,6 +1,6 @@
-# Antigravity Prompt — Nexus Lens Repository Bootstrap and Plan Only
+# Archived Antigravity Prompt — Repository Bootstrap and Plan Only
 
-Copy the prompt below after creating the empty repository and placing this documentation package in its root.
+**Status:** Completed historical bootstrap instruction. The current reviewed plan is under `docs/plans/`. Do not rerun this prompt as the active implementation instruction.
 
 ---
 
@@ -95,4 +95,3 @@ When the planning task is finished, report:
 Stop and wait for approval.
 
 ---
-

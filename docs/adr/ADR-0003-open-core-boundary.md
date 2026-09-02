@@ -1,6 +1,6 @@
 # ADR-0003: Standalone open-source core and commercial Nexus boundary
 
-**Status:** Proposed
+**Status:** Approved
 
 ## Context
 
@@ -16,4 +16,3 @@ Open source the neutral trace schema, validators, CLI, local report, basic adapt
 - Nexus gains a transparent interoperability layer.
 - The commercial boundary is based on managed operations and intelligence, not artificially crippled local functionality.
 - Cross-repository contracts require disciplined versioning.
-

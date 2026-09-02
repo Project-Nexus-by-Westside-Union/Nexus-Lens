@@ -151,4 +151,3 @@ Benchmark comparison is ready for v0.1 only when:
 - Repeated runs produce stable aggregate calculations.
 - Incomplete or mismatched case sets are rejected.
 - Pareto results have unit and golden tests.
-

@@ -74,4 +74,3 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 ## Project status
 
 Design and repository bootstrap. No production release has been approved.
-

@@ -26,17 +26,17 @@ Nexus Lens processes potentially sensitive operational traces. Its default postu
 
 ## 3. Threat model summary
 
-| Threat | Control |
-|---|---|
-| Malicious JSONL causes resource exhaustion | Streaming parser, size/field/depth limits, bounded diagnostics. |
-| Trace injects script into HTML report | Context-aware escaping, no raw HTML from input, strict CSP. |
-| Secrets are copied into normalized output | Built-in secret patterns, allowlisted content fields, fail-closed scan. |
-| Adapter reads unexpected files | Explicit paths, no recursive discovery by default, path boundary checks. |
-| Dependency executes install-time code | Lockfile, dependency review, minimized dependencies, provenance checks. |
-| Report calls external resources | Inline assets, CSP denying network, automated no-fetch test. |
-| Conflicting duplicate events hide tampering | Stable event IDs/digests; conflicting duplicates fail analysis. |
-| Missing data is treated as zero | Completeness profile and unavailable metrics. |
-| Recommendation is treated as applied change | `autoApplied: false`; no mutation APIs in v0.1. |
+| Threat                                      | Control                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| Malicious JSONL causes resource exhaustion  | Streaming parser, size/field/depth limits, bounded diagnostics.          |
+| Trace injects script into HTML report       | Context-aware escaping, no raw HTML from input, strict CSP.              |
+| Secrets are copied into normalized output   | Built-in secret patterns, allowlisted content fields, fail-closed scan.  |
+| Adapter reads unexpected files              | Explicit paths, no recursive discovery by default, path boundary checks. |
+| Dependency executes install-time code       | Lockfile, dependency review, minimized dependencies, provenance checks.  |
+| Report calls external resources             | Inline assets, CSP denying network, automated no-fetch test.             |
+| Conflicting duplicate events hide tampering | Stable event IDs/digests; conflicting duplicates fail analysis.          |
+| Missing data is treated as zero             | Completeness profile and unavailable metrics.                            |
+| Recommendation is treated as applied change | `autoApplied: false`; no mutation APIs in v0.1.                          |
 
 ## 4. Data minimization
 
@@ -125,4 +125,3 @@ Before v0.1:
 - Malformed and oversized JSONL tests pass.
 - Dependency and license review passes.
 - Security contact is configured.
-

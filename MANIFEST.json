@@ -30,7 +30,7 @@
   ],
   "implementationHandoff": "ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md",
   "syntheticExample": "examples/traces/sample-session.jsonl",
-  "licenseStatus": "Apache-2.0 recommended; legal and ownership approval required before adding LICENSE",
+  "licenseStatus": "Apache-2.0 approved; official LICENSE text present and must remain unmodified",
   "networkDefault": "disabled",
   "telemetryDefault": "disabled"
 }

@@ -143,4 +143,3 @@ Command and package names remain subject to naming review.
 ## 10. Documentation rule
 
 The spec is not decorative. Update documentation, schema fixtures, tests, and changelog together whenever a public behavior changes.
-

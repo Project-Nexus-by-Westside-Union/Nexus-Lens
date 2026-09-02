@@ -6,7 +6,7 @@ No production release exists yet. Supported-version details will be published wi
 
 ## Reporting a vulnerability
 
-Before the repository becomes public, Westside Union must configure a private security-reporting address or platform advisory process. Do not report vulnerabilities that expose trace data, credentials, or private customer information in a public issue.
+Use GitHub Private Vulnerability Reporting for this repository. Do not report vulnerabilities that expose trace data, credentials, or private customer information in a public issue. A monitored security email may be added after Westside Union confirms the address.
 
 Include:
 
@@ -30,4 +30,3 @@ If a secret or private trace is committed:
 ## Security design
 
 See `docs/PRIVACY_AND_SECURITY.md` for required local-first, redaction, report-safety, and supply-chain controls.
-

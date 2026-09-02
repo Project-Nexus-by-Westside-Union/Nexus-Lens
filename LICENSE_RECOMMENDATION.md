@@ -1,30 +1,23 @@
-# Nexus Lens License Recommendation
+# Nexus Lens Licence Decision
 
-## Recommendation
+## Decision
 
-Use **Apache License 2.0** for the open-source repository, subject to Westside Union’s legal approval.
+Nexus Lens uses the **Apache License 2.0**.
 
-Why it fits:
+The root `LICENSE` file contains the official Apache 2.0 text and must remain unmodified. The example `Copyright [yyyy] [name of copyright owner]` in its appendix is part of that official text.
 
-- Permissive commercial and private use.
-- Explicit patent grant and patent-termination terms.
-- Common for infrastructure and interoperability projects.
-- Supports broad adapter and tooling adoption.
+## Project attribution
 
-## Approval checklist
+A project-specific `NOTICE` file or source-file SPDX/copyright headers may be added after Westside Union confirms the exact legal copyright-holder wording. Do not invent the entity name.
 
-Before adding `LICENSE`:
+## Publication gates
 
-- Confirm Westside Union owns the contributed code.
-- Confirm the “Nexus Lens” name and packages do not conflict with another project or trademark.
-- Review every copied or generated third-party dependency/asset license.
-- Choose DCO vs CLA.
-- Define trademark usage separately from source-code permission.
-- Confirm public schema and fixtures contain no proprietary/customer material.
+Before publishing packages or accepting external contributions:
 
-## Important boundary
+- Confirm the final product and package names.
+- Review third-party dependency and asset licences.
+- Enable DCO enforcement.
+- Confirm trademark usage separately from source-code permission.
+- Verify public fixtures contain no customer or proprietary material.
 
-An Apache-2.0 public implementation does not require Westside Union to publish private Nexus Platform code, proprietary routing algorithms, customer telemetry, or managed-service infrastructure.
-
-This document is a product/engineering recommendation, not legal advice or a substitute for an actual `LICENSE` file.
-
+This file records the engineering governance decision. The root `LICENSE` file contains the actual licence terms.

@@ -1,6 +1,6 @@
 # ADR-0002: Neutral, versioned trace contract
 
-**Status:** Proposed
+**Status:** Approved
 
 ## Context
 
@@ -22,4 +22,3 @@ Create a public canonical JSONL event contract with explicit schema versions. Ru
 - Use one runtime’s native trace as canonical.
 - Parse source logs directly inside analyzer rules.
 - Require OpenTelemetry as the only input before the MVP proves the event model.
-
