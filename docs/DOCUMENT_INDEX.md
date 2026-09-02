@@ -1,0 +1,39 @@
+# Nexus Lens Document Index
+
+| Document | Purpose | Owner | Status |
+|---|---|---|---|
+| `START_HERE.md` | Repository entry point and reading order | Product + Engineering | Current |
+| `README.md` | Public project overview | Product | Draft for v0.1 |
+| `docs/PRODUCT_SPEC.md` | Product scope, requirements, and acceptance criteria | Product | Baseline |
+| `docs/SYSTEM_ARCHITECTURE.md` | Components, data flow, package boundaries, and technology choices | Architecture | Baseline |
+| `docs/TRACE_SCHEMA_SPEC.md` | Canonical event model and compatibility contract | Architecture | Baseline |
+| `docs/ANALYSIS_ENGINE_SPEC.md` | Derived metrics, anti-pattern rules, and recommendations | Engineering + Data | Baseline |
+| `docs/BENCHMARKING_SPEC.md` | Workload benchmark format and Pareto evaluation | Engineering + Evaluation | Baseline |
+| `docs/PRIVACY_AND_SECURITY.md` | Threat boundaries, redaction, and safe defaults | Security | Baseline |
+| `docs/TESTING_AND_RELEASE.md` | Test strategy, fixtures, versioning, and release gates | Engineering | Baseline |
+| `docs/ROADMAP.md` | Milestones, sequencing, and exit criteria | Product + Engineering | Baseline |
+| `docs/NEXUS_PLATFORM_INTEGRATION.md` | Open-source/commercial boundary and contract mapping | Nexus Architecture | Baseline |
+| `docs/REPOSITORY_AND_BUILD_GUIDE.md` | Recommended monorepo and development workflow | Engineering | Baseline |
+| `docs/adr/ADR-0001-local-first-read-only-mvp.md` | Decision: local-first, read-only initial product | Architecture | Proposed |
+| `docs/adr/ADR-0002-neutral-versioned-trace-contract.md` | Decision: neutral versioned trace schema | Architecture | Proposed |
+| `docs/adr/ADR-0003-open-core-boundary.md` | Decision: standalone OSS and commercial boundary | Product + Architecture | Proposed |
+| `AGENTS.md` | Non-negotiable rules for coding agents | Engineering Governance | Current |
+| `CONTRIBUTING.md` | Contribution workflow and review expectations | Maintainers | Draft |
+| `SECURITY.md` | Vulnerability reporting and sensitive-data guidance | Security | Draft |
+| `GOVERNANCE.md` | Maintainer and decision model | Maintainers | Draft |
+| `LICENSE_RECOMMENDATION.md` | Licensing recommendation and approval gates | Legal + Product | Recommendation |
+| `ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md` | Safe first prompt for repository creation | Engineering | Ready |
+
+## Source hierarchy
+
+When implementation details conflict, use this order:
+
+1. Approved ADRs.
+2. `AGENTS.md` non-negotiable rules.
+3. `TRACE_SCHEMA_SPEC.md` for public compatibility behavior.
+4. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
+5. `SYSTEM_ARCHITECTURE.md` for internal structure.
+6. Roadmap and build guides.
+
+Do not silently resolve a conflict by choosing the easiest implementation. Record a new ADR or request a maintainer decision.
+

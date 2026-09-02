@@ -1,0 +1,174 @@
+# Nexus Lens Development Roadmap
+
+**Roadmap type:** Milestone and evidence based  
+**Rule:** Do not commit calendar dates until maintainers confirm staffing and availability.
+
+## North star
+
+Make agent efficiency inspectable across runtimes by connecting provider/internal cost to accepted outcomes, reliability, latency, and human correction—without requiring operators to upload private traces.
+
+## Phase 0 — Repository and decisions
+
+### Scope
+
+- Confirm product/repository/package name.
+- Approve licensing and contribution model.
+- Create monorepo scaffold and CI.
+- Approve ADR-0001 through ADR-0003.
+- Establish source formatting, linting, typecheck, test, and release conventions.
+- Define public security contact.
+
+### Exit criteria
+
+- Clean repository with required root documents.
+- `pnpm check` runs on an empty/minimal scaffold.
+- No production analyzer code before the trace schema review.
+- License and third-party policy approved.
+
+## Phase 1 — Neutral trace vertical slice (v0.0.x)
+
+### Scope
+
+- Implement canonical trace envelope and initial standard events.
+- Implement explicit JSON serializers/parsers.
+- Build streaming JSONL validator.
+- Add deterministic redaction.
+- Ship synthetic valid, invalid, sensitive, and incomplete fixtures.
+- Implement `lens validate` and `lens redact`.
+
+### Demonstration
+
+```text
+synthetic runtime export
+-> canonical JSONL
+-> validation diagnostics
+-> redacted JSONL
+```
+
+### Exit criteria
+
+- Contract tests cover every initial event.
+- Invalid major versions and conflicting duplicates fail.
+- Secret and HTML-injection fixtures are safe.
+- Identical inputs produce identical normalized output.
+
+## Phase 2 — Analysis and local report MVP (v0.1.0)
+
+### Scope
+
+- Implement session/task/execution reduction.
+- Calculate core operational and outcome metrics.
+- Implement at least six standard anti-pattern rules.
+- Generate versioned `analysis.json`.
+- Build self-contained local HTML report.
+- Add `lens analyze`, `lens report`, and `lens doctor`.
+- Add no-network and large-file integration tests.
+
+### Demonstration
+
+```text
+neutral trace
+-> local analysis
+-> evidence-linked findings
+-> private self-contained HTML report
+```
+
+### Exit criteria
+
+- P0 product requirements pass.
+- Findings are deterministic and evidence-linked.
+- Missing outcomes/pricing remain unavailable rather than zero.
+- Report opens offline and makes zero network requests.
+- Public fixtures and documentation contain no private Nexus/customer data.
+
+## Phase 3 — Benchmark and configuration comparison (v0.2.0)
+
+### Scope
+
+- Implement benchmark suite validator.
+- Support result import for at least two configurations.
+- Add quality/cost/latency/reliability comparison.
+- Implement Pareto frontier.
+- Add human-correction-aware unit economics.
+- Ship a fictional public benchmark suite.
+
+### Exit criteria
+
+- Case-set mismatches fail.
+- Pareto calculations pass golden tests.
+- Reports show sample size and uncertainty.
+- No single “best” configuration is asserted when tradeoffs remain.
+
+## Phase 4 — Runtime adapters (v0.3.x)
+
+### Sequence
+
+1. Neutral JSONL reference adapter.
+2. OpenAI-compatible/provider trace adapter where stable documented exports exist.
+3. OpenClaw adapter.
+4. Hermes Agent adapter.
+5. Pi adapter.
+
+### Adapter gate
+
+An adapter ships only when:
+
+- Its source format is documented or fixture-permitted.
+- It has a license/provenance review.
+- It passes adapter conformance tests.
+- Unsupported data is disclosed.
+- It does not require customer credentials for offline export parsing.
+
+## Phase 5 — Workflow integration and real-time local guidance (v0.4+)
+
+Potential scope:
+
+- OpenTelemetry mapping.
+- CI report/SARIF export.
+- Baseline regression detection.
+- Optional local index.
+- Real-time local findings from streaming traces.
+- Human-approved recommendation export.
+
+Automatic remediation remains outside the open-source analyzer unless separately approved through an ADR and protected by explicit user authorization.
+
+## Commercial Nexus integration track
+
+This track occurs in the private Nexus Platform repository and must not block the standalone open-source tool:
+
+1. Map Nexus usage/audit/runtime events to the public trace schema.
+2. Run Lens analysis locally against synthetic Nexus traces.
+3. Add private tenant-scoped collection and report ingestion.
+4. Add human-reviewed routing recommendations.
+5. Add automatic routing/enforcement only after measured safety and outcome gates.
+
+## Deferred ideas
+
+- Fleet-wide hosted observability.
+- Proprietary outcome graph.
+- Automated skill improvement.
+- Context graph.
+- Autonomous route/model switching.
+- Marketplace for rule/adapter packages.
+
+Deferral prevents the public repository from becoming another broad control plane before the neutral trace and analysis contract prove useful.
+
+## Release naming
+
+- `0.0.x`: trace/scaffold experiments.
+- `0.1.0`: local analyzer + report MVP.
+- `0.2.0`: benchmark comparison.
+- `0.3.x`: adapters.
+- `1.0.0`: stable trace/report contracts and published compatibility policy.
+
+## Go/no-go review at each phase
+
+Ask:
+
+- Does this phase remain useful without Nexus Platform?
+- Does it preserve local-first privacy?
+- Is the finding/outcome evidence inspectable?
+- Are quality and reliability treated as constraints on cost optimization?
+- Are new dependencies justified?
+- Does the release avoid hidden commercial lock-in?
+

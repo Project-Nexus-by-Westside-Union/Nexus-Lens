@@ -1,0 +1,128 @@
+# Nexus Lens Privacy and Security Specification
+
+**Status:** Required baseline  
+**Scope:** Local CLI, adapters, analysis artifacts, and local HTML report
+
+## 1. Security posture
+
+Nexus Lens processes potentially sensitive operational traces. Its default posture is:
+
+- Local processing.
+- No outbound network calls.
+- No telemetry.
+- No automatic trace discovery outside explicit paths.
+- No raw prompt, hidden reasoning, credentials, or full tool payload storage.
+- Fail closed when redaction or validation cannot establish safe output.
+
+## 2. Protected assets
+
+- Provider and runtime credentials.
+- Customer/business data in prompts and tool results.
+- Personal identifiers.
+- Source code, repository paths, and internal system names.
+- Pricing and internal provider cost.
+- Benchmark cases derived from private work.
+- Trace integrity and analysis provenance.
+
+## 3. Threat model summary
+
+| Threat | Control |
+|---|---|
+| Malicious JSONL causes resource exhaustion | Streaming parser, size/field/depth limits, bounded diagnostics. |
+| Trace injects script into HTML report | Context-aware escaping, no raw HTML from input, strict CSP. |
+| Secrets are copied into normalized output | Built-in secret patterns, allowlisted content fields, fail-closed scan. |
+| Adapter reads unexpected files | Explicit paths, no recursive discovery by default, path boundary checks. |
+| Dependency executes install-time code | Lockfile, dependency review, minimized dependencies, provenance checks. |
+| Report calls external resources | Inline assets, CSP denying network, automated no-fetch test. |
+| Conflicting duplicate events hide tampering | Stable event IDs/digests; conflicting duplicates fail analysis. |
+| Missing data is treated as zero | Completeness profile and unavailable metrics. |
+| Recommendation is treated as applied change | `autoApplied: false`; no mutation APIs in v0.1. |
+
+## 4. Data minimization
+
+Required default metadata may include counts, timing, status, model/runtime identifiers, content sizes, digests, and outcome labels.
+
+Excluded by default:
+
+- Prompt and completion bodies.
+- Tool arguments/results.
+- Source code.
+- Chat messages.
+- Environment variables.
+- HTTP headers.
+- Email addresses, phone numbers, customer names, and account IDs.
+
+Adapters should derive sizes/digests at source and discard content before emitting canonical events when possible.
+
+## 5. Redaction pipeline
+
+Order:
+
+1. Parse source record within limits.
+2. Select allowed fields for the adapter event type.
+3. Remove known credential fields.
+4. Apply secret-pattern scan.
+5. Hash configured identifiers with a local per-analysis salt.
+6. Apply operator denylist/allowlist.
+7. Validate canonical event.
+8. Emit redaction summary.
+
+Redaction rules and salt handling are versioned. The report may state counts/categories removed but never reveal matched values.
+
+## 6. Report security
+
+- Self-contained HTML; no CDN, remote font, analytics, image, or script.
+- Strict Content Security Policy.
+- Escape all trace-derived text.
+- No `dangerouslySetInnerHTML` for untrusted content.
+- No clickable `file://` or custom scheme created from trace input.
+- Long content truncated with safe local evidence reference.
+- Default report excludes event payload bodies.
+
+## 7. Optional networked adapters
+
+Network access is out of scope for the neutral JSONL MVP. Later networked adapters must:
+
+- Be separate packages.
+- Declare endpoints and data fields.
+- Require explicit CLI flag and configuration.
+- Use least-privilege credentials.
+- Never write credentials to analysis or report artifacts.
+- Provide timeouts, retries, and certificate validation.
+- Pass a security review before release.
+
+## 8. Retention and deletion
+
+Nexus Lens does not manage source-trace retention. It must:
+
+- Tell the operator which output files it created.
+- Support a single command to list derived artifacts.
+- Avoid hidden caches in v0.1.
+- Make derived files safely removable without affecting the source trace.
+- Document optional local index retention if SQLite is introduced.
+
+## 9. Supply-chain controls
+
+- Commit lockfiles.
+- Pin CI actions to immutable commits where practical.
+- Run dependency, license, and secret scans.
+- Generate an SBOM for releases.
+- Sign release artifacts when release infrastructure is ready.
+- Do not accept generated adapters without tests and license provenance.
+
+## 10. Vulnerability response
+
+See root `SECURITY.md`. Do not request public issues for unreleased vulnerabilities or leaked trace data. Maintainers should define a private security contact before the repository becomes public.
+
+## 11. Security release gates
+
+Before v0.1:
+
+- HTML injection fixtures pass.
+- Secret fixtures are removed or analysis fails closed.
+- No-network test passes in CLI and report generation.
+- Path traversal tests pass.
+- Malformed and oversized JSONL tests pass.
+- Dependency and license review passes.
+- Security contact is configured.
+

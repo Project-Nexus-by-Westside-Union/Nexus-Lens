@@ -1,0 +1,77 @@
+# Nexus Lens
+
+> Open-source observability and efficiency analysis for AI agents.
+
+Nexus Lens helps developers and operators understand whether an AI-agent workflow is delivering useful outcomes efficiently. It reads execution traces from different agent runtimes, normalizes them into one portable format, and produces a local report covering cost, latency, reliability, retries, tool use, corrections, fallbacks, and completed outcomes.
+
+## Why it exists
+
+Agent teams often measure provider tokens or total spend without knowing which work actually completed, which runtime performed best, where repeated context created waste, or when an expensive configuration improved quality enough to justify itself.
+
+Nexus Lens changes the unit of analysis from **tokens consumed** to **accepted work completed under the required quality and policy constraints**.
+
+## Initial product promise
+
+```text
+Runtime trace
+    -> neutral Nexus trace
+    -> local deterministic analysis
+    -> private HTML/JSON report
+    -> human-reviewed recommendation
+```
+
+## MVP capabilities
+
+- Import neutral JSONL traces.
+- Validate and version trace records.
+- Redact configured sensitive fields before analysis.
+- Calculate session, request, execution, task, and outcome metrics.
+- Detect common efficiency anti-patterns using explainable rules.
+- Compare configurations across cost, quality, latency, and reliability.
+- Identify the non-dominated/Pareto-efficient configurations.
+- Generate a self-contained local HTML report and machine-readable JSON result.
+- Support adapter packages without making any runtime a core dependency.
+
+## Explicit non-goals for v0.1
+
+- Running agent tasks.
+- Acting as a model proxy or agent gateway.
+- Automatically changing production routing.
+- Uploading raw prompts or customer content.
+- Replacing provider billing records.
+- Building a hosted multi-tenant control plane.
+- Reproducing Uber’s internal software factory, context graph, dashboards, code, or assets.
+
+## Planned command-line experience
+
+```bash
+pnpm lens import ./traces/session.jsonl --out ./.lens/normalized.jsonl
+pnpm lens analyze ./.lens/normalized.jsonl --out ./.lens/analysis.json
+pnpm lens report ./.lens/analysis.json --out ./.lens/report.html
+pnpm lens benchmark ./benchmarks/review-workload.yaml --out ./.lens/benchmark.json
+```
+
+The exact executable name remains provisional until naming review is complete.
+
+## Relationship to Project Nexus
+
+Nexus Lens is designed to stand alone as an open-source tool. It can also provide a public telemetry and analysis foundation for the commercial Nexus Platform.
+
+The open-source project owns the neutral trace specification, local CLI, local reports, basic adapters, benchmark runner, and explainable recommendations. The commercial Nexus Platform may add hosted fleet management, tenant controls, automatic policy enforcement, automatic routing, proprietary outcome intelligence, and managed remediation.
+
+No open-source deployment should require a Nexus subscription.
+
+## Design inspiration and attribution
+
+The methodology is informed by Uber Engineering’s article [“Running a Software Factory Efficiently at Uber Scale”](https://www.uber.com/ca/en/blog/efficient-software-factory/), particularly its focus on decomposing cost, evaluating outcome-denominated efficiency, benchmarking real workloads, comparing configurations across quality and cost, and identifying session-level waste patterns.
+
+Nexus Lens is an independent implementation. Do not copy Uber source code, article text, internal metrics, diagrams, visual assets, or trademarks.
+
+## Documentation
+
+See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete development documentation set.
+
+## Project status
+
+Design and repository bootstrap. No production release has been approved.
+

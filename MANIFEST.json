@@ -1,0 +1,36 @@
+{
+  "package": "Project_Nexus_Lens_Development_Package_v1",
+  "version": "1.0",
+  "generatedDate": "2026-09-01",
+  "productNameStatus": "provisional",
+  "purpose": "Repository-ready development specifications for the proposed open-source Nexus Lens tool",
+  "primaryDocuments": [
+    "START_HERE.md",
+    "README.md",
+    "AGENTS.md",
+    "docs/PRODUCT_SPEC.md",
+    "docs/SYSTEM_ARCHITECTURE.md",
+    "docs/TRACE_SCHEMA_SPEC.md",
+    "docs/ANALYSIS_ENGINE_SPEC.md",
+    "docs/BENCHMARKING_SPEC.md",
+    "docs/PRIVACY_AND_SECURITY.md",
+    "docs/TESTING_AND_RELEASE.md",
+    "docs/ROADMAP.md",
+    "docs/NEXUS_PLATFORM_INTEGRATION.md",
+    "docs/REPOSITORY_AND_BUILD_GUIDE.md"
+  ],
+  "governanceDocuments": [
+    "CONTRIBUTING.md",
+    "GOVERNANCE.md",
+    "SECURITY.md",
+    "LICENSE_RECOMMENDATION.md",
+    "docs/adr/ADR-0001-local-first-read-only-mvp.md",
+    "docs/adr/ADR-0002-neutral-versioned-trace-contract.md",
+    "docs/adr/ADR-0003-open-core-boundary.md"
+  ],
+  "implementationHandoff": "ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md",
+  "syntheticExample": "examples/traces/sample-session.jsonl",
+  "licenseStatus": "Apache-2.0 recommended; legal and ownership approval required before adding LICENSE",
+  "networkDefault": "disabled",
+  "telemetryDefault": "disabled"
+}

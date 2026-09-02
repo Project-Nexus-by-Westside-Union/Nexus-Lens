@@ -1,0 +1,108 @@
+# Nexus Lens Testing and Release Specification
+
+## 1. Test layers
+
+### Unit
+
+- Decimal/bigint serialization.
+- Version parsing.
+- Redaction strategies.
+- Metric reducers.
+- Every standard rule: positive, negative, boundary, missing-data cases.
+- Pareto dominance calculations.
+
+### Contract
+
+- Valid fixture per event type.
+- Invalid required field.
+- Unsupported major version.
+- Forward-compatible extension preservation.
+- Duplicate and conflicting event behavior.
+- Adapter conformance suite.
+
+### Integration
+
+- JSONL -> redaction -> analysis JSON.
+- Analysis JSON -> self-contained HTML.
+- Full CLI exit codes and diagnostics.
+- Incomplete trace behavior.
+- Missing pricing/outcome behavior.
+- Large streaming fixture.
+
+### Security
+
+- Secret patterns.
+- HTML/script injection.
+- Path traversal.
+- Oversized/deep JSON.
+- Malformed UTF-8 where supported.
+- Symlink/path-boundary behavior.
+- No-network report verification.
+
+### Snapshot/golden
+
+- Stable analysis JSON from fixed fixtures.
+- Stable finding IDs and evidence references.
+- Expected report model.
+
+Avoid brittle full-HTML snapshots; test meaningful structure, accessibility, CSP, and absence of remote URLs.
+
+## 2. Synthetic fixture matrix
+
+At minimum:
+
+1. Clean completed session.
+2. Completed but missing outcome.
+3. Failed primary + successful fallback.
+4. Retry loop.
+5. Large tool schema with mostly unused tools.
+6. Large repeated tool result.
+7. Cache hit and cache-expiry pattern.
+8. Low-cost result requiring material human correction.
+9. Unpriced usage.
+10. Secret and HTML injection attempt.
+11. Conflicting duplicate event.
+12. Partial/out-of-order trace.
+
+## 3. Coverage expectations
+
+Coverage percentage alone is not a release gate. Required behaviors and negative cases must be present. Critical schema, redaction, monetary arithmetic, and security branches require explicit tests.
+
+## 4. Release artifacts
+
+- CLI package/binaries as supported.
+- NPM packages for public contracts/adapters if approved.
+- Source archive.
+- SBOM.
+- Checksums.
+- Signed provenance when infrastructure is ready.
+- Changelog and migration notes.
+- Fixture compatibility report.
+
+## 5. Versioning
+
+Project package versions use semantic versioning. Public artifact schemas have their own version IDs and compatibility policy. A package patch release must not silently change rule semantics or schema meaning.
+
+Rule behavior changes require:
+
+- Rule-version bump.
+- Fixture updates.
+- Changelog entry.
+- Explanation of expected finding changes.
+
+## 6. v0.1 release gate
+
+- All P0 product requirements pass.
+- All required security gates pass.
+- `pnpm check` passes from a clean clone.
+- The synthetic example works offline.
+- Report makes no external requests.
+- No secrets or private Nexus/customer data are present.
+- License and security contact are approved.
+- At least one maintainer other than the implementing agent reviews public contracts.
+- Known limitations are documented.
+
+## 7. Rollback
+
+Releases are immutable. A broken release is deprecated and replaced by a fixed version. Do not rewrite published packages/tags. Document schema migration or pinning guidance.
+
