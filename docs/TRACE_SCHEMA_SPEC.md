@@ -1,7 +1,7 @@
 # Nexus Lens Trace Schema Specification
 
 **Schema ID:** `lens.trace.v0.1`  
-**Status:** Draft  
+**Status:** Pre-stable contract; Batch 1 subset implemented
 **Compatibility:** Pre-stable; breaking changes allowed until v1.0 with migration notes
 
 ## 1. Purpose
@@ -60,6 +60,19 @@ Optional extension fields must be placed under `extensions` and use a reverse-do
 
 ## 3. Standard event types
 
+The registry below describes the intended v0.1 contract. The initial `@nexus-lens/trace-schema`
+implementation recognizes exactly these six events:
+
+1. `session.started`
+2. `request.completed`
+3. `tool.call_completed`
+4. `execution.completed`
+5. `result.accepted`
+6. `outcome.recorded`
+
+Other registry entries remain reserved and are rejected by the initial strict parser until their
+payload contracts, fixtures, and migration notes are implemented.
+
 ### Lifecycle
 
 - `trace.started`
@@ -109,6 +122,37 @@ Optional extension fields must be placed under `extensions` and use a reverse-do
 - `result.rejected`
 - `outcome.recorded`
 
+### Initial payload contracts
+
+All six initial payloads are strict objects. Unknown canonical payload fields are rejected rather
+than silently retained.
+
+| Event                 | Required payload fields                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session.started`     | `sessionClass`: `interactive`, `managed`, `scheduled`, or `batch`                                                                                                                                                   |
+| `request.completed`   | `provider`, `model`, `requestClass`, `inputUnits`, `outputUnits`, `cachedInputUnits`, `reasoningUnits`, `durationMs`, `finishReason`; optional cost triplet described below                                         |
+| `tool.call_completed` | `toolId`, `callId`, `operation`, `durationMs`, `requestBytes`, `responseBytes`, `success`, `contentStored`; `resultRows` and `contentDigest` are optional                                                           |
+| `execution.completed` | `status` equal to `completed`, and `durationMs`                                                                                                                                                                     |
+| `result.accepted`     | `resultId`, `acceptedBy` (`human`, `customer`, `operator`, or `policy`), and `correctionRequired`                                                                                                                   |
+| `outcome.recorded`    | `outcomeType`, `status`, exact-decimal `value`, `unit`, `qualityScore`, `qualityScale` equal to `0_to_1`, `evidenceRefs`, and `grader` containing `type` (`human`, `automated`, or `hybrid`) plus bounded `version` |
+
+Initial boundary limits are centralized in `packages/trace-schema/src/limits.ts`:
+
+| Value class                     |           Limit |
+| ------------------------------- | --------------: |
+| IDs and enum-like names         | 128 UTF-8 bytes |
+| Versions and reason strings     | 256 UTF-8 bytes |
+| Numeric strings                 | 128 UTF-8 bytes |
+| Extension keys                  | 128 UTF-8 bytes |
+| Individual extension strings    |    64 KiB UTF-8 |
+| Extension nesting               |       32 levels |
+| Traversed extension items       |           4,096 |
+| Evidence references per outcome |             256 |
+
+Operational identifiers use a conservative machine-safe character set and reject markup. Adapter
+versions require SemVer. External `runtimeVersion` values are bounded strings and deliberately do
+not require SemVer.
+
 ## 4. Usage and monetary representation
 
 Never use binary floating-point values for money or large unit counts.
@@ -141,6 +185,9 @@ Rules:
 - `pricingVersion` is required when estimated cost is present.
 - Missing pricing remains missing; do not replace it with zero.
 - Provider-native token categories may appear under a namespaced extension.
+- `currency` and `pricingVersion` are both required when `estimatedCostMicros` exists and are both
+  omitted when provider cost is unavailable.
+- Explicit `"estimatedCostMicros": "0"` is valid and remains distinct from an unavailable cost.
 
 ## 5. Context and cache events
 
@@ -188,12 +235,14 @@ Values may be provider-reported, adapter-estimated, or unavailable. `measurement
     "resultRows": "50",
     "success": true,
     "contentStored": false,
-    "contentDigest": "sha256:..."
+    "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   }
 }
 ```
 
 The default trace stores metadata, sizes, digests, status, and timing—not full arguments/results. Secret-bearing environment variables and authorization headers are prohibited.
+`contentDigest`, when present, is either `sha256:` or `hmac-sha256:` followed by exactly 64 lowercase
+hexadecimal characters. It remains subject to the confidentiality restrictions described above.
 
 ## 7. Route, fallback, retry, and approval events
 

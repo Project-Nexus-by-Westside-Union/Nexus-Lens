@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 **Package version:** 1.0  
-**Status:** Active repository — Phase 0
+**Status:** Active repository — Phase 1, Batch 1 implemented locally
 **Owner:** Westside Union / Project Nexus  
 **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_tool_001",
+  "traceId": "trc_fixture_001",
+  "sessionId": "ses_fixture_001",
+  "taskId": "tsk_fixture_001",
+  "executionId": "exe_fixture_001",
+  "parentExecutionId": null,
+  "sequence": "3",
+  "occurredAt": "2026-09-01T12:00:04.300Z",
+  "observedAt": "2026-09-01T12:00:04.310Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "1.0.0"
+  },
+  "eventType": "tool.call_completed",
+  "dataClassification": "internal",
+  "payload": {
+    "toolId": "fictional.records.lookup",
+    "callId": "call_fixture_001",
+    "operation": "read",
+    "durationMs": "420",
+    "requestBytes": "180",
+    "responseBytes": "1250",
+    "resultRows": "4",
+    "success": true,
+    "contentStored": false,
+    "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

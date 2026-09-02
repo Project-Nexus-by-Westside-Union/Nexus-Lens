@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_request_zero",
+  "traceId": "trc_fixture_002",
+  "sessionId": "ses_fixture_002",
+  "taskId": "tsk_fixture_002",
+  "executionId": "exe_fixture_002",
+  "parentExecutionId": null,
+  "sequence": "2",
+  "occurredAt": "2026-09-01T13:00:01Z",
+  "observedAt": "2026-09-01T13:00:01.010Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "local-build-7"
+  },
+  "eventType": "request.completed",
+  "dataClassification": "internal",
+  "payload": {
+    "provider": "local",
+    "model": "fictional-local-model",
+    "requestClass": "primary",
+    "inputUnits": "50",
+    "outputUnits": "10",
+    "cachedInputUnits": "0",
+    "reasoningUnits": "0",
+    "durationMs": "300",
+    "estimatedCostMicros": "0",
+    "currency": "CAD",
+    "pricingVersion": "local-capacity-2026-09",
+    "finishReason": "complete"
+  }
+}

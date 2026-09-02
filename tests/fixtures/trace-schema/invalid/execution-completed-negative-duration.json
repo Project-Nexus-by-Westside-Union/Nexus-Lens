@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_invalid_execution",
+  "traceId": "trc_invalid",
+  "sessionId": "ses_invalid",
+  "taskId": "tsk_invalid",
+  "executionId": "exe_invalid",
+  "parentExecutionId": null,
+  "sequence": "4",
+  "occurredAt": "2026-09-01T12:00:03Z",
+  "observedAt": "2026-09-01T12:00:03Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "1"
+  },
+  "eventType": "execution.completed",
+  "dataClassification": "internal",
+  "payload": {
+    "status": "completed",
+    "durationMs": "-1"
+  }
+}

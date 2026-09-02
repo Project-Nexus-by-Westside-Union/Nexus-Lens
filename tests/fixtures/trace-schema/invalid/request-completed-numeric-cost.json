@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_invalid_request",
+  "traceId": "trc_invalid",
+  "sessionId": "ses_invalid",
+  "taskId": "tsk_invalid",
+  "executionId": "exe_invalid",
+  "parentExecutionId": null,
+  "sequence": "2",
+  "occurredAt": "2026-09-01T12:00:01Z",
+  "observedAt": "2026-09-01T12:00:01Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "1"
+  },
+  "eventType": "request.completed",
+  "dataClassification": "internal",
+  "payload": {
+    "provider": "fictional-provider",
+    "model": "fictional-model",
+    "requestClass": "primary",
+    "inputUnits": "1",
+    "outputUnits": "1",
+    "cachedInputUnits": "0",
+    "reasoningUnits": "0",
+    "durationMs": "1",
+    "estimatedCostMicros": 0,
+    "currency": "USD",
+    "pricingVersion": "fixture",
+    "finishReason": "complete"
+  }
+}

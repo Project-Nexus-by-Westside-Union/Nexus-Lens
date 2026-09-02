@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_invalid_result",
+  "traceId": "trc_invalid",
+  "sessionId": "ses_invalid",
+  "taskId": "tsk_invalid",
+  "executionId": "exe_invalid",
+  "parentExecutionId": null,
+  "sequence": "5",
+  "occurredAt": "2026-09-01T12:00:04Z",
+  "observedAt": "2026-09-01T12:00:04Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "1"
+  },
+  "eventType": "result.accepted",
+  "dataClassification": "internal",
+  "payload": {
+    "resultId": "res_invalid",
+    "acceptedBy": "human",
+    "correctionRequired": false,
+    "acceptedText": "This field must not survive."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "lens.trace.v0.1",
+  "eventId": "evt_session_extensions",
+  "traceId": "trc_fixture_005",
+  "sessionId": "ses_fixture_005",
+  "taskId": null,
+  "executionId": null,
+  "parentExecutionId": null,
+  "sequence": "1",
+  "occurredAt": "2026-09-01T16:00:00Z",
+  "observedAt": "2026-09-01T16:00:00.010Z",
+  "source": {
+    "adapterId": "neutral-jsonl",
+    "adapterVersion": "0.1.0",
+    "runtimeId": "fictional-runtime",
+    "runtimeVersion": "fixture-build"
+  },
+  "eventType": "session.started",
+  "dataClassification": "internal",
+  "payload": {
+    "sessionClass": "interactive"
+  },
+  "extensions": {
+    "com.example.fixture": {
+      "region": "fictional-region",
+      "features": ["alpha", "beta"],
+      "enabled": true
+    }
+  }
+}
