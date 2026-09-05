@@ -85,7 +85,7 @@ Implement in this order:
 1. `trace-schema`: envelope + `session.started`, `request.completed`, `tool.call_completed`, `execution.completed`, `result.accepted`, `outcome.recorded`.
 2. `neutral-jsonl`: identity adapter proving the adapter contract.
 3. `trace-reader`: streaming validation with line diagnostics.
-4. `redaction`: secret-field removal and hashing.
+4. `redaction`: structural minimization, identifier policy, and residual-secret scanning.
 5. `analyzer-core`: task/session grouping and core counts/cost/duration.
 6. `rules-standard`: `missing_outcome` and `unpriced_usage` first.
 7. `cli`: `validate` and `analyze`.

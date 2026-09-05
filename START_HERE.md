@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 **Package version:** 1.0  
-**Status:** Active repository — Phase 1, Batch 2 implemented locally
+**Status:** Active repository — Phase 1, Batch 3 implemented locally
 **Owner:** Westside Union / Project Nexus  
 **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -18,12 +18,13 @@ It is **not** another agent harness and it does not execute, control, or automat
 3. [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — implementation architecture and package boundaries.
 4. [`docs/TRACE_SCHEMA_SPEC.md`](docs/TRACE_SCHEMA_SPEC.md) — canonical trace contract.
 5. [`docs/TRACE_READER_SPEC.md`](docs/TRACE_READER_SPEC.md) — bounded streaming, limits, and diagnostic behavior.
-6. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
-7. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
-8. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
-9. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-10. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-11. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+6. [`docs/REDACTION_SPEC.md`](docs/REDACTION_SPEC.md) — structural minimization, identifier policy, and residual-secret handling.
+7. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
+8. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
+9. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
+10. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+11. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+12. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 

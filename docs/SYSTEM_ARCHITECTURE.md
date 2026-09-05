@@ -122,10 +122,12 @@ Do not create every placeholder package on day one. The initial scaffold may com
 
 ### `redaction`
 
-- Applies built-in safe defaults before analysis.
-- Supports allowlist, denylist, pattern, and hashing strategies.
-- Emits a redaction summary without revealing removed values.
-- Records redaction policy version in the analysis artifact.
+- Applies deterministic structural allowlisting before analysis.
+- Removes credential/content fields, then scans for residual strong secrets.
+- Preserves required correlation IDs by default and can remove nullable IDs by policy.
+- Defines a protected-key HMAC boundary without accepting public or literal salts.
+- Emits a category/count-only summary without revealing removed values.
+- Records the redaction policy version in the analysis artifact.
 
 ### `adapter-sdk`
 

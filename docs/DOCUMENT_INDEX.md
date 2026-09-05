@@ -10,6 +10,8 @@
 | `docs/migrations/lens.trace.v0.1.md`                    | Initial pre-stable trace-contract implementation note             | Architecture + Engineering | Current                    |
 | `docs/TRACE_READER_SPEC.md`                             | Bounded JSONL reader, limits, and diagnostic contract             | Engineering + Security     | Batch 2 implemented        |
 | `docs/migrations/trace-reader-v0.0.1.md`                | Initial trace-reader implementation and compatibility note        | Engineering                | Current                    |
+| `docs/REDACTION_SPEC.md`                                | Structural filtering, identifier policy, and safe summary         | Engineering + Security     | Batch 3 implemented        |
+| `docs/migrations/redaction-v0.0.1.md`                   | Initial redaction policy implementation and compatibility note    | Engineering + Security     | Current                    |
 | `docs/ANALYSIS_ENGINE_SPEC.md`                          | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data         | Baseline                   |
 | `docs/BENCHMARKING_SPEC.md`                             | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation   | Baseline                   |
 | `docs/PRIVACY_AND_SECURITY.md`                          | Threat boundaries, redaction, and safe defaults                   | Security                   | Baseline                   |
@@ -35,8 +37,9 @@ When implementation details conflict, use this order:
 2. `AGENTS.md` non-negotiable rules.
 3. `TRACE_SCHEMA_SPEC.md` for public compatibility behavior.
 4. `TRACE_READER_SPEC.md` for bounded input and diagnostic behavior.
-5. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
-6. `SYSTEM_ARCHITECTURE.md` for internal structure.
-7. Roadmap and build guides.
+5. `REDACTION_SPEC.md` for filtering, identifier, and secret-handling behavior.
+6. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
+7. `SYSTEM_ARCHITECTURE.md` for internal structure.
+8. Roadmap and build guides.
 
 Do not silently resolve a conflict by choosing the easiest implementation. Record a new ADR or request a maintainer decision.

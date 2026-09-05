@@ -73,4 +73,6 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Design and repository bootstrap. No production release has been approved.
+Phase 1 implementation is in progress. The repository baseline, trace schema, bounded reader, and
+redaction package are implemented; CLI and end-to-end release evidence remain pending. No
+production release has been approved.

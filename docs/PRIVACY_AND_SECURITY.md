@@ -61,13 +61,19 @@ Order:
 1. Parse source record within limits.
 2. Select allowed fields for the adapter event type.
 3. Remove known credential fields.
-4. Apply secret-pattern scan.
-5. Hash configured identifiers with a local per-analysis salt.
-6. Apply operator denylist/allowlist.
-7. Validate canonical event.
-8. Emit redaction summary.
+4. Apply configured identifier removal or protected-key pseudonymization.
+5. Scan the sanitized event for remaining strong secret patterns.
+6. Fail closed if a credential or strong secret remains.
+7. Validate and serialize the canonical event.
+8. Emit a category/count-only redaction summary.
 
-Redaction rules and salt handling are versioned. The report may state counts/categories removed but never reveal matched values.
+Redaction rules and identifier handling are versioned. Required high-entropy correlation IDs are
+preserved by default; nullable task/execution IDs may be removed by policy. Optional
+pseudonymization may use HMAC-SHA256 only with a protected key-file or approved protected provider
+and domain separation. Literal, public, derived, or trace-derived salts are prohibited. The
+current Phase 1 package defines this protected-key boundary but fails closed because no approved
+field requires pseudonymization yet. Reports may state categories/counts removed but never reveal
+matched values or key references. See [REDACTION_SPEC.md](REDACTION_SPEC.md).
 
 ## 6. Report security
 
