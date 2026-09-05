@@ -12,6 +12,8 @@
 | `docs/migrations/trace-reader-v0.0.1.md`                | Initial trace-reader implementation and compatibility note        | Engineering                | Current                    |
 | `docs/REDACTION_SPEC.md`                                | Structural filtering, identifier policy, and safe summary         | Engineering + Security     | Batch 3 implemented        |
 | `docs/migrations/redaction-v0.0.1.md`                   | Initial redaction policy implementation and compatibility note    | Engineering + Security     | Current                    |
+| `docs/CLI_SPEC.md`                                      | CLI commands, exit codes, diagnostics, and safe output protocol   | Engineering + Security     | Batch 4 implemented        |
+| `docs/migrations/cli-v0.0.1.md`                         | Initial CLI implementation and compatibility note                 | Engineering                | Current                    |
 | `docs/ANALYSIS_ENGINE_SPEC.md`                          | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data         | Baseline                   |
 | `docs/BENCHMARKING_SPEC.md`                             | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation   | Baseline                   |
 | `docs/PRIVACY_AND_SECURITY.md`                          | Threat boundaries, redaction, and safe defaults                   | Security                   | Baseline                   |
@@ -38,8 +40,9 @@ When implementation details conflict, use this order:
 3. `TRACE_SCHEMA_SPEC.md` for public compatibility behavior.
 4. `TRACE_READER_SPEC.md` for bounded input and diagnostic behavior.
 5. `REDACTION_SPEC.md` for filtering, identifier, and secret-handling behavior.
-6. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
-7. `SYSTEM_ARCHITECTURE.md` for internal structure.
-8. Roadmap and build guides.
+6. `CLI_SPEC.md` for command, exit-code, diagnostics, and output-publication behavior.
+7. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
+8. `SYSTEM_ARCHITECTURE.md` for internal structure.
+9. Roadmap and build guides.
 
 Do not silently resolve a conflict by choosing the easiest implementation. Record a new ADR or request a maintainer decision.

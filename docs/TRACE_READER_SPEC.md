@@ -158,9 +158,9 @@ Batch 2 intentionally does not include:
 
 - Structural redaction or residual secret scanning.
 - Identifier pseudonymization.
-- CLI exit-code mapping or atomic output writes.
+- CLI-independent exit-code mapping or output writes inside the reader package.
 - Disk-backed duplicate indexes.
 - The 1 GiB/512 MiB measured performance acceptance run.
 
-Those belong to later approved batches. File-open errors and aborts currently propagate to the
-caller; the CLI will map them to user-facing I/O behavior in Batch 4.
+Those belong to later approved batches or the owning application layer. File-open errors and aborts
+propagate to the caller; the Batch 4 CLI maps them to fixed, path-free I/O diagnostics.

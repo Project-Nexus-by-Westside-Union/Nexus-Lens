@@ -19,6 +19,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint": "eslint . --max-warnings 0",
+    "lens": "node apps/cli/dist/cli.js",
     "test": "turbo run test",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck"

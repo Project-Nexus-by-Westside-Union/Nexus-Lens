@@ -42,16 +42,19 @@ Runtime trace
 - Building a hosted multi-tenant control plane.
 - Reproducing Uber’s internal software factory, context graph, dashboards, code, or assets.
 
-## Planned command-line experience
+## Current command-line experience
 
 ```bash
-pnpm lens import ./traces/session.jsonl --out ./.lens/normalized.jsonl
-pnpm lens analyze ./.lens/normalized.jsonl --out ./.lens/analysis.json
-pnpm lens report ./.lens/analysis.json --out ./.lens/report.html
-pnpm lens benchmark ./benchmarks/review-workload.yaml --out ./.lens/benchmark.json
+pnpm build
+pnpm lens validate ./examples/traces/sample-session.jsonl
+pnpm lens validate ./examples/traces/sample-session.jsonl --json
+mkdir -p ./.lens
+pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.jsonl
 ```
 
-The exact executable name remains provisional until naming review is complete.
+`validate` and `redact` are implemented locally. Analysis, reports, benchmarks, adapters, and the
+full release-evidence matrix remain later phases. The `nexus-lens` product/executable name remains
+provisional until naming review is complete.
 
 ## Relationship to Project Nexus
 
@@ -73,6 +76,7 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 implementation is in progress. The repository baseline, trace schema, bounded reader, and
-redaction package are implemented; CLI and end-to-end release evidence remain pending. No
-production release has been approved.
+Phase 1 implementation is in progress. The repository baseline, trace schema, bounded reader,
+redaction package, and local validation/redaction CLI are implemented. Batch 5 end-to-end release,
+no-network, and measured performance evidence remains pending. No production release has been
+approved.

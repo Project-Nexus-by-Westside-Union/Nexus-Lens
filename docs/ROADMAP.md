@@ -34,7 +34,7 @@ Make agent efficiency inspectable across runtimes by connecting provider/interna
 - Build streaming JSONL validator.
 - Add deterministic redaction.
 - Ship synthetic valid, invalid, sensitive, and incomplete fixtures.
-- Implement `lens validate` and `lens redact`.
+- Implement `nexus-lens validate` and `nexus-lens redact`.
 
 ### Demonstration
 
@@ -61,7 +61,7 @@ synthetic runtime export
 - Implement at least six standard anti-pattern rules.
 - Generate versioned `analysis.json`.
 - Build self-contained local HTML report.
-- Add `lens analyze`, `lens report`, and `lens doctor`.
+- Add `nexus-lens analyze`, `nexus-lens report`, and `nexus-lens doctor`.
 - Add no-network and large-file integration tests.
 
 ### Demonstration

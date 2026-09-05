@@ -1,0 +1,141 @@
+import {
+  serializeRedactionSummary,
+  type RedactionSummary,
+  type RedactionSummaryJson,
+} from '@nexus-lens/redaction';
+import type { TraceReadSummary } from '@nexus-lens/trace-reader';
+
+import {
+  CLI_EXIT_CODES,
+  type CliCommandName,
+  type CliDiagnostic,
+  type CliExitCode,
+  type CliIo,
+} from './types.js';
+
+export interface TraceReadSummaryJson {
+  readonly bytesRead: string;
+  readonly linesCompleted: string;
+  readonly eventsAccepted: string;
+  readonly eventsRejected: string;
+  readonly eventsIgnored: string;
+  readonly diagnosticsEmitted: string;
+  readonly peakBufferedLineBytes: string;
+  readonly terminatedEarly: boolean;
+  readonly terminationCode?: string;
+}
+
+export interface CliExecutionReport {
+  readonly command: CliCommandName;
+  readonly ok: boolean;
+  readonly exitCode: CliExitCode;
+  readonly diagnostics: ReadonlyArray<CliDiagnostic>;
+  readonly readerSummary?: TraceReadSummary;
+  readonly redactionSummary?: RedactionSummary;
+  readonly eventsWritten?: bigint;
+}
+
+interface CliExecutionReportJson {
+  readonly command: CliCommandName;
+  readonly ok: boolean;
+  readonly exitCode: CliExitCode;
+  readonly diagnostics: ReadonlyArray<CliDiagnostic>;
+  readonly readerSummary?: TraceReadSummaryJson;
+  readonly redactionSummary?: RedactionSummaryJson;
+  readonly eventsWritten?: string;
+}
+
+function serializeReadSummary(summary: TraceReadSummary): TraceReadSummaryJson {
+  return {
+    bytesRead: summary.bytesRead.toString(10),
+    linesCompleted: summary.linesCompleted.toString(10),
+    eventsAccepted: summary.eventsAccepted.toString(10),
+    eventsRejected: summary.eventsRejected.toString(10),
+    eventsIgnored: summary.eventsIgnored.toString(10),
+    diagnosticsEmitted: summary.diagnosticsEmitted.toString(10),
+    peakBufferedLineBytes: summary.peakBufferedLineBytes.toString(10),
+    terminatedEarly: summary.terminatedEarly,
+    ...(summary.terminationCode === undefined ? {} : { terminationCode: summary.terminationCode }),
+  };
+}
+
+function serializeReport(report: CliExecutionReport): CliExecutionReportJson {
+  return {
+    command: report.command,
+    ok: report.ok,
+    exitCode: report.exitCode,
+    diagnostics: report.diagnostics,
+    ...(report.readerSummary === undefined
+      ? {}
+      : { readerSummary: serializeReadSummary(report.readerSummary) }),
+    ...(report.redactionSummary === undefined
+      ? {}
+      : { redactionSummary: serializeRedactionSummary(report.redactionSummary) }),
+    ...(report.eventsWritten === undefined
+      ? {}
+      : { eventsWritten: report.eventsWritten.toString(10) }),
+  };
+}
+
+function formatPath(path: ReadonlyArray<string | number>): string {
+  return '$' + path.map((segment) => '[' + JSON.stringify(segment) + ']').join('');
+}
+
+function formatDiagnostic(diagnostic: CliDiagnostic): string {
+  const location = diagnostic.line === undefined ? '' : ' line ' + diagnostic.line.toString(10);
+  const path = diagnostic.path === undefined ? '' : ' at ' + formatPath(diagnostic.path);
+  return (
+    diagnostic.severity.toUpperCase() +
+    ' ' +
+    diagnostic.code +
+    location +
+    path +
+    ': ' +
+    diagnostic.message +
+    '\n'
+  );
+}
+
+export function exitCodeForDiagnostics(diagnostics: ReadonlyArray<CliDiagnostic>): CliExitCode {
+  const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
+  if (errors.length === 0) {
+    return CLI_EXIT_CODES.success;
+  }
+  if (
+    errors.some(
+      (diagnostic) => diagnostic.category === 'security' || diagnostic.category === 'policy',
+    )
+  ) {
+    return CLI_EXIT_CODES.security;
+  }
+  if (errors.some((diagnostic) => diagnostic.category === 'resource')) {
+    return CLI_EXIT_CODES.resource;
+  }
+  if (errors.some((diagnostic) => diagnostic.category === 'io')) {
+    return CLI_EXIT_CODES.io;
+  }
+  return CLI_EXIT_CODES.validation;
+}
+
+export function emitExecutionReport(io: CliIo, report: CliExecutionReport, json: boolean): void {
+  if (json) {
+    io.stdout.write(JSON.stringify(serializeReport(report)) + '\n');
+    return;
+  }
+
+  for (const diagnostic of report.diagnostics) {
+    const destination = diagnostic.severity === 'error' ? io.stderr : io.stdout;
+    destination.write(formatDiagnostic(diagnostic));
+  }
+
+  const accepted = report.readerSummary?.eventsAccepted ?? report.eventsWritten ?? 0n;
+  const status =
+    report.command === 'redact'
+      ? report.ok
+        ? 'Redacted ' + accepted.toString(10) + ' event(s).\n'
+        : 'Redaction failed; no new output was published.\n'
+      : report.ok
+        ? 'Validated ' + accepted.toString(10) + ' event(s).\n'
+        : 'Validation failed.\n';
+  (report.ok ? io.stdout : io.stderr).write(status);
+}

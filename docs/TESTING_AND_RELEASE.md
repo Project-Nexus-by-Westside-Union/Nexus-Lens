@@ -29,6 +29,11 @@
 - Missing pricing/outcome behavior.
 - Large streaming fixture.
 
+Batch 4 has focused in-process coverage for CLI argument handling, exit-code categories, JSON
+summaries, source preservation, force/no-force behavior, identity rejection, fail-closed
+publication, and temporary-file cleanup. Batch 5 still owns the full subprocess/golden/no-network
+matrix and measured large-file evidence required by the v0.1 release gate.
+
 ### Security
 
 - Secret patterns.

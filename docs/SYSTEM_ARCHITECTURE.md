@@ -184,16 +184,15 @@ Requirements:
 
 ### `cli`
 
-Initial commands:
+Batch 4 implemented commands:
 
 ```text
-lens validate <trace>
-lens redact <trace>
-lens analyze <trace>
-lens report <analysis>
-lens benchmark <suite>
-lens doctor
+nexus-lens validate <trace>
+nexus-lens redact <trace> --out <path>
 ```
+
+Later phases may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
+Batch 4 CLI.
 
 CLI requirements:
 
@@ -201,6 +200,8 @@ CLI requirements:
 - `--json` diagnostics for automation.
 - No analytics or update checks by default.
 - Never overwrite input or an existing output unless `--force` is passed.
+- Reject source/output identity through lexical, real-path, and device/inode checks.
+- Publish redacted output only after an exclusive sibling temporary file is flushed and closed.
 
 ## 6. Data flow
 

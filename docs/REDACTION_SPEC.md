@@ -128,8 +128,12 @@ version. Known field order is fixed; extension object keys are sorted; arrays re
 The package uses only local CPU and memory. It has no file, DNS, HTTP, telemetry, or other network
 capability.
 
-## 10. Deferred work
+## 10. CLI integration and deferred work
 
-Batch 4 owns CLI options, protected key-file loading when supported, exit-code mapping, output-path
-identity checks, exclusive temporary writes, atomic replacement, and cleanup. Batch 5 owns the
-full file-to-redacted-output integration/security matrix and measured performance evidence.
+Batch 4 integrates this package into `nexus-lens validate` and `nexus-lens redact`, maps failures to
+stable exit codes, and owns output-path identity checks, exclusive temporary writes, atomic
+publication, and cleanup. It deliberately does not expose a protected key-file option because keyed
+pseudonymization remains unavailable.
+
+Batch 5 owns the complete file-to-redacted-output fixture/security matrix, subprocess no-network
+proof, golden output, clean-clone release check, and measured performance evidence.

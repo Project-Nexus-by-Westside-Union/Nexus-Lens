@@ -1,0 +1,31 @@
+{
+  "name": "@nexus-lens/cli",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local validation and redaction CLI for Nexus Lens traces",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "nexus-lens": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src tests --max-warnings 0",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nexus-lens/redaction": "workspace:*",
+    "@nexus-lens/trace-reader": "workspace:*"
+  }
+}
