@@ -36,6 +36,12 @@ importers:
         specifier: 3.2.6
         version: 3.2.6(@types/node@22.15.29)
 
+  packages/trace-reader:
+    dependencies:
+      '@nexus-lens/trace-schema':
+        specifier: workspace:*
+        version: link:../trace-schema
+
   packages/trace-schema:
     dependencies:
       zod:

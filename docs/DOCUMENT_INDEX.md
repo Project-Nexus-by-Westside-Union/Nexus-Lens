@@ -8,6 +8,8 @@
 | `docs/SYSTEM_ARCHITECTURE.md`                           | Components, data flow, package boundaries, and technology choices | Architecture               | Baseline                   |
 | `docs/TRACE_SCHEMA_SPEC.md`                             | Canonical event model and compatibility contract                  | Architecture               | Batch 1 implemented subset |
 | `docs/migrations/lens.trace.v0.1.md`                    | Initial pre-stable trace-contract implementation note             | Architecture + Engineering | Current                    |
+| `docs/TRACE_READER_SPEC.md`                             | Bounded JSONL reader, limits, and diagnostic contract             | Engineering + Security     | Batch 2 implemented        |
+| `docs/migrations/trace-reader-v0.0.1.md`                | Initial trace-reader implementation and compatibility note        | Engineering                | Current                    |
 | `docs/ANALYSIS_ENGINE_SPEC.md`                          | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data         | Baseline                   |
 | `docs/BENCHMARKING_SPEC.md`                             | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation   | Baseline                   |
 | `docs/PRIVACY_AND_SECURITY.md`                          | Threat boundaries, redaction, and safe defaults                   | Security                   | Baseline                   |
@@ -32,8 +34,9 @@ When implementation details conflict, use this order:
 1. Approved ADRs.
 2. `AGENTS.md` non-negotiable rules.
 3. `TRACE_SCHEMA_SPEC.md` for public compatibility behavior.
-4. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
-5. `SYSTEM_ARCHITECTURE.md` for internal structure.
-6. Roadmap and build guides.
+4. `TRACE_READER_SPEC.md` for bounded input and diagnostic behavior.
+5. `PRODUCT_SPEC.md` for user-facing scope and acceptance.
+6. `SYSTEM_ARCHITECTURE.md` for internal structure.
+7. Roadmap and build guides.
 
 Do not silently resolve a conflict by choosing the easiest implementation. Record a new ADR or request a maintainer decision.

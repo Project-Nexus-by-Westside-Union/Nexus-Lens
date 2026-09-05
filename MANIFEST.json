@@ -11,6 +11,7 @@
     "docs/PRODUCT_SPEC.md",
     "docs/SYSTEM_ARCHITECTURE.md",
     "docs/TRACE_SCHEMA_SPEC.md",
+    "docs/TRACE_READER_SPEC.md",
     "docs/ANALYSIS_ENGINE_SPEC.md",
     "docs/BENCHMARKING_SPEC.md",
     "docs/PRIVACY_AND_SECURITY.md",
