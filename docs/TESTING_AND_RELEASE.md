@@ -29,10 +29,11 @@
 - Missing pricing/outcome behavior.
 - Large streaming fixture.
 
-Batch 4 has focused in-process coverage for CLI argument handling, exit-code categories, JSON
+Phase 1 includes focused in-process coverage for CLI argument handling, exit-code categories, JSON
 summaries, source preservation, force/no-force behavior, identity rejection, fail-closed
-publication, and temporary-file cleanup. Batch 5 still owns the full subprocess/golden/no-network
-matrix and measured large-file evidence required by the v0.1 release gate.
+publication, and temporary-file cleanup. Batch 5 adds compiled-process exit-code coverage, golden
+output, application-level no-network proof, a clean-clone check, and measured near-1 GiB input
+evidence. See [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
 
 ### Security
 
@@ -96,6 +97,9 @@ Rule behavior changes require:
 - Explanation of expected finding changes.
 
 ## 6. v0.1 release gate
+
+The Phase 1 CLI subset has local evidence. The complete v0.1 gate remains open because analysis and
+offline report generation are Phase 2 deliverables.
 
 - All P0 product requirements pass.
 - All required security gates pass.

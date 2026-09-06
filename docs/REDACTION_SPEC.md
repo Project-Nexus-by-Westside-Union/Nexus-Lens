@@ -1,10 +1,10 @@
 # Nexus Lens Redaction Specification
 
-**Package:** @nexus-lens/redaction  
-**Package version:** 0.0.1  
-**Policy version:** lens.redaction.v0.1  
-**Status:** Batch 3 implemented  
-**Trace input/output:** lens.trace.v0.1
+- **Package:** @nexus-lens/redaction
+- **Package version:** 0.0.1
+- **Policy version:** lens.redaction.v0.1
+- **Status:** Phase 1 implemented and locally evidenced
+- **Trace input/output:** lens.trace.v0.1
 
 ## 1. Purpose
 
@@ -128,12 +128,13 @@ version. Known field order is fixed; extension object keys are sorted; arrays re
 The package uses only local CPU and memory. It has no file, DNS, HTTP, telemetry, or other network
 capability.
 
-## 10. CLI integration and deferred work
+## 10. CLI integration and evidence
 
 Batch 4 integrates this package into `nexus-lens validate` and `nexus-lens redact`, maps failures to
 stable exit codes, and owns output-path identity checks, exclusive temporary writes, atomic
 publication, and cleanup. It deliberately does not expose a protected key-file option because keyed
 pseudonymization remains unavailable.
 
-Batch 5 owns the complete file-to-redacted-output fixture/security matrix, subprocess no-network
-proof, golden output, clean-clone release check, and measured performance evidence.
+The complete file-to-redacted-output fixture/security matrix, compiled-process no-network proof,
+golden output, clean-clone check, and measured performance evidence are recorded in
+[the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).

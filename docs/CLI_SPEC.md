@@ -1,16 +1,16 @@
 # Nexus Lens CLI Specification
 
-**Package:** `@nexus-lens/cli`  
-**Package version:** `0.0.1`  
-**Status:** Batch 4 implemented; not publicly released  
-**Trace contract:** `lens.trace.v0.1`  
-**Redaction policy:** `lens.redaction.v0.1`
+- **Package:** `@nexus-lens/cli`
+- **Package version:** `0.0.1`
+- **Status:** Phase 1 implemented and locally evidenced; not publicly released
+- **Trace contract:** `lens.trace.v0.1`
+- **Redaction policy:** `lens.redaction.v0.1`
 
 ## 1. Purpose and boundary
 
 The `nexus-lens` command is the local, offline operator boundary for validating and redacting
-canonical JSONL traces. Batch 4 exposes only `validate` and `redact`. Analysis, report generation,
-benchmarking, runtime adapters, and product-wide release evidence remain later work.
+canonical JSONL traces. Phase 1 exposes only `validate` and `redact`. Analysis, report generation,
+benchmarking, runtime adapters, and the complete v0.1 release remain later work.
 
 Both commands stream through `@nexus-lens/trace-reader` and run every accepted event through
 `@nexus-lens/redaction`. Validation therefore detects residual secrets without creating an output
@@ -127,11 +127,12 @@ The package is private and pre-stable. A change to command names, flags, exit-co
 field meanings, diagnostic codes, or output publication behavior requires a package version change,
 tests, documentation, and a migration note before release.
 
-## 8. Known limitations and deferred evidence
+## 8. Known limitations and evidence
 
 - Keyed/HMAC identifier pseudonymization is not implemented.
 - Only canonical `lens.trace.v0.1` JSONL input is accepted; runtime adapters are not part of Batch 4.
 - Output permission inheritance, remote/network filesystem semantics, and operating-system-specific
   hard-link restrictions may cause a safe I/O failure.
-- Batch 5 owns the complete golden fixture matrix, subprocess/no-network proof, clean-clone release
-  check, and measured large-file memory/performance evidence.
+- The compiled-process/golden/no-network matrix, clean-clone check, and measured large-file evidence
+  are recorded in [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
+- Analysis and report-generation evidence remains a Phase 2 responsibility.

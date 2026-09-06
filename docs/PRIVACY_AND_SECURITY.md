@@ -122,6 +122,10 @@ See root `SECURITY.md`. Do not request public issues for unreleased vulnerabilit
 
 ## 11. Security release gates
 
+Phase 1 CLI secret, resource-bound, path-identity, and application-level no-network evidence is
+complete locally. See [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
+Report-specific injection, CSP, and no-fetch gates remain Phase 2 work.
+
 Before v0.1:
 
 - HTML injection fixtures pass.

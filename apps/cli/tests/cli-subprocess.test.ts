@@ -1,0 +1,203 @@
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { link, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+const cliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+const networkGuardPath = fileURLToPath(new URL('./helpers/deny-network.mjs', import.meta.url));
+const fixtureDirectory = fileURLToPath(new URL('../../../tests/fixtures/cli/', import.meta.url));
+const inputFixturePath = join(fixtureDirectory, 'end-to-end-input.jsonl');
+const goldenFixturePath = join(fixtureDirectory, 'end-to-end-redacted.jsonl');
+
+interface CliProcessResult {
+  readonly status: number | null;
+  readonly signal: NodeJS.Signals | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly error?: Error;
+}
+
+function guardEnvironment(): NodeJS.ProcessEnv {
+  return { ...process.env, NODE_OPTIONS: '--import=' + networkGuardPath };
+}
+
+function runCli(arguments_: ReadonlyArray<string>): CliProcessResult {
+  const result: SpawnSyncReturns<string> = spawnSync(process.execPath, [cliPath, ...arguments_], {
+    encoding: 'utf8',
+    env: guardEnvironment(),
+  });
+  return {
+    status: result.status,
+    signal: result.signal,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    ...(result.error === undefined ? {} : { error: result.error }),
+  };
+}
+
+function parseJsonOutput(result: CliProcessResult): Record<string, unknown> {
+  expect(result.signal).toBeNull();
+  expect(result.error).toBeUndefined();
+  expect(result.stderr).toBe('');
+  return JSON.parse(result.stdout) as Record<string, unknown>;
+}
+
+async function withTempDirectory(run: (directory: string) => Promise<void>): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), 'nexus-lens-cli-e2e-'));
+  try {
+    await run(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+function temporaryOutputs(files: ReadonlyArray<string>): string[] {
+  return files.filter((file) => file.includes('.nexus-lens-') && file.endsWith('.tmp'));
+}
+
+describe('compiled nexus-lens CLI', () => {
+  it('exposes stable help and version output', () => {
+    const help = runCli(['--help']);
+    expect(help.status).toBe(0);
+    expect(help.stderr).toBe('');
+    expect(help.stdout).toContain('nexus-lens validate <file>');
+    expect(help.stdout).toContain('nexus-lens redact <file>');
+
+    const version = runCli(['--version']);
+    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.1\n' });
+  });
+
+  it('validates the full fictional fixture with exact machine-readable counters', () => {
+    const result = runCli(['validate', inputFixturePath, '--json']);
+    expect(result.status).toBe(0);
+    expect(parseJsonOutput(result)).toMatchObject({
+      command: 'validate',
+      ok: true,
+      exitCode: 0,
+      readerSummary: {
+        linesCompleted: '6',
+        eventsAccepted: '6',
+        eventsRejected: '0',
+      },
+      redactionSummary: {
+        removed: { credentialFields: '1', contentFields: '1' },
+      },
+    });
+  });
+
+  it('maps validation, security, I/O, and resource failures to exact process exits', async () => {
+    await withTempDirectory(async (directory) => {
+      const invalidPath = join(directory, 'invalid.jsonl');
+      await writeFile(invalidPath, '{}\n', { encoding: 'utf8', flag: 'wx' });
+      const invalid = runCli(['validate', invalidPath, '--json']);
+      expect(invalid.status).toBe(1);
+      expect(parseJsonOutput(invalid)).toMatchObject({ exitCode: 1 });
+
+      const firstEvent = JSON.parse(
+        (await readFile(inputFixturePath, 'utf8')).split('\n')[0] ?? '{}',
+      ) as Record<string, unknown>;
+      const secret = ['s', 'k-', 'fixture', 'x'.repeat(24)].join('');
+      firstEvent.extensions = { 'com.nexus.fixture': { safeLabel: secret } };
+      const secretPath = join(directory, 'secret.jsonl');
+      await writeFile(secretPath, JSON.stringify(firstEvent) + '\n', {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const security = runCli(['validate', secretPath, '--json']);
+      expect(security.status).toBe(2);
+      expect(parseJsonOutput(security)).toMatchObject({ exitCode: 2 });
+      expect(security.stdout).not.toContain(secret);
+
+      const missingPath = join(directory, 'missing-private-name.jsonl');
+      const missing = runCli(['validate', missingPath, '--json']);
+      expect(missing.status).toBe(3);
+      expect(parseJsonOutput(missing)).toMatchObject({ exitCode: 3 });
+      expect(missing.stdout).not.toContain(missingPath);
+
+      const oversizedPath = join(directory, 'oversized.jsonl');
+      await writeFile(oversizedPath, 'x'.repeat(2_097_153), {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const resource = runCli(['validate', oversizedPath, '--json']);
+      expect(resource.status).toBe(4);
+      expect(parseJsonOutput(resource)).toMatchObject({ exitCode: 4 });
+    });
+  });
+
+  it('matches the reviewed golden artifact byte for byte on repeated runs', async () => {
+    await withTempDirectory(async (directory) => {
+      const firstOutput = join(directory, 'first.jsonl');
+      const secondOutput = join(directory, 'second.jsonl');
+      const sourceBefore = await readFile(inputFixturePath, 'utf8');
+      const expected = await readFile(goldenFixturePath, 'utf8');
+
+      const first = runCli(['redact', inputFixturePath, '--out', firstOutput, '--json']);
+      const second = runCli(['redact', inputFixturePath, '--out', secondOutput, '--json']);
+
+      expect(first.status).toBe(0);
+      expect(second.status).toBe(0);
+      expect(parseJsonOutput(first)).toMatchObject({ eventsWritten: '6' });
+      expect(parseJsonOutput(second)).toMatchObject({ eventsWritten: '6' });
+      expect(await readFile(firstOutput, 'utf8')).toBe(expected);
+      expect(await readFile(secondOutput, 'utf8')).toBe(expected);
+      expect(await readFile(inputFixturePath, 'utf8')).toBe(sourceBefore);
+    });
+  });
+
+  it('preserves the source and previous output when later validation fails', async () => {
+    await withTempDirectory(async (directory) => {
+      const mixedInput = join(directory, 'mixed.jsonl');
+      const output = join(directory, 'existing.jsonl');
+      const validLine = (await readFile(inputFixturePath, 'utf8')).split('\n')[0] ?? '';
+      const source = validLine + '\n{}\n';
+      await writeFile(mixedInput, source, { encoding: 'utf8', flag: 'wx' });
+      await writeFile(output, 'existing-safe-output\n', { encoding: 'utf8', flag: 'wx' });
+
+      const result = runCli(['redact', mixedInput, '--out', output, '--force', '--json']);
+
+      expect(result.status).toBe(1);
+      expect(parseJsonOutput(result)).toMatchObject({ exitCode: 1, eventsWritten: '0' });
+      expect(await readFile(mixedInput, 'utf8')).toBe(source);
+      expect(await readFile(output, 'utf8')).toBe('existing-safe-output\n');
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
+  it('rejects a hard-link source identity without changing either name', async () => {
+    await withTempDirectory(async (directory) => {
+      const source = join(directory, 'source.jsonl');
+      const output = join(directory, 'hard-link.jsonl');
+      const contents = await readFile(inputFixturePath, 'utf8');
+      await writeFile(source, contents, { encoding: 'utf8', flag: 'wx' });
+      await link(source, output);
+
+      const result = runCli(['redact', source, '--out', output, '--force', '--json']);
+
+      expect(result.status).toBe(2);
+      expect(parseJsonOutput(result)).toMatchObject({
+        exitCode: 2,
+        diagnostics: [{ code: 'CLI_SOURCE_OUTPUT_IDENTITY' }],
+      });
+      expect(await readFile(source, 'utf8')).toBe(contents);
+      expect(await readFile(output, 'utf8')).toBe(contents);
+    });
+  });
+
+  it('executes successfully while common outbound network entry points are denied', () => {
+    const guardProbe = spawnSync(
+      process.execPath,
+      ['-e', 'require("node:http").get("http://127.0.0.1/")'],
+      { encoding: 'utf8', env: guardEnvironment() },
+    );
+    expect(guardProbe.status).not.toBe(0);
+    expect(guardProbe.stderr).toContain('NEXUS_LENS_NETWORK_BLOCKED:http.get');
+
+    const guardedCli = runCli(['validate', inputFixturePath, '--json']);
+    expect(guardedCli.status).toBe(0);
+    expect(parseJsonOutput(guardedCli)).toMatchObject({ ok: true, exitCode: 0 });
+  });
+});

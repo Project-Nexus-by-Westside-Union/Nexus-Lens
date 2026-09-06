@@ -16,10 +16,13 @@
     "check:licenses": "node scripts/check-package-licenses.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "dev": "turbo run dev",
+    "evidence:clean-clone": "node scripts/check-clean-clone.mjs",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint": "eslint . --max-warnings 0",
     "lens": "node apps/cli/dist/cli.js",
+    "perf:generate": "node scripts/generate-large-trace.mjs",
+    "perf:measure": "node scripts/measure-cli-performance.mjs",
     "test": "turbo run test",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck"

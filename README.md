@@ -52,9 +52,11 @@ mkdir -p ./.lens
 pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.jsonl
 ```
 
-`validate` and `redact` are implemented locally. Analysis, reports, benchmarks, adapters, and the
-full release-evidence matrix remain later phases. The `nexus-lens` product/executable name remains
-provisional until naming review is complete.
+`validate` and `redact` are implemented and locally evidenced. Analysis, reports, benchmarks, and
+runtime adapters remain later phases. See the
+[Phase 1 completion report](docs/evidence/PHASE_1_COMPLETION_REPORT.md) for the tested boundaries,
+performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
+product/executable name remains provisional until naming review is complete.
 
 ## Relationship to Project Nexus
 
@@ -76,7 +78,7 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 implementation is in progress. The repository baseline, trace schema, bounded reader,
-redaction package, and local validation/redaction CLI are implemented. Batch 5 end-to-end release,
-no-network, and measured performance evidence remains pending. No production release has been
-approved.
+Phase 1 Batches 0–5 are implemented and verified locally. The repository baseline, trace schema,
+bounded reader, redaction package, local validation/redaction CLI, compiled-process matrix, golden
+output, no-network guard, clean-clone check, and near-1 GiB performance evidence are present. No
+production or public release has been approved.

@@ -18,6 +18,7 @@
 | `docs/BENCHMARKING_SPEC.md`                             | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation   | Baseline                   |
 | `docs/PRIVACY_AND_SECURITY.md`                          | Threat boundaries, redaction, and safe defaults                   | Security                   | Baseline                   |
 | `docs/TESTING_AND_RELEASE.md`                           | Test strategy, fixtures, versioning, and release gates            | Engineering                | Baseline                   |
+| `docs/evidence/PHASE_1_COMPLETION_REPORT.md`            | Batch 5 verification, measured limits, and remaining gates        | Engineering + Security     | Current                    |
 | `docs/ROADMAP.md`                                       | Milestones, sequencing, and exit criteria                         | Product + Engineering      | Baseline                   |
 | `docs/NEXUS_PLATFORM_INTEGRATION.md`                    | Open-source/commercial boundary and contract mapping              | Nexus Architecture         | Baseline                   |
 | `docs/REPOSITORY_AND_BUILD_GUIDE.md`                    | Recommended monorepo and development workflow                     | Engineering                | Baseline                   |

@@ -27,6 +27,9 @@ Make agent efficiency inspectable across runtimes by connecting provider/interna
 
 ## Phase 1 — Neutral trace vertical slice (v0.0.x)
 
+**Implementation status:** Complete and verified locally as of 2026-09-05. See
+[the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md). Public release gates remain.
+
 ### Scope
 
 - Implement canonical trace envelope and initial standard events.

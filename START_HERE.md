@@ -1,9 +1,9 @@
 # Project Nexus Lens — Start Here
 
-**Package version:** 1.0  
-**Status:** Active repository — Phase 1, Batch 4 implemented locally
-**Owner:** Westside Union / Project Nexus  
-**Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
+- **Package version:** 1.0
+- **Status:** Active repository — Phase 1, Batches 0–5 implemented and verified locally
+- **Owner:** Westside Union / Project Nexus
+- **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
 ## What this repository is
 
@@ -23,13 +23,16 @@ It is **not** another agent harness and it does not execute, control, or automat
 8. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
 9. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
 10. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
-11. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-12. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-13. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+11. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
+12. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+13. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+14. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Follow the approved Phase 0/1 decisions and the reviewed plan under [`docs/plans/`](docs/plans/). Do not copy the private Nexus Platform source code, customer traces, or proprietary routing data into this repository.
+Review the Phase 1 completion evidence and remaining public-release gates. Phase 2 implementation
+must not begin without an approved plan. Do not copy the private Nexus Platform source code,
+customer traces, or proprietary routing data into this repository.
 
 ## Licence
 

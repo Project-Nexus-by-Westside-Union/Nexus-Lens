@@ -1,9 +1,9 @@
 # Nexus Lens Trace Reader Specification
 
-**Package:** `@nexus-lens/trace-reader`  
-**Package version:** `0.0.1`  
-**Status:** Batch 2 implemented  
-**Trace input:** `lens.trace.v0.1`
+- **Package:** `@nexus-lens/trace-reader`
+- **Package version:** `0.0.1`
+- **Status:** Phase 1 implemented and locally evidenced
+- **Trace input:** `lens.trace.v0.1`
 
 ## 1. Purpose
 
@@ -160,7 +160,9 @@ Batch 2 intentionally does not include:
 - Identifier pseudonymization.
 - CLI-independent exit-code mapping or output writes inside the reader package.
 - Disk-backed duplicate indexes.
-- The 1 GiB/512 MiB measured performance acceptance run.
 
 Those belong to later approved batches or the owning application layer. File-open errors and aborts
 propagate to the caller; the Batch 4 CLI maps them to fixed, path-free I/O diagnostics.
+
+The near-1 GiB validation run and 512 MiB resident-memory objective are recorded in
+[the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
