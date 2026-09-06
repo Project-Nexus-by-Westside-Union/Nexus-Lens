@@ -24,15 +24,16 @@ It is **not** another agent harness and it does not execute, control, or automat
 9. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
 10. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
 11. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
-12. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-13. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-14. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+12. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — proposed Phase 2 batches and approval boundary.
+13. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+14. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+15. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Review the Phase 1 completion evidence and remaining public-release gates. Phase 2 implementation
-must not begin without an approved plan. Do not copy the private Nexus Platform source code,
-customer traces, or proprietary routing data into this repository.
+Review the Phase 1 completion evidence and proposed Phase 2 implementation plan. Phase 2 code must
+not begin until the plan's four contract decisions are approved. Do not copy the private Nexus
+Platform source code, customer traces, or proprietary routing data into this repository.
 
 ## Licence
 
