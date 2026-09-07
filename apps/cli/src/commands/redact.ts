@@ -51,8 +51,8 @@ export async function runRedactCommand(
     const createdWriter = await AtomicOutputWriter.create(paths.outputPath);
     writer = createdWriter;
     const result = await processTraceFile(paths.inputPath, {
-      onRedactedEvent: async (canonicalJsonText) => {
-        await createdWriter.writeLine(canonicalJsonText);
+      onRedactedEvent: async ({ redaction }) => {
+        await createdWriter.writeLine(redaction.eventJsonText);
       },
     });
     const exitCode = exitCodeForDiagnostics(result.diagnostics);

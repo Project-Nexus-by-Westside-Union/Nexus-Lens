@@ -41,6 +41,12 @@ Batch 7 adds strict valid/invalid contracts for `lens.analysis.v0.1` and
 semantic identity/reference checks, fixed digest vectors, and byte-identical canonical JSON golden
 artifacts. No analysis calculation is claimed by those contract tests.
 
+Batch 8 adds focused reducer coverage for homogeneous trace v0.1/v0.2 input, deterministic analysis
+identity, exact currency separation, explicit-zero cost, incomplete pricing, missing outcomes,
+partial lifecycle evidence, non-monotonic ordering, nearest-rank duration percentiles, resource
+failure poisoning, and the CLI's no-reparse redacted-event handoff. Golden end-to-end `analyze`
+output remains Batch 10 work.
+
 ### Security
 
 - Secret patterns.
@@ -104,9 +110,9 @@ Rule behavior changes require:
 
 ## 6. v0.1 release gate
 
-The Phase 1 CLI, Batch 6 dual-version trace contract, and Batch 7 report-model contracts have local
-evidence. The complete v0.1 gate remains open because trace reduction, rules, CLI analysis, and
-offline report generation are later Phase 2 deliverables.
+The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, and Batch 8
+metric-only reducer have local evidence. The complete v0.1 gate remains open because standard
+rules, CLI analysis, and offline report generation are later Phase 2 deliverables.
 
 - All P0 product requirements pass.
 - All required security gates pass.

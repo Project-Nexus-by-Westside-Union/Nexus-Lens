@@ -400,6 +400,8 @@ Exit: report-model has at least two genuine upcoming consumers defined; no trace
 
 ### Batch 8 — Streaming analyzer core
 
+**Implementation status:** Complete and locally verified on 2026-09-07.
+
 - Implement `packages/analyzer-core`.
 - Refactor the internal CLI pipeline to expose redacted internal events without reparsing JSON.
 - Implement bounded aggregation, ordering/completeness logic, core metrics, and analysis identity.

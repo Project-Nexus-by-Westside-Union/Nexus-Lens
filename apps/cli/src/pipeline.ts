@@ -2,6 +2,7 @@ import {
   REDACTION_POLICY_VERSION,
   redactTraceEvent,
   type RedactionFailure,
+  type RedactionSuccess,
   type RedactionSummary,
 } from '@nexus-lens/redaction';
 import {
@@ -31,7 +32,12 @@ export interface TracePipelineResult {
 
 export interface TracePipelineOptions {
   readonly maxErrors?: number;
-  readonly onRedactedEvent?: (canonicalJsonText: string, line: number) => void | Promise<void>;
+  readonly onRedactedEvent?: (record: RedactedTraceEventRecord) => void | Promise<void>;
+}
+
+export interface RedactedTraceEventRecord {
+  readonly line: number;
+  readonly redaction: RedactionSuccess;
 }
 
 class RedactionPipelineStop extends Error {
@@ -154,7 +160,7 @@ export async function processTraceFile(
           if (!result.success) {
             throw new RedactionPipelineStop(result, record.line);
           }
-          await options.onRedactedEvent?.(result.eventJsonText, record.line);
+          await options.onRedactedEvent?.(Object.freeze({ line: record.line, redaction: result }));
           eventsRedacted += 1n;
         },
       },

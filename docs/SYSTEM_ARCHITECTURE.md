@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Proposed implementation architecture  
+**Status:** Phase 2 analyzer core implemented; later components remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -150,11 +150,18 @@ Requirements:
 
 ### `analyzer-core`
 
-- Reduces ordered events into sessions, executions, tasks, and outcomes.
-- Computes derived metrics with deterministic arithmetic.
-- Executes rule packages against immutable analysis inputs.
+- Implemented in Batch 8 as `@nexus-lens/analyzer-core@0.0.1`.
+- Accepts only successful redaction results through its normal streaming API.
+- Reduces events into bounded session, execution, task, request-group, cost, result, and outcome
+  state without retaining raw lines or full events.
+- Computes exact counts, units, bytes, ratios, money, outcome values, completeness, and nearest-rank
+  duration percentiles with deterministic arithmetic.
+- Records non-monotonic sequence limitations without sorting or manufacturing order.
+- Fails closed on entity/group/sample limits and rejects non-empty rule configurations in Batch 8.
 - Separates observations from recommendations.
 - Does not know how the source runtime stores data.
+
+Rule-package execution is a Batch 9 extension; it is not present in the Batch 8 package.
 
 ### `rules-standard`
 
@@ -199,7 +206,8 @@ nexus-lens redact <trace> --out <path>
 ```
 
 Later batches may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
-Batch 6 CLI.
+Batch 8 CLI. The internal trace pipeline now exposes each successfully redacted internal event and
+its canonical JSON to downstream consumers without reparsing.
 
 CLI requirements:
 

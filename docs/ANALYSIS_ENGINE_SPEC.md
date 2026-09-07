@@ -1,7 +1,7 @@
 # Nexus Lens Analysis Engine Specification
 
 **Version:** 0.1 draft  
-**Status:** Report contract implemented in Batch 7; analyzer implementation begins in Batch 8
+**Status:** Metric-only streaming analyzer implemented in Batch 8; standard rules begin in Batch 9
 **Principle:** Deterministic analysis first; no model call is required to generate findings.
 
 ## 1. Inputs and outputs
@@ -57,6 +57,33 @@ outcomes, quality, and routing as complete, partial, or unavailable with exact o
 counts and stable reason codes.
 
 ## 3. Core derived metrics
+
+### Batch 8 implemented semantics
+
+`@nexus-lens/analyzer-core@0.0.1` consumes only successful redaction results and emits a normalized
+`lens.analysis.v0.1` artifact. It implements the following initial metric slice:
+
+- Distinct session, task, execution, tool-call, accepted-result, and corrected-result identifiers;
+  terminal event counts; request, retry, fallback, and outcome counts.
+- Completed-request units and tool request/response bytes.
+- Exact nearest-rank p50 and p95 request, execution, and task durations.
+- Task completion, request/execution failure, retry, fallback, fallback-success, timeout-failure,
+  acceptance, correction, and tool-success ratios with explicit unavailable denominators.
+- Observed cost totals by currency with sorted pricing-version provenance.
+- Per-completed-task and per-accepted-result cost only for complete single-currency request pricing.
+- Outcome values and quality-score averages grouped by comparable `outcomeType` and `unit`; cost per
+  outcome unit additionally requires exactly one comparable group and a positive outcome value.
+- Request groups labeled by runtime, provider, model, and `requestClass`. `requestClass` is the
+  current workload proxy because the trace contract does not declare a separate task-type field.
+
+Explicit zero is available data. Missing evidence is an unavailable metric with a stable reason
+code. Failed requests are eligible for pricing but do not count as observed usage because v0.2
+failure events do not contain unit counts.
+
+The Batch 8 reducer is bounded by event, trace, entity, request/outcome/cost group, and duration
+sample limits. Crossing a boundary permanently fails that analyzer instance; callers cannot publish
+a partially reduced artifact. Non-monotonic per-trace sequences produce a completeness limitation
+and are never silently reordered.
 
 ### Portfolio and activity
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { runCli, type CliIo } from '../src/index.js';
+import { processTraceFile } from '../src/pipeline.js';
 import { AtomicOutputWriter, type SafeOutputError } from '../src/safe-output.js';
 
 const validFixturePath = fileURLToPath(
@@ -125,6 +126,23 @@ describe('nexus-lens validate', () => {
 });
 
 describe('nexus-lens redact', () => {
+  it('exposes the redacted internal event to downstream reducers without JSON reparsing', async () => {
+    await withTempDirectory(async (directory) => {
+      const input = join(directory, 'input.jsonl');
+      await writeValidTrace(input);
+      const seen: Array<{ readonly line: number; readonly sequenceType: string }> = [];
+
+      const result = await processTraceFile(input, {
+        onRedactedEvent: ({ line, redaction }) => {
+          seen.push({ line, sequenceType: typeof redaction.event.sequence });
+        },
+      });
+
+      expect(result.diagnostics).toEqual([]);
+      expect(seen).toEqual([{ line: 1, sequenceType: 'bigint' }]);
+    });
+  });
+
   it('streams canonical JSONL to a new output and leaves the source unchanged', async () => {
     await withTempDirectory(async (directory) => {
       const input = join(directory, 'input.jsonl');
