@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 - **Package version:** 1.0
-- **Status:** Active repository — Phase 1 and Phase 2 Batch 6 implemented and verified locally
+- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–7 implemented and verified locally
 - **Owner:** Westside Union / Project Nexus
 - **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -20,20 +20,21 @@ It is **not** another agent harness and it does not execute, control, or automat
 5. [`docs/TRACE_READER_SPEC.md`](docs/TRACE_READER_SPEC.md) — bounded streaming, limits, and diagnostic behavior.
 6. [`docs/REDACTION_SPEC.md`](docs/REDACTION_SPEC.md) — structural minimization, identifier policy, and residual-secret handling.
 7. [`docs/CLI_SPEC.md`](docs/CLI_SPEC.md) — commands, exit codes, safe output publication, and JSON diagnostics.
-8. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
-9. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
-10. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
-11. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
-12. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
-13. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — approved Phase 2 batches and review boundaries.
-14. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-15. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-16. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+8. [`docs/REPORT_MODEL_SPEC.md`](docs/REPORT_MODEL_SPEC.md) — analysis/configuration JSON, exact values, completeness, and deterministic identity.
+9. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
+10. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
+11. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
+12. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
+13. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
+14. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — approved Phase 2 batches and review boundaries.
+15. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+16. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+17. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Review the Phase 1 evidence, ADR-0004, and the approved Phase 2 implementation plan. Batch 6 is
-complete; the next batch still requires explicit owner authorization after this batch is reviewed
+Review the Batch 7 report-model contracts, fixtures, migrations, and verification results. Batch 7
+is complete; Batch 8 still requires explicit owner authorization after these changes are reviewed
 and committed. Do not copy private Nexus Platform source code, customer traces, or proprietary
 routing data into this repository.
 

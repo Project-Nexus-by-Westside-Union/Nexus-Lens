@@ -54,8 +54,10 @@ pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.j
 ```
 
 `validate` and `redact` are implemented for homogeneous `lens.trace.v0.1` and `lens.trace.v0.2`
-files. Mixed schema versions fail explicitly. Analysis, reports, benchmarks, and runtime adapters
-remain later phases. See the
+files. Mixed schema versions fail explicitly. The strict `lens.analysis.v0.1` report model and
+`lens.config.analysis.v0.1` configuration contract are implemented as a private workspace package;
+trace reduction, rules, report rendering, benchmarks, and runtime adapters remain later batches.
+See the
 [Phase 1 completion report](docs/evidence/PHASE_1_COMPLETION_REPORT.md) for the tested boundaries,
 performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
 product/executable name remains provisional until naming review is complete.
@@ -80,7 +82,8 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 Batches 0–5 and Phase 2 Batch 6 are implemented and verified locally. The repository
+Phase 1 Batches 0–5 and Phase 2 Batches 6–7 are implemented and verified locally. The repository
 baseline, dual-version trace schema, bounded reader, redaction package, local validation/redaction
-CLI, compiled-process matrix, golden output, no-network guard, clean-clone check, and near-1 GiB
-Phase 1 performance evidence are present. No production or public release has been approved.
+CLI, exact report model, deterministic artifact identity, contract/golden tests, compiled-process
+matrix, no-network guard, clean-clone check, and near-1 GiB Phase 1 performance evidence are
+present. No production or public release has been approved.

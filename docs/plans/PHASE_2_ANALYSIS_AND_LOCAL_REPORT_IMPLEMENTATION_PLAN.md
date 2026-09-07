@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Approved; Batch 6 implemented, later batches require separate authorization
+- **Status:** Approved; Batches 6–7 implemented, later batches require separate authorization
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 
@@ -387,6 +387,8 @@ Exit: all Phase 1 tests plus v0.2 contract/redaction/CLI tests pass; no analyzer
 
 ### Batch 7 — Report model and exact metric primitives
 
+**Implementation status:** Complete and locally verified on 2026-09-07.
+
 - Implement `packages/report-model`.
 - Add `lens.analysis.v0.1`, metric, completeness, limitation, finding, configuration, and codec
   contracts.
@@ -559,10 +561,9 @@ Phase 2 is locally complete only when:
 
 ## 19. Approval boundary and immediate next action
 
-The maintainer approved this plan's four contract decisions and authorized **Batch 6 only**. Batch
-6 implemented those decisions and now stops for owner review and commit. This approval does not
-authorize Batches 7–12, a public release, benchmark/Pareto work, runtime adapters, network access,
-or Nexus Platform integration.
+The maintainer authorized Batches 6 and 7 separately. Both are implemented; Batch 7 now stops for
+owner review and commit. This approval does not authorize Batches 8–12, a public release,
+benchmark/Pareto work, runtime adapters, network access, or Nexus Platform integration.
 
-Batch 7 may begin only after the owner reviews and commits Batch 6, then explicitly authorizes the
+Batch 8 may begin only after the owner reviews and commits Batch 7, then explicitly authorizes the
 next batch.

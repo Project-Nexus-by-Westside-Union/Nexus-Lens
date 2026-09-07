@@ -36,6 +36,11 @@ publication, and temporary-file cleanup. Batch 5 adds compiled-process exit-code
 output, application-level no-network proof, a clean-clone check, and measured near-1 GiB input
 evidence. See [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
 
+Batch 7 adds strict valid/invalid contracts for `lens.analysis.v0.1` and
+`lens.config.analysis.v0.1`, exact-value round trips beyond JavaScript's safe integer range,
+semantic identity/reference checks, fixed digest vectors, and byte-identical canonical JSON golden
+artifacts. No analysis calculation is claimed by those contract tests.
+
 ### Security
 
 - Secret patterns.
@@ -99,8 +104,9 @@ Rule behavior changes require:
 
 ## 6. v0.1 release gate
 
-The Phase 1 CLI and Batch 6 dual-version contract have local evidence. The complete v0.1 gate
-remains open because analysis and offline report generation are later Phase 2 deliverables.
+The Phase 1 CLI, Batch 6 dual-version trace contract, and Batch 7 report-model contracts have local
+evidence. The complete v0.1 gate remains open because trace reduction, rules, CLI analysis, and
+offline report generation are later Phase 2 deliverables.
 
 - All P0 product requirements pass.
 - All required security gates pass.

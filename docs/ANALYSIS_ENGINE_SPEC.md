@@ -1,7 +1,7 @@
 # Nexus Lens Analysis Engine Specification
 
 **Version:** 0.1 draft  
-**Status:** Implementation baseline  
+**Status:** Report contract implemented in Batch 7; analyzer implementation begins in Batch 8
 **Principle:** Deterministic analysis first; no model call is required to generate findings.
 
 ## 1. Inputs and outputs
@@ -23,6 +23,8 @@ Outputs:
 - Self-contained report model.
 
 The analyzer must not mutate trace files, runtime configuration, routes, prompts, or tool settings.
+The implemented JSON, exact-value, completeness, finding, limitation, configuration, ordering, and
+identity boundary is defined by [`REPORT_MODEL_SPEC.md`](REPORT_MODEL_SPEC.md).
 
 ## 2. Analysis artifact
 
@@ -48,6 +50,11 @@ numerator/denominator pairs. Serialization order must be stable. `sourceObserved
 maximum accepted event `observedAt`; the deterministic artifact contains no wall-clock generation
 time. Configuration comparisons are absent until Phase 3 and are not represented by an empty
 placeholder.
+
+`scope` records the homogeneous trace schema, redaction-policy version, positive accepted-event
+count, and minimum source observation time. Completeness always reports lifecycle, usage, pricing,
+outcomes, quality, and routing as complete, partial, or unavailable with exact observed/eligible
+counts and stable reason codes.
 
 ## 3. Core derived metrics
 
@@ -151,7 +158,7 @@ interface Finding {
   confidence: 'low' | 'medium' | 'high';
   recommendation: string;
   guardrail?: string;
-  limitations: string[];
+  limitations: string[]; // sorted references to top-level limitation IDs
   autoApplied: false;
 }
 ```
@@ -249,6 +256,7 @@ Recommended order:
   `sourceObservedThrough`.
 - No random IDs; derive IDs from stable inputs.
 - Stable sort for metrics and findings.
+- Canonical text comparison is locale-independent.
 - Decimal arithmetic library or bigint/rational representation.
 - Golden fixtures for each rule.
 - Negative fixtures prove a rule does not fire.

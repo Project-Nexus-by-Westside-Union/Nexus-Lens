@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "lens.analysis.v0.1",
+  "analysisId": "sha256:5529d197812cac5c36971eb23ee59826913dc8af70fa7da9c7a74fae70406a95",
+  "analyzerVersion": "0.1.0",
+  "ruleSetVersions": ["lens.rules.standard.v0.1"],
+  "traceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "configurationDigest": "sha256:f8d5e0693cd70cfef931c5b37a246c2f4a61a5b2af5a219e8d44535e2ca68aaf",
+  "sourceObservedThrough": "2026-09-06T12:01:00Z",
+  "scope": {
+    "inputKind": "canonical_jsonl",
+    "traceSchemaVersion": "lens.trace.v0.2",
+    "redactionPolicyVersion": "lens.redaction.v0.2",
+    "eventCount": "17",
+    "sourceObservedFrom": "2026-09-06T12:00:00Z"
+  },
+  "completeness": {
+    "dimensions": [
+      {
+        "dimension": "lifecycle",
+        "status": "complete",
+        "observed": "12",
+        "eligible": "12",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "usage",
+        "status": "complete",
+        "observed": "3",
+        "eligible": "3",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "pricing",
+        "status": "partial",
+        "observed": "2",
+        "eligible": "3",
+        "reasonCodes": ["pricing.missing"]
+      },
+      {
+        "dimension": "outcomes",
+        "status": "partial",
+        "observed": "2",
+        "eligible": "3",
+        "reasonCodes": ["outcome.missing"]
+      },
+      {
+        "dimension": "quality",
+        "status": "unavailable",
+        "observed": "0",
+        "eligible": "2",
+        "reasonCodes": ["quality.not_observed"]
+      },
+      {
+        "dimension": "routing",
+        "status": "unavailable",
+        "observed": "0",
+        "eligible": "0",
+        "reasonCodes": ["routing.not_observed"]
+      }
+    ]
+  },
+  "metrics": {
+    "items": [
+      {
+        "metricId": "activity.requests",
+        "labels": [],
+        "value": { "kind": "count", "value": "3" }
+      },
+      {
+        "metricId": "cost.total",
+        "labels": [{ "name": "currency", "value": "CAD" }],
+        "value": {
+          "kind": "money_micros",
+          "value": "123456",
+          "currency": "CAD",
+          "pricingVersions": ["catalog.v1"]
+        }
+      },
+      {
+        "metricId": "latency.request_p50",
+        "labels": [],
+        "value": { "kind": "duration_ms", "value": "250" }
+      },
+      {
+        "metricId": "outcomes.value",
+        "labels": [{ "name": "outcomeType", "value": "booked_jobs" }],
+        "value": {
+          "kind": "exact_decimal",
+          "significand": "2",
+          "scale": "0",
+          "unit": "jobs"
+        }
+      },
+      {
+        "metricId": "payload.response_bytes",
+        "labels": [],
+        "value": { "kind": "bytes", "value": "2048" }
+      },
+      {
+        "metricId": "pricing.cost_per_completed_task",
+        "labels": [{ "name": "currency", "value": "CAD" }],
+        "value": { "kind": "unavailable", "reasonCode": "pricing.incomplete" }
+      },
+      {
+        "metricId": "quality.acceptance_rate",
+        "labels": [],
+        "value": { "kind": "ratio", "numerator": "2", "denominator": "3" }
+      },
+      {
+        "metricId": "usage.input",
+        "labels": [],
+        "value": { "kind": "units", "value": "9007199254740993123456789" }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "findingId": "finding.retry_loop.execution-01",
+      "ruleId": "reliability.retry_loop",
+      "ruleVersion": "lens.rules.standard.v0.1",
+      "severity": "high",
+      "title": "Repeated retries used the same strategy",
+      "observation": "Execution execution-01 retried three times without a strategy change.",
+      "evidenceEventIds": ["event-retry-01", "event-retry-02", "event-retry-03"],
+      "observed": { "kind": "count", "value": "3" },
+      "threshold": { "kind": "count", "value": "3" },
+      "impact": { "status": "not_estimated", "reasonCode": "counterfactual.unavailable" },
+      "confidence": "high",
+      "recommendation": "Cap identical retries, change the strategy, or escalate for review.",
+      "guardrail": "Preserve explicit timeout and safe-failure behavior.",
+      "limitations": [],
+      "autoApplied": false
+    },
+    {
+      "findingId": "finding.missing_outcome.task-03",
+      "ruleId": "observability.missing_outcome",
+      "ruleVersion": "lens.rules.standard.v0.1",
+      "severity": "info",
+      "title": "Completed task has no declared outcome",
+      "observation": "Task task-03 completed without a result acceptance or outcome event.",
+      "evidenceEventIds": ["event-task-completed-03"],
+      "observed": { "kind": "count", "value": "1" },
+      "confidence": "high",
+      "recommendation": "Add a result-acceptance or outcome hook for this task class.",
+      "limitations": ["limitation.outcomes"],
+      "autoApplied": false
+    }
+  ],
+  "limitations": [
+    {
+      "limitationId": "limitation.pricing",
+      "code": "missing.pricing",
+      "severity": "warning",
+      "scope": "metric",
+      "targetIds": ["pricing.cost_per_completed_task"],
+      "message": "One request lacks pricing provenance; monetary unit economics are unavailable."
+    },
+    {
+      "limitationId": "limitation.outcomes",
+      "code": "partial.outcomes",
+      "severity": "warning",
+      "scope": "completeness",
+      "targetIds": ["outcomes"],
+      "message": "One completed task lacks acceptance or outcome evidence."
+    }
+  ]
+}

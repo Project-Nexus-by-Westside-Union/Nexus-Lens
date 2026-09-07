@@ -172,9 +172,12 @@ Requirements:
 
 ### `report-model`
 
-- Defines the versioned analysis/report JSON contract.
-- Keeps evidence references stable across the CLI and UI.
-- Contains no React or CLI behavior.
+- Implemented in Batch 7 as `@nexus-lens/report-model@0.0.1`.
+- Defines strict `lens.analysis.v0.1` and `lens.config.analysis.v0.1` JSON contracts.
+- Owns exact metric codecs, completeness, findings, limitations, canonical ordering, and
+  deterministic SHA-256 identity helpers.
+- Keeps evidence references stable across the analyzer, CLI, and local report.
+- Contains no trace reduction, rule evaluation, React, HTML rendering, or CLI behavior.
 
 ### `local-report`
 

@@ -57,8 +57,10 @@ synthetic runtime export
 
 ## Phase 2 — Analysis and local report MVP (v0.1.0)
 
-**Contract status:** Batch 6 complete. `lens.trace.v0.2` adds the explicit evidence needed by the
-six initial rules while homogeneous v0.1 input remains supported.
+**Contract status:** Batches 6–7 complete. `lens.trace.v0.2` adds the explicit evidence needed by
+the six initial rules while homogeneous v0.1 input remains supported. `lens.analysis.v0.1` and
+`lens.config.analysis.v0.1` now define exact, deterministic artifact boundaries before reduction
+begins.
 
 ### Scope
 

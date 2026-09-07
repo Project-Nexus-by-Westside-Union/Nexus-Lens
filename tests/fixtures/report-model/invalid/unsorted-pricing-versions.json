@@ -1,0 +1,6 @@
+{
+  "kind": "money_micros",
+  "value": "100",
+  "currency": "CAD",
+  "pricingVersions": ["catalog.v2", "catalog.v1"]
+}
