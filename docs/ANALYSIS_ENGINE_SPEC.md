@@ -13,14 +13,12 @@ Inputs:
 - Pricing catalog(s), when not already recorded.
 - Analyzer configuration.
 - Standard and optional rule packages.
-- Optional benchmark/workload definitions.
 
 Outputs:
 
 - Versioned `LensAnalysis` JSON.
 - Human-readable findings with evidence references.
 - Aggregated metrics by session, task, execution, runtime, model, task type, and benchmark case.
-- Configuration comparison and Pareto frontier.
 - Data completeness and limitation summary.
 - Self-contained report model.
 
@@ -32,7 +30,7 @@ The analyzer must not mutate trace files, runtime configuration, routes, prompts
 interface LensAnalysis {
   schemaVersion: 'lens.analysis.v0.1';
   analysisId: string;
-  createdAt: string;
+  sourceObservedThrough: string;
   analyzerVersion: string;
   ruleSetVersions: string[];
   traceDigest: string;
@@ -41,12 +39,15 @@ interface LensAnalysis {
   completeness: CompletenessProfile;
   metrics: MetricCollection;
   findings: Finding[];
-  comparisons: ConfigurationComparison[];
   limitations: Limitation[];
 }
 ```
 
-Money uses decimal-string micro-units with currency metadata. Ratios are decimal strings with defined scales or rational numerator/denominator pairs. Serialization order must be stable.
+Money uses decimal-string micro-units with currency metadata. Ratios remain exact rational
+numerator/denominator pairs. Serialization order must be stable. `sourceObservedThrough` is the
+maximum accepted event `observedAt`; the deterministic artifact contains no wall-clock generation
+time. Configuration comparisons are absent until Phase 3 and are not represented by an empty
+placeholder.
 
 ## 3. Core derived metrics
 
@@ -170,15 +171,6 @@ Detects a tool-schema payload that occupies a large share of initial context.
 - Suggested remediation: lazy tool discovery, narrower tools, or on-demand loading.
 - Guardrail: tool availability and selection quality must remain unchanged.
 
-### `context.large_result_repeated`
-
-Detects a large tool result that appears to remain in several later request contexts.
-
-- Evidence: tool response bytes/digest + later context measurements or adapter correlation.
-- Default condition: result >= 32 KB and observed in three or more later requests.
-- Suggested remediation: summarize, persist out of context, or return a reference.
-- Must not claim exact cost savings without provider accounting evidence.
-
 ### `workflow.model_mediated_polling`
 
 Detects repeated tool/status polling with a model request between polls.
@@ -186,14 +178,6 @@ Detects repeated tool/status polling with a model request between polls.
 - Default condition: same operation polled at least three times within one execution.
 - Suggested remediation: move polling to deterministic code and return only final/meaningful state.
 - Guardrail: preserve cancellation and timeout semantics.
-
-### `routing.high_cost_low_complexity`
-
-Flags a configuration that is materially more expensive for a declared low-complexity class without a quality/reliability advantage.
-
-- Requires comparable benchmark or historical workload groups.
-- Default condition: >= 2x median cost and no statistically/operationally meaningful quality improvement.
-- Never uses task labels alone as proof of simplicity.
 
 ### `reliability.retry_loop`
 
@@ -209,29 +193,6 @@ Detects repeated switches among configurations without reaching an accepted resu
 - Default condition: two or more fallbacks and no final accepted result, or a return to a previously failed route.
 - Suggested remediation: explicit fallback chain, health gating, and stop condition.
 
-### `cache.expiry_pattern`
-
-Detects repeated expensive prefix rebuilds after idle intervals when cache records support the conclusion.
-
-- Requires observed cache eligibility/read/write events and timestamps.
-- Suggested remediation: adjust workflow/session boundaries or cache TTL where the provider and economics support it.
-- Do not recommend a specific TTL without a cost model.
-
-### `delegation.subagent_overhead`
-
-Detects subagent work where orchestration overhead exceeds task work without quality benefit.
-
-- Requires primary/subagent request and outcome linkage.
-- Default condition: orchestration cost >= subagent execution cost and task class has no acceptance advantage.
-- Suggested remediation: direct execution or cheaper constrained subagent configuration.
-
-### `quality.correction_cost`
-
-Flags configurations with low provider cost but high human correction time or material-correction rate.
-
-- Requires correction metadata.
-- Impact may show provider cost plus separately reported human time; never silently convert human time to money.
-
 ### `observability.missing_outcome`
 
 Flags completed tasks without a declared acceptance or outcome event.
@@ -245,12 +206,10 @@ Flags usage records missing pricing or pricing version.
 
 - Does not replace missing values with zero.
 
-### `content.raw_sensitive_capture`
-
-Flags prohibited or unexpected content fields that survived adapter normalization.
-
-- High severity.
-- Analysis fails closed when secrets are detected.
+These six rules are the complete v0.1 standard set. Large-result carryover, routing comparison,
+cache-expiry, subagent-overhead, and correction-cost rules remain deferred until their evidence and
+counterfactual contracts are separately approved. Raw sensitive content remains a pre-analysis
+fail-closed security boundary, not an analyzer finding.
 
 ## 7. Impact estimation
 
@@ -266,28 +225,11 @@ An impact estimate must state:
 
 If no reliable counterfactual exists, the report should say “impact not estimated” rather than manufacture savings.
 
-## 8. Pareto comparison
+## 8. Deferred comparison boundary
 
-A configuration is non-dominated if no comparable configuration is:
-
-- No worse on every required dimension; and
-- Strictly better on at least one dimension.
-
-Default dimensions:
-
-- Minimize cost per accepted outcome.
-- Maximize declared quality score.
-- Minimize p95 time to accepted outcome.
-- Maximize completion/acceptance reliability.
-
-Comparison rules:
-
-- Use only the same benchmark cases or matched workload slice.
-- Quality direction and scale must be declared.
-- Missing dimensions do not become zero.
-- Hard policy/privacy constraints eliminate a configuration before Pareto comparison.
-- Show sample size and confidence limitations.
-- Do not select a single “winner” when multiple configurations remain non-dominated.
+Configuration comparison and Pareto-frontier calculation are owned by Phase 3/v0.2 and
+[`BENCHMARKING_SPEC.md`](BENCHMARKING_SPEC.md). The v0.1 analyzer does not infer a baseline,
+manufacture counterfactual savings, or rank unmatched configurations.
 
 ## 9. Report ordering
 
@@ -298,13 +240,13 @@ Recommended order:
 3. Unit economics.
 4. Reliability and latency.
 5. Highest-impact supported findings.
-6. Comparable configurations and Pareto frontier.
-7. Evidence and rule details.
-8. Limitations and provenance.
+6. Evidence and rule details.
+7. Limitations and provenance.
 
 ## 10. Determinism and testability
 
-- No current timestamp inside deterministic analysis output unless explicitly supplied.
+- No current timestamp inside deterministic analysis output; use input-derived
+  `sourceObservedThrough`.
 - No random IDs; derive IDs from stable inputs.
 - Stable sort for metrics and findings.
 - Decimal arithmetic library or bigint/rational representation.

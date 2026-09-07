@@ -18,6 +18,9 @@ const fixturePath = fileURLToPath(
 const schemaFixtureDirectory = fileURLToPath(
   new URL('../../../tests/fixtures/trace-schema/valid/', import.meta.url),
 );
+const v02FixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/trace-schema/v0.2/all-events.jsonl', import.meta.url),
+);
 
 function cleanSession(): Record<string, unknown> {
   return {
@@ -57,6 +60,44 @@ describe('structural redaction', () => {
     ) as unknown;
     const result = redactTraceEventJson(input);
     expect(result.success).toBe(true);
+  });
+
+  it('preserves every canonical v0.2 event contract', () => {
+    const events = readFileSync(v02FixturePath, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as unknown);
+    const results = events.map((event) => redactTraceEventJson(event));
+    expect(results).toHaveLength(17);
+    expect(results.every((result) => result.success)).toBe(true);
+  });
+
+  it('preserves canonical v0.2 categorical arrays while removing extension content', () => {
+    const route = readFileSync(v02FixturePath, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((event) => event.eventType === 'route.selected');
+    expect(route).toBeDefined();
+    const input = structuredClone(route) as Record<string, unknown>;
+    input.extensions = {
+      'com.nexus.fixture': {
+        region: 'ca-central',
+        message: 'fictional customer content',
+        apiKey: 'fictional-placeholder',
+      },
+    };
+    const result = redactTraceEventJson(input);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.eventJson.payload).toMatchObject({ reasonCodes: ['privacy_fit', 'cost_fit'] });
+    expect(result.eventJson.extensions).toEqual({
+      'com.nexus.fixture': { region: 'ca-central' },
+    });
+    expect(result.summary.removed).toMatchObject({
+      credentialFields: 1n,
+      contentFields: 1n,
+    });
   });
 
   it('removes credential, content, and noncanonical fields before validation', () => {

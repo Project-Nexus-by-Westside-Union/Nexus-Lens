@@ -21,7 +21,11 @@
     "docs/evidence/PHASE_1_COMPLETION_REPORT.md",
     "docs/ROADMAP.md",
     "docs/NEXUS_PLATFORM_INTEGRATION.md",
-    "docs/REPOSITORY_AND_BUILD_GUIDE.md"
+    "docs/REPOSITORY_AND_BUILD_GUIDE.md",
+    "docs/migrations/lens.trace.v0.2.md",
+    "docs/migrations/trace-reader-v0.0.2.md",
+    "docs/migrations/redaction-v0.0.2.md",
+    "docs/migrations/cli-v0.0.2.md"
   ],
   "governanceDocuments": [
     "CONTRIBUTING.md",
@@ -30,7 +34,8 @@
     "LICENSE_RECOMMENDATION.md",
     "docs/adr/ADR-0001-local-first-read-only-mvp.md",
     "docs/adr/ADR-0002-neutral-versioned-trace-contract.md",
-    "docs/adr/ADR-0003-open-core-boundary.md"
+    "docs/adr/ADR-0003-open-core-boundary.md",
+    "docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md"
   ],
   "implementationHandoff": "ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md",
   "syntheticExample": "examples/traces/sample-session.jsonl",

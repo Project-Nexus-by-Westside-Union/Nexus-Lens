@@ -59,7 +59,7 @@ Use the same general engineering baseline as Project Nexus without importing its
 - pnpm workspaces + Turborepo
 - Zod for runtime validation and inferred types
 - Vitest for unit, contract, and integration tests
-- React + Vite for the self-contained local report
+- Static TypeScript renderer for the self-contained local report
 - ESLint + Prettier
 
 Technology choices are replaceable through ADRs. Avoid adding databases, queues, telemetry collectors, or hosted services to v0.1 unless an approved requirement cannot be met without them.
@@ -112,6 +112,7 @@ Do not create every placeholder package on day one. The initial scaffold may com
 - Exposes explicit JSON serializers/parsers.
 - Uses decimal strings or bigint internally for integer units and monetary micros.
 - Contains no runtime-specific names in canonical required fields.
+- Accepts explicit `lens.trace.v0.1` and `lens.trace.v0.2` contracts without reinterpreting v0.1.
 
 ### `trace-reader`
 
@@ -119,6 +120,7 @@ Do not create every placeholder package on day one. The initial scaffold may com
 - Enforces file, line, record, and field-size limits.
 - Produces structured diagnostics with line numbers.
 - Does not mutate source files.
+- Requires one supported schema version per file and fails closed on mixed v0.1/v0.2 input.
 
 ### `redaction`
 
@@ -177,6 +179,8 @@ Requirements:
 ### `local-report`
 
 - Builds one self-contained HTML file.
+- Uses a deterministic static TypeScript renderer with inline CSS and inline SVG.
+- Contains no client JavaScript; its CSP includes `script-src 'none'`.
 - Performs no external fetches.
 - Escapes all untrusted content.
 - Shows source scope, schema/rule versions, and limitations.
@@ -191,8 +195,8 @@ nexus-lens validate <trace>
 nexus-lens redact <trace> --out <path>
 ```
 
-Later phases may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
-Batch 4 CLI.
+Later batches may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
+Batch 6 CLI.
 
 CLI requirements:
 
@@ -213,7 +217,8 @@ CLI requirements:
 4. Normalize to canonical events.
 5. Validate every event.
 6. Redact before persistence or analysis.
-7. Order by trace sequence with documented handling for late events.
+7. Require one schema minor version per file and preserve source sequence with documented handling
+   for late or non-monotonic events.
 8. Reduce events into derived entities.
 9. Calculate metrics.
 10. Run configured rules.
@@ -226,7 +231,8 @@ CLI requirements:
 - Duplicate event IDs are ignored with a diagnostic unless payloads conflict.
 - Conflicting duplicates fail analysis by default.
 - Analysis ID is derived from the trace bundle digest, configuration digest, analyzer version, and rule-set version.
-- Re-running the same inputs and versions produces byte-stable JSON after normalized timestamps/ordering.
+- Re-running the same inputs and versions produces byte-stable JSON. Deterministic analysis uses
+  `sourceObservedThrough`, derived from accepted input, rather than a wall-clock creation time.
 
 ## 7. Storage strategy
 
@@ -268,7 +274,7 @@ Each extension has a descriptor containing ID, version, supported schema range, 
 - Missing outcome records: calculate operational metrics but label outcome economics unavailable.
 - Missing pricing: preserve usage units and mark monetary metrics unavailable.
 - Partial trace: report incompleteness; do not infer completion.
-- Unknown event: preserve compatible extension data; reject incompatible required semantics.
+- Unknown event: reject; namespaced `extensions` are the only forward-extension surface.
 - Report rendering error: keep valid analysis JSON and return non-zero status.
 - Redaction failure: fail closed; do not continue with raw content.
 

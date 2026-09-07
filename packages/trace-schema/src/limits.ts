@@ -10,6 +10,7 @@ export const TRACE_LIMITS = Object.freeze({
   extensionDepth: 32,
   extensionItems: 4_096,
   evidenceReferences: 256,
+  categoricalLabels: 64,
 } as const);
 
 export type TraceLimits = typeof TRACE_LIMITS;

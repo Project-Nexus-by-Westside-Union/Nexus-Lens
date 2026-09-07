@@ -1,9 +1,9 @@
 # Nexus Lens Trace Reader Specification
 
 - **Package:** `@nexus-lens/trace-reader`
-- **Package version:** `0.0.1`
-- **Status:** Phase 1 implemented and locally evidenced
-- **Trace input:** `lens.trace.v0.1`
+- **Package version:** `0.0.2`
+- **Status:** Phase 1 boundary plus Batch 6 dual-version handling implemented and locally tested
+- **Trace input:** homogeneous `lens.trace.v0.1` or `lens.trace.v0.2`
 
 ## 1. Purpose
 
@@ -41,7 +41,8 @@ byte chunks
 -> fatal UTF-8 decoding
 -> JSON.parse inside the line limit
 -> iterative depth/key/item/string/prohibited-key walk
--> strict lens.trace.v0.1 validation
+-> strict lens.trace.v0.1 or lens.trace.v0.2 validation
+-> single-version-per-file enforcement
 -> canonical serialization and SHA-256 digest
 -> bounded event-ID index and duplicate decision
 -> sequential event callback
@@ -88,6 +89,11 @@ values and raw JSON are never copied into diagnostics.
 Only events accepted by `@nexus-lens/trace-schema` enter the duplicate index. The reader computes a
 digest from canonical serialization, so insignificant input key ordering does not define identity.
 
+The first accepted event establishes the input file's schema version. A later accepted event with a
+different supported schema version is rejected and terminates processing with
+`SCHEMA_MIXED_TRACE_VERSION`. Invalid events before the first accepted event do not establish the
+file version. No automatic migration or mixed-version normalization occurs.
+
 For each validated `eventId`:
 
 1. The first canonical digest is retained.
@@ -115,6 +121,7 @@ Each diagnostic contains:
 | `SYNTAX_INVALID_UTF8`         |    No    | Completed line is not valid UTF-8                  |
 | `SYNTAX_INVALID_JSON`         |    No    | Completed line cannot be parsed as JSON            |
 | `SCHEMA_INVALID_EVENT`        |    No    | JSON does not satisfy the canonical event contract |
+| `SCHEMA_MIXED_TRACE_VERSION`  |   Yes    | File contains more than one supported schema ID    |
 | `SECURITY_PROHIBITED_KEY`     |    No    | A dangerous object key was found before schema use |
 | `RESOURCE_FILE_LIMIT`         |   Yes    | Input byte ceiling exceeded                        |
 | `RESOURCE_LINE_LIMIT`         |   Yes    | Per-line byte ceiling exceeded                     |
@@ -164,5 +171,8 @@ Batch 2 intentionally does not include:
 Those belong to later approved batches or the owning application layer. File-open errors and aborts
 propagate to the caller; the Batch 4 CLI maps them to fixed, path-free I/O diagnostics.
 
-The near-1 GiB validation run and 512 MiB resident-memory objective are recorded in
+The near-1 GiB v0.1 validation run and 512 MiB resident-memory objective are recorded in
 [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
+
+The Batch 6 compatibility change is documented in
+[`trace-reader-v0.0.2.md`](migrations/trace-reader-v0.0.2.md).

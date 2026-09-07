@@ -1,6 +1,6 @@
 {
   "name": "@nexus-lens/trace-schema",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Runtime-neutral Nexus Lens trace contract and exact numeric codecs",
   "type": "module",

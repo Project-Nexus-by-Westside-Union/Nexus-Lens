@@ -25,6 +25,27 @@ function readFixture(relativePath: string): unknown {
   return JSON.parse(readFileSync(`${fixturesDirectory}${relativePath}`, 'utf8')) as unknown;
 }
 
+function readJsonLines(relativePath: string): unknown[] {
+  return readFileSync(`${fixturesDirectory}${relativePath}`, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line) as unknown);
+}
+
+const v02OnlyEventTypes = [
+  'task.completed',
+  'task.failed',
+  'request.failed',
+  'execution.failed',
+  'context.measured',
+  'tool.catalog_loaded',
+  'retry.started',
+  'route.selected',
+  'fallback.started',
+  'fallback.completed',
+  'result.corrected',
+] as const;
+
 const validFixtures = [
   'valid/session-started.json',
   'valid/request-completed.json',
@@ -111,6 +132,68 @@ describe('trace event contract fixtures', () => {
       'outcome.recorded',
     ]);
   });
+
+  it('accepts and round-trips all seventeen v0.2 event variants', () => {
+    const events = readJsonLines('v0.2/all-events.jsonl');
+    expect(events).toHaveLength(17);
+    expect(
+      events.map((input) => {
+        const event = parseTraceEvent(input);
+        expect(event.schemaVersion).toBe('lens.trace.v0.2');
+        expect(serializeTraceEvent(event)).toEqual(input);
+        return event.eventType;
+      }),
+    ).toEqual([
+      'session.started',
+      'request.completed',
+      'tool.call_completed',
+      'execution.completed',
+      'result.accepted',
+      'outcome.recorded',
+      ...v02OnlyEventTypes,
+    ]);
+  });
+
+  it.each(v02OnlyEventTypes)('%s requires lens.trace.v0.2', (eventType) => {
+    const source = readJsonLines('v0.2/all-events.jsonl').find(
+      (candidate): candidate is Record<string, unknown> =>
+        typeof candidate === 'object' &&
+        candidate !== null &&
+        (candidate as Record<string, unknown>).eventType === eventType,
+    );
+    expect(source).toBeDefined();
+    const downgraded = structuredClone(source) as Record<string, unknown>;
+    downgraded.schemaVersion = 'lens.trace.v0.1';
+    expect(TraceEventJsonSchema.safeParse(downgraded).success).toBe(false);
+  });
+
+  it.each(v02OnlyEventTypes)(
+    '%s rejects a missing field, wrong field type, and unknown payload field',
+    (eventType) => {
+      const source = readJsonLines('v0.2/all-events.jsonl').find(
+        (candidate): candidate is Record<string, unknown> =>
+          typeof candidate === 'object' &&
+          candidate !== null &&
+          (candidate as Record<string, unknown>).eventType === eventType,
+      );
+      expect(source).toBeDefined();
+      const payload = (source as Record<string, unknown>).payload as Record<string, unknown>;
+      const firstField = Object.keys(payload)[0];
+      expect(firstField).toBeDefined();
+
+      const missing = structuredClone(source) as Record<string, unknown>;
+      delete (missing.payload as Record<string, unknown>)[firstField as string];
+      expect(TraceEventJsonSchema.safeParse(missing).success).toBe(false);
+
+      const wrongType = structuredClone(source) as Record<string, unknown>;
+      (wrongType.payload as Record<string, unknown>)[firstField as string] = 1;
+      expect(TraceEventJsonSchema.safeParse(wrongType).success).toBe(false);
+
+      const unknown = structuredClone(source) as Record<string, unknown>;
+      (unknown.payload as Record<string, unknown>).unexpected = 'not-canonical';
+      expect(TraceEventJsonSchema.safeParse(unknown).success).toBe(false);
+    },
+  );
 });
 
 describe('exact numeric codecs', () => {
@@ -207,5 +290,45 @@ describe('boundary behavior', () => {
   it('rejects malformed JSON before schema parsing', () => {
     const malformed = readFileSync(`${fixturesDirectory}invalid/malformed.jsonl`, 'utf8');
     expect(() => parseTraceEventJsonText(malformed)).toThrow(SyntaxError);
+  });
+
+  it('enforces v0.2 cross-field and uniqueness invariants', () => {
+    const events = readJsonLines('v0.2/all-events.jsonl') as Array<Record<string, unknown>>;
+    const byType = (eventType: string): Record<string, unknown> => {
+      const event = events.find((candidate) => candidate.eventType === eventType);
+      if (event === undefined) throw new Error(`Missing fixture event ${eventType}.`);
+      return structuredClone(event);
+    };
+
+    const context = byType('context.measured');
+    (context.payload as Record<string, unknown>).totalUnits = '1';
+    expect(TraceEventJsonSchema.safeParse(context).success).toBe(false);
+
+    const failedRequest = byType('request.failed');
+    delete (failedRequest.payload as Record<string, unknown>).currency;
+    expect(TraceEventJsonSchema.safeParse(failedRequest).success).toBe(false);
+
+    const unpricedFailure = byType('request.failed');
+    const unpricedPayload = unpricedFailure.payload as Record<string, unknown>;
+    delete unpricedPayload.estimatedCostMicros;
+    delete unpricedPayload.pricingVersion;
+    expect(TraceEventJsonSchema.safeParse(unpricedFailure).success).toBe(false);
+
+    const route = byType('route.selected');
+    (route.payload as Record<string, unknown>).reasonCodes = ['cost_fit', 'cost_fit'];
+    expect(TraceEventJsonSchema.safeParse(route).success).toBe(false);
+
+    const retry = byType('retry.started');
+    (retry.payload as Record<string, unknown>).retryNumber = '0';
+    expect(TraceEventJsonSchema.safeParse(retry).success).toBe(false);
+
+    const fallback = byType('fallback.started');
+    const fallbackPayload = fallback.payload as Record<string, unknown>;
+    fallbackPayload.toRouteEventId = fallbackPayload.fromRouteEventId;
+    expect(TraceEventJsonSchema.safeParse(fallback).success).toBe(false);
+
+    const corrected = byType('result.corrected');
+    (corrected.payload as Record<string, unknown>).qualityLabels = ['fact_fixed', 'fact_fixed'];
+    expect(TraceEventJsonSchema.safeParse(corrected).success).toBe(false);
   });
 });

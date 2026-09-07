@@ -9,21 +9,41 @@ import {
 } from './exact.js';
 import {
   TraceEventJsonSchema,
+  type ContextMeasuredPayloadJson,
   type ExecutionCompletedPayloadJson,
+  type ExecutionFailedPayloadJson,
+  type FallbackCompletedPayloadJson,
+  type FallbackStartedPayloadJson,
   type OutcomeRecordedPayloadJson,
   type RequestCompletedPayloadJson,
+  type RequestFailedPayloadJson,
+  type ResultCorrectedPayloadJson,
   type ResultAcceptedPayloadJson,
+  type RetryStartedPayloadJson,
+  type RouteSelectedPayloadJson,
   type SessionStartedPayloadJson,
+  type TaskCompletedPayloadJson,
+  type TaskFailedPayloadJson,
+  type ToolCatalogLoadedPayloadJson,
   type ToolCallCompletedPayloadJson,
   type TraceEventJson,
 } from './schemas.js';
 
-type CommonEvent = Omit<
-  Extract<TraceEventJson, { eventType: 'session.started' }>,
+type CommonEventV01 = Omit<
+  Extract<TraceEventJson, { readonly schemaVersion: 'lens.trace.v0.1' }>,
   'eventType' | 'payload' | 'sequence'
 > & {
   readonly sequence: bigint;
 };
+
+type CommonEventV02 = Omit<
+  Extract<TraceEventJson, { readonly schemaVersion: 'lens.trace.v0.2' }>,
+  'eventType' | 'payload' | 'sequence'
+> & {
+  readonly sequence: bigint;
+};
+
+type CommonEvent = CommonEventV01 | CommonEventV02;
 
 export type SessionStartedEvent = CommonEvent & {
   readonly eventType: 'session.started';
@@ -83,13 +103,108 @@ export type OutcomeRecordedEvent = CommonEvent & {
   };
 };
 
+export type TaskCompletedEvent = CommonEventV02 & {
+  readonly eventType: 'task.completed';
+  readonly payload: Omit<TaskCompletedPayloadJson, 'durationMs'> & {
+    readonly durationMs: bigint;
+  };
+};
+
+export type TaskFailedEvent = CommonEventV02 & {
+  readonly eventType: 'task.failed';
+  readonly payload: Omit<TaskFailedPayloadJson, 'durationMs'> & {
+    readonly durationMs: bigint;
+  };
+};
+
+export type RequestFailedEvent = CommonEventV02 & {
+  readonly eventType: 'request.failed';
+  readonly payload: Omit<RequestFailedPayloadJson, 'durationMs' | 'estimatedCostMicros'> & {
+    readonly durationMs: bigint;
+    readonly estimatedCostMicros?: bigint;
+  };
+};
+
+export type ExecutionFailedEvent = CommonEventV02 & {
+  readonly eventType: 'execution.failed';
+  readonly payload: Omit<ExecutionFailedPayloadJson, 'durationMs'> & {
+    readonly durationMs: bigint;
+  };
+};
+
+export type ContextMeasuredEvent = CommonEventV02 & {
+  readonly eventType: 'context.measured';
+  readonly payload: Omit<
+    ContextMeasuredPayloadJson,
+    'totalUnits' | 'systemUnits' | 'historyUnits' | 'toolSchemaUnits' | 'toolResultUnits'
+  > & {
+    readonly totalUnits: bigint;
+    readonly systemUnits: bigint;
+    readonly historyUnits: bigint;
+    readonly toolSchemaUnits: bigint;
+    readonly toolResultUnits: bigint;
+  };
+};
+
+export type ToolCatalogLoadedEvent = CommonEventV02 & {
+  readonly eventType: 'tool.catalog_loaded';
+  readonly payload: Omit<ToolCatalogLoadedPayloadJson, 'toolCount' | 'schemaUnits'> & {
+    readonly toolCount: bigint;
+    readonly schemaUnits: bigint;
+  };
+};
+
+export type RetryStartedEvent = CommonEventV02 & {
+  readonly eventType: 'retry.started';
+  readonly payload: Omit<RetryStartedPayloadJson, 'retryNumber'> & {
+    readonly retryNumber: bigint;
+  };
+};
+
+export type RouteSelectedEvent = CommonEventV02 & {
+  readonly eventType: 'route.selected';
+  readonly payload: RouteSelectedPayloadJson;
+};
+
+export type FallbackStartedEvent = CommonEventV02 & {
+  readonly eventType: 'fallback.started';
+  readonly payload: Omit<FallbackStartedPayloadJson, 'fallbackNumber'> & {
+    readonly fallbackNumber: bigint;
+  };
+};
+
+export type FallbackCompletedEvent = CommonEventV02 & {
+  readonly eventType: 'fallback.completed';
+  readonly payload: Omit<FallbackCompletedPayloadJson, 'fallbackNumber'> & {
+    readonly fallbackNumber: bigint;
+  };
+};
+
+export type ResultCorrectedEvent = CommonEventV02 & {
+  readonly eventType: 'result.corrected';
+  readonly payload: Omit<ResultCorrectedPayloadJson, 'correctionDurationMs'> & {
+    readonly correctionDurationMs: bigint;
+  };
+};
+
 export type TraceEvent =
   | SessionStartedEvent
   | RequestCompletedEvent
   | ToolCallCompletedEvent
   | ExecutionCompletedEvent
   | ResultAcceptedEvent
-  | OutcomeRecordedEvent;
+  | OutcomeRecordedEvent
+  | TaskCompletedEvent
+  | TaskFailedEvent
+  | RequestFailedEvent
+  | ExecutionFailedEvent
+  | ContextMeasuredEvent
+  | ToolCatalogLoadedEvent
+  | RetryStartedEvent
+  | RouteSelectedEvent
+  | FallbackStartedEvent
+  | FallbackCompletedEvent
+  | ResultCorrectedEvent;
 
 export type SafeParseTraceEventResult =
   | { readonly success: true; readonly data: TraceEvent }
@@ -159,6 +274,123 @@ function parseValidatedTraceEvent(event: TraceEventJson): TraceEvent {
           qualityScore: parseExactDecimal(event.payload.qualityScore),
         },
       };
+    case 'task.completed':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          durationMs: parseNonNegativeInteger(event.payload.durationMs),
+        },
+      };
+    case 'task.failed':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          durationMs: parseNonNegativeInteger(event.payload.durationMs),
+        },
+      };
+    case 'request.failed': {
+      const { estimatedCostMicros, ...payload } = event.payload;
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...payload,
+          durationMs: parseNonNegativeInteger(payload.durationMs),
+          ...(estimatedCostMicros === undefined
+            ? {}
+            : { estimatedCostMicros: parseNonNegativeInteger(estimatedCostMicros) }),
+        },
+      };
+    }
+    case 'execution.failed':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          durationMs: parseNonNegativeInteger(event.payload.durationMs),
+        },
+      };
+    case 'context.measured':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          totalUnits: parseNonNegativeInteger(event.payload.totalUnits),
+          systemUnits: parseNonNegativeInteger(event.payload.systemUnits),
+          historyUnits: parseNonNegativeInteger(event.payload.historyUnits),
+          toolSchemaUnits: parseNonNegativeInteger(event.payload.toolSchemaUnits),
+          toolResultUnits: parseNonNegativeInteger(event.payload.toolResultUnits),
+        },
+      };
+    case 'tool.catalog_loaded':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          toolCount: parseNonNegativeInteger(event.payload.toolCount),
+          schemaUnits: parseNonNegativeInteger(event.payload.schemaUnits),
+        },
+      };
+    case 'retry.started':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          retryNumber: parseNonNegativeInteger(event.payload.retryNumber),
+        },
+      };
+    case 'route.selected':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: event.payload,
+      };
+    case 'fallback.started':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          fallbackNumber: parseNonNegativeInteger(event.payload.fallbackNumber),
+        },
+      };
+    case 'fallback.completed':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          fallbackNumber: parseNonNegativeInteger(event.payload.fallbackNumber),
+        },
+      };
+    case 'result.corrected':
+      return {
+        ...common,
+        schemaVersion: event.schemaVersion,
+        eventType: event.eventType,
+        payload: {
+          ...event.payload,
+          correctionDurationMs: parseNonNegativeInteger(event.payload.correctionDurationMs),
+        },
+      };
   }
 }
 
@@ -180,7 +412,7 @@ export function parseTraceEventJsonText(json: string): TraceEvent {
 
 export function serializeTraceEvent(event: TraceEvent): TraceEventJson {
   const sequence = serializeNonNegativeInteger(event.sequence);
-  let serialized: TraceEventJson;
+  let serialized: unknown;
 
   switch (event.eventType) {
     case 'session.started':
@@ -243,6 +475,92 @@ export function serializeTraceEvent(event: TraceEvent): TraceEventJson {
           ...event.payload,
           value: serializeExactDecimal(event.payload.value),
           qualityScore: serializeExactDecimal(event.payload.qualityScore),
+        },
+      };
+      break;
+    case 'task.completed':
+    case 'task.failed':
+    case 'execution.failed':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          durationMs: serializeNonNegativeInteger(event.payload.durationMs),
+        },
+      };
+      break;
+    case 'request.failed': {
+      const { estimatedCostMicros, ...payload } = event.payload;
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...payload,
+          durationMs: serializeNonNegativeInteger(payload.durationMs),
+          ...(estimatedCostMicros === undefined
+            ? {}
+            : { estimatedCostMicros: serializeNonNegativeInteger(estimatedCostMicros) }),
+        },
+      };
+      break;
+    }
+    case 'context.measured':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          totalUnits: serializeNonNegativeInteger(event.payload.totalUnits),
+          systemUnits: serializeNonNegativeInteger(event.payload.systemUnits),
+          historyUnits: serializeNonNegativeInteger(event.payload.historyUnits),
+          toolSchemaUnits: serializeNonNegativeInteger(event.payload.toolSchemaUnits),
+          toolResultUnits: serializeNonNegativeInteger(event.payload.toolResultUnits),
+        },
+      };
+      break;
+    case 'tool.catalog_loaded':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          toolCount: serializeNonNegativeInteger(event.payload.toolCount),
+          schemaUnits: serializeNonNegativeInteger(event.payload.schemaUnits),
+        },
+      };
+      break;
+    case 'retry.started':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          retryNumber: serializeNonNegativeInteger(event.payload.retryNumber),
+        },
+      };
+      break;
+    case 'route.selected':
+      serialized = { ...event, sequence, payload: event.payload };
+      break;
+    case 'fallback.started':
+    case 'fallback.completed':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          fallbackNumber: serializeNonNegativeInteger(event.payload.fallbackNumber),
+        },
+      };
+      break;
+    case 'result.corrected':
+      serialized = {
+        ...event,
+        sequence,
+        payload: {
+          ...event.payload,
+          correctionDurationMs: serializeNonNegativeInteger(event.payload.correctionDurationMs),
         },
       };
       break;

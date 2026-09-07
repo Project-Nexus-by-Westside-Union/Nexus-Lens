@@ -85,6 +85,42 @@ describe('bounded trace reading', () => {
     );
   });
 
+  it('streams every canonical v0.2 event variant from one homogeneous file', async () => {
+    const fixturePath = `${schemaFixtures}v0.2/all-events.jsonl`;
+    const result = await collect(readText(fixturePath));
+    expect(result.events).toHaveLength(17);
+    expect(result.events.every((record) => record.event.schemaVersion === 'lens.trace.v0.2')).toBe(
+      true,
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.summary).toMatchObject({
+      eventsAccepted: 17n,
+      eventsRejected: 0n,
+      terminatedEarly: false,
+    });
+  });
+
+  it('fails closed when a file mixes supported trace minor versions', async () => {
+    const result = await collect(readText(`${readerFixtures}mixed-versions.jsonl`));
+    expect(result.events).toHaveLength(1);
+    expect(result.summary).toMatchObject({
+      eventsAccepted: 1n,
+      eventsRejected: 1n,
+      terminatedEarly: true,
+      terminationCode: TRACE_DIAGNOSTIC_CODES.mixedTraceVersion,
+    });
+    expect(result.diagnostics).toEqual([
+      {
+        code: TRACE_DIAGNOSTIC_CODES.mixedTraceVersion,
+        severity: 'error',
+        category: 'schema',
+        message: 'A trace file must contain exactly one supported schema version.',
+        line: 2,
+        path: ['schemaVersion'],
+      },
+    ]);
+  });
+
   it('accepts one-byte chunks without changing the event', async () => {
     const line = validFixture('session-started.json');
     const result = await collect(`${line}\n`, {}, 1);

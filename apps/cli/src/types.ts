@@ -1,4 +1,4 @@
-export const CLI_VERSION = '0.0.1' as const;
+export const CLI_VERSION = '0.0.2' as const;
 
 export const CLI_EXIT_CODES = Object.freeze({
   success: 0,

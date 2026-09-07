@@ -2,6 +2,7 @@ export const TRACE_DIAGNOSTIC_CODES = Object.freeze({
   invalidUtf8: 'SYNTAX_INVALID_UTF8',
   invalidJson: 'SYNTAX_INVALID_JSON',
   invalidEvent: 'SCHEMA_INVALID_EVENT',
+  mixedTraceVersion: 'SCHEMA_MIXED_TRACE_VERSION',
   prohibitedKey: 'SECURITY_PROHIBITED_KEY',
   fileLimit: 'RESOURCE_FILE_LIMIT',
   lineLimit: 'RESOURCE_LINE_LIMIT',

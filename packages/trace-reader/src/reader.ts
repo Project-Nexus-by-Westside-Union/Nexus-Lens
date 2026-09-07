@@ -23,6 +23,7 @@ const DIAGNOSTIC_MESSAGES: Readonly<Record<TraceDiagnosticCode, string>> = Objec
   SYNTAX_INVALID_UTF8: 'Line is not valid UTF-8.',
   SYNTAX_INVALID_JSON: 'Line is not valid JSON.',
   SCHEMA_INVALID_EVENT: 'Event does not satisfy the canonical trace schema.',
+  SCHEMA_MIXED_TRACE_VERSION: 'A trace file must contain exactly one supported schema version.',
   SECURITY_PROHIBITED_KEY: 'Event contains a prohibited object key.',
   RESOURCE_FILE_LIMIT: 'Input exceeds the configured file byte limit.',
   RESOURCE_LINE_LIMIT: 'Line exceeds the configured line byte limit.',
@@ -153,6 +154,7 @@ export async function readTraceChunks(
   let lineParts: Buffer[] = [];
   let bufferedLineBytes = 0;
   let lineNumber = 1;
+  let traceSchemaVersion: TraceEvent['schemaVersion'] | undefined;
 
   const emitDiagnostic = async (
     diagnostic: TraceDiagnostic,
@@ -238,6 +240,18 @@ export async function readTraceChunks(
           currentLine,
           firstIssue === undefined ? undefined : sanitizeDiagnosticPath(firstIssue.path),
         ),
+      );
+    }
+
+    if (traceSchemaVersion === undefined) {
+      traceSchemaVersion = parsed.data.schemaVersion;
+    } else if (parsed.data.schemaVersion !== traceSchemaVersion) {
+      state.eventsRejected += 1n;
+      return emitDiagnostic(
+        makeDiagnostic(TRACE_DIAGNOSTIC_CODES.mixedTraceVersion, 'error', 'schema', currentLine, [
+          'schemaVersion',
+        ]),
+        true,
       );
     }
 

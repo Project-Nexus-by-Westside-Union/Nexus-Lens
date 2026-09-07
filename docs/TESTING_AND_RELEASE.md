@@ -9,13 +9,14 @@
 - Redaction strategies.
 - Metric reducers.
 - Every standard rule: positive, negative, boundary, missing-data cases.
-- Pareto dominance calculations.
+- Trace v0.1/v0.2 version dispatch and exact numeric conversion.
 
 ### Contract
 
 - Valid fixture per event type.
 - Invalid required field.
 - Unsupported major version.
+- Homogeneous v0.1 and v0.2 acceptance; mixed minor versions fail explicitly.
 - Forward-compatible extension preservation.
 - Duplicate and conflicting event behavior.
 - Adapter conformance suite.
@@ -98,8 +99,8 @@ Rule behavior changes require:
 
 ## 6. v0.1 release gate
 
-The Phase 1 CLI subset has local evidence. The complete v0.1 gate remains open because analysis and
-offline report generation are Phase 2 deliverables.
+The Phase 1 CLI and Batch 6 dual-version contract have local evidence. The complete v0.1 gate
+remains open because analysis and offline report generation are later Phase 2 deliverables.
 
 - All P0 product requirements pass.
 - All required security gates pass.
@@ -110,6 +111,8 @@ offline report generation are Phase 2 deliverables.
 - License and security contact are approved.
 - At least one maintainer other than the implementing agent reviews public contracts.
 - Known limitations are documented.
+
+Benchmark comparison and Pareto dominance are Phase 3/v0.2 gates, not v0.1 gates.
 
 ## 7. Rollback
 

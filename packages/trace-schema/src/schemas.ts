@@ -81,6 +81,13 @@ export const QualityScoreStringSchema = z.string().refine(isExactDecimalBetweenZ
   message: 'Quality score must be an exact decimal between 0 and 1.',
 });
 
+export const PositiveIntegerStringSchema = z
+  .string()
+  .refine(
+    (value) => isCanonicalNonNegativeIntegerString(value) && value !== '0',
+    'Expected a canonical positive decimal integer string.',
+  );
+
 export const IsoUtcTimestampSchema = z.string().refine((value) => {
   const match = ISO_UTC_PATTERN.exec(value);
   if (match === null) {
@@ -254,6 +261,45 @@ export const SessionStartedPayloadSchema = z.strictObject({
   sessionClass: z.enum(['interactive', 'managed', 'scheduled', 'batch']),
 });
 
+function validateOptionalCostTriplet(
+  payload: {
+    readonly estimatedCostMicros?: string | undefined;
+    readonly currency?: string | undefined;
+    readonly pricingVersion?: string | undefined;
+  },
+  context: z.RefinementCtx,
+): void {
+  const hasCost = payload.estimatedCostMicros !== undefined;
+  if (hasCost && payload.currency === undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['currency'],
+      message: 'Currency is required when estimatedCostMicros is present.',
+    });
+  }
+  if (hasCost && payload.pricingVersion === undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['pricingVersion'],
+      message: 'pricingVersion is required when estimatedCostMicros is present.',
+    });
+  }
+  if (!hasCost && payload.currency !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['currency'],
+      message: 'Currency must be omitted when estimatedCostMicros is unavailable.',
+    });
+  }
+  if (!hasCost && payload.pricingVersion !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['pricingVersion'],
+      message: 'pricingVersion must be omitted when estimatedCostMicros is unavailable.',
+    });
+  }
+}
+
 export const RequestCompletedPayloadSchema = z
   .strictObject({
     provider: IdentifierSchema,
@@ -272,37 +318,7 @@ export const RequestCompletedPayloadSchema = z
     pricingVersion: VersionStringSchema.optional(),
     finishReason: boundedString(TRACE_LIMITS.reasonBytes, 'Finish reason'),
   })
-  .superRefine((payload, context) => {
-    const hasCost = payload.estimatedCostMicros !== undefined;
-    if (hasCost && payload.currency === undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['currency'],
-        message: 'Currency is required when estimatedCostMicros is present.',
-      });
-    }
-    if (hasCost && payload.pricingVersion === undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['pricingVersion'],
-        message: 'pricingVersion is required when estimatedCostMicros is present.',
-      });
-    }
-    if (!hasCost && payload.currency !== undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['currency'],
-        message: 'Currency must be omitted when estimatedCostMicros is unavailable.',
-      });
-    }
-    if (!hasCost && payload.pricingVersion !== undefined) {
-      context.addIssue({
-        code: 'custom',
-        path: ['pricingVersion'],
-        message: 'pricingVersion must be omitted when estimatedCostMicros is unavailable.',
-      });
-    }
-  });
+  .superRefine(validateOptionalCostTriplet);
 
 export const ToolCallCompletedPayloadSchema = z.strictObject({
   toolId: IdentifierSchema,
@@ -344,8 +360,157 @@ export const OutcomeRecordedPayloadSchema = z.strictObject({
   }),
 });
 
-const envelopeShape = {
-  schemaVersion: z.literal('lens.trace.v0.1'),
+export const TaskCompletedPayloadSchema = z.strictObject({
+  durationMs: NonNegativeIntegerStringSchema,
+});
+
+export const TaskFailedPayloadSchema = z.strictObject({
+  durationMs: NonNegativeIntegerStringSchema,
+  causeCode: EnumNameSchema,
+  timeout: z.boolean(),
+});
+
+export const RequestFailedPayloadSchema = z
+  .strictObject({
+    provider: IdentifierSchema,
+    model: IdentifierSchema,
+    requestClass: EnumNameSchema,
+    durationMs: NonNegativeIntegerStringSchema,
+    causeCode: EnumNameSchema,
+    timeout: z.boolean(),
+    estimatedCostMicros: NonNegativeIntegerStringSchema.optional(),
+    currency: z
+      .string()
+      .regex(ISO_CURRENCY_PATTERN, 'Currency must be an ISO 4217 code.')
+      .optional(),
+    pricingVersion: VersionStringSchema.optional(),
+  })
+  .superRefine(validateOptionalCostTriplet);
+
+export const ExecutionFailedPayloadSchema = z.strictObject({
+  durationMs: NonNegativeIntegerStringSchema,
+  causeCode: EnumNameSchema,
+  timeout: z.boolean(),
+});
+
+export const MeasurementMethodSchema = z.enum([
+  'provider_reported',
+  'runtime_reported',
+  'adapter_estimated',
+]);
+
+export const ContextMeasuredPayloadSchema = z
+  .strictObject({
+    totalUnits: NonNegativeIntegerStringSchema,
+    systemUnits: NonNegativeIntegerStringSchema,
+    historyUnits: NonNegativeIntegerStringSchema,
+    toolSchemaUnits: NonNegativeIntegerStringSchema,
+    toolResultUnits: NonNegativeIntegerStringSchema,
+    measurementMethod: MeasurementMethodSchema,
+  })
+  .superRefine((payload, context) => {
+    const classifiedUnits =
+      BigInt(payload.systemUnits) +
+      BigInt(payload.historyUnits) +
+      BigInt(payload.toolSchemaUnits) +
+      BigInt(payload.toolResultUnits);
+    if (classifiedUnits > BigInt(payload.totalUnits)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['totalUnits'],
+        message: 'Total context units must cover all classified context units.',
+      });
+    }
+  });
+
+export const ToolCatalogLoadedPayloadSchema = z.strictObject({
+  toolCount: NonNegativeIntegerStringSchema,
+  schemaUnits: NonNegativeIntegerStringSchema,
+  measurementMethod: MeasurementMethodSchema,
+});
+
+export const RetryStartedPayloadSchema = z.strictObject({
+  retryNumber: PositiveIntegerStringSchema,
+  causeCode: EnumNameSchema,
+  strategyId: IdentifierSchema,
+  priorEventId: IdentifierSchema,
+  accumulatedCostIncluded: z.boolean(),
+});
+
+const ReasonCodesSchema = z
+  .array(EnumNameSchema)
+  .min(1)
+  .max(TRACE_LIMITS.categoricalLabels)
+  .superRefine((values, context) => {
+    if (new Set(values).size !== values.length) {
+      context.addIssue({ code: 'custom', message: 'Reason codes must be unique.' });
+    }
+  });
+
+export const RouteSelectedPayloadSchema = z.strictObject({
+  runtimeId: IdentifierSchema,
+  modelId: IdentifierSchema,
+  infrastructure: z.enum(['local', 'cloud', 'hybrid']),
+  reasonCodes: ReasonCodesSchema,
+  policyVersion: VersionStringSchema,
+  routerVersion: VersionStringSchema,
+});
+
+export const FallbackStartedPayloadSchema = z
+  .strictObject({
+    fallbackNumber: PositiveIntegerStringSchema,
+    fromRouteEventId: IdentifierSchema,
+    toRouteEventId: IdentifierSchema,
+    causeCode: EnumNameSchema,
+    priorExecutionId: IdentifierSchema,
+    accumulatedCostIncluded: z.boolean(),
+  })
+  .superRefine((payload, context) => {
+    if (payload.fromRouteEventId === payload.toRouteEventId) {
+      context.addIssue({
+        code: 'custom',
+        path: ['toRouteEventId'],
+        message: 'Fallback routes must identify different route events.',
+      });
+    }
+  });
+
+export const FallbackCompletedPayloadSchema = z
+  .strictObject({
+    fallbackNumber: PositiveIntegerStringSchema,
+    fromRouteEventId: IdentifierSchema,
+    toRouteEventId: IdentifierSchema,
+    status: z.enum(['succeeded', 'failed']),
+  })
+  .superRefine((payload, context) => {
+    if (payload.fromRouteEventId === payload.toRouteEventId) {
+      context.addIssue({
+        code: 'custom',
+        path: ['toRouteEventId'],
+        message: 'Fallback routes must identify different route events.',
+      });
+    }
+  });
+
+const QualityLabelsSchema = z
+  .array(EnumNameSchema)
+  .max(TRACE_LIMITS.categoricalLabels)
+  .superRefine((values, context) => {
+    if (new Set(values).size !== values.length) {
+      context.addIssue({ code: 'custom', message: 'Quality labels must be unique.' });
+    }
+  });
+
+export const ResultCorrectedPayloadSchema = z.strictObject({
+  resultId: IdentifierSchema,
+  correctionClass: z.enum(['minor', 'material']),
+  correctorType: z.enum(['human', 'customer', 'operator', 'policy']),
+  correctionDurationMs: NonNegativeIntegerStringSchema,
+  acceptedAfterCorrection: z.boolean(),
+  qualityLabels: QualityLabelsSchema,
+});
+
+const commonEnvelopeShape = {
   eventId: IdentifierSchema,
   traceId: IdentifierSchema,
   sessionId: IdentifierSchema,
@@ -360,43 +525,53 @@ const envelopeShape = {
   extensions: ExtensionsSchema.optional(),
 } as const;
 
+const envelopeV01Shape = {
+  schemaVersion: z.literal('lens.trace.v0.1'),
+  ...commonEnvelopeShape,
+} as const;
+
+const envelopeV02Shape = {
+  schemaVersion: z.literal('lens.trace.v0.2'),
+  ...commonEnvelopeShape,
+} as const;
+
 export const SessionStartedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('session.started'),
   payload: SessionStartedPayloadSchema,
 });
 
 export const RequestCompletedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('request.completed'),
   payload: RequestCompletedPayloadSchema,
 });
 
 export const ToolCallCompletedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('tool.call_completed'),
   payload: ToolCallCompletedPayloadSchema,
 });
 
 export const ExecutionCompletedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('execution.completed'),
   payload: ExecutionCompletedPayloadSchema,
 });
 
 export const ResultAcceptedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('result.accepted'),
   payload: ResultAcceptedPayloadSchema,
 });
 
 export const OutcomeRecordedEventJsonSchema = z.strictObject({
-  ...envelopeShape,
+  ...envelopeV01Shape,
   eventType: z.literal('outcome.recorded'),
   payload: OutcomeRecordedPayloadSchema,
 });
 
-export const TraceEventJsonSchema = z.discriminatedUnion('eventType', [
+export const TraceEventV01JsonSchema = z.discriminatedUnion('eventType', [
   SessionStartedEventJsonSchema,
   RequestCompletedEventJsonSchema,
   ToolCallCompletedEventJsonSchema,
@@ -405,10 +580,179 @@ export const TraceEventJsonSchema = z.discriminatedUnion('eventType', [
   OutcomeRecordedEventJsonSchema,
 ]);
 
+export const SessionStartedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('session.started'),
+  payload: SessionStartedPayloadSchema,
+});
+
+export const RequestCompletedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('request.completed'),
+  payload: RequestCompletedPayloadSchema,
+});
+
+export const ToolCallCompletedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('tool.call_completed'),
+  payload: ToolCallCompletedPayloadSchema,
+});
+
+export const ExecutionCompletedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('execution.completed'),
+  payload: ExecutionCompletedPayloadSchema,
+});
+
+export const ResultAcceptedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('result.accepted'),
+  payload: ResultAcceptedPayloadSchema,
+});
+
+export const OutcomeRecordedV02EventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('outcome.recorded'),
+  payload: OutcomeRecordedPayloadSchema,
+});
+
+export const TaskCompletedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('task.completed'),
+  payload: TaskCompletedPayloadSchema,
+});
+
+export const TaskFailedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('task.failed'),
+  payload: TaskFailedPayloadSchema,
+});
+
+export const RequestFailedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('request.failed'),
+  payload: RequestFailedPayloadSchema,
+});
+
+export const ExecutionFailedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('execution.failed'),
+  payload: ExecutionFailedPayloadSchema,
+});
+
+export const ContextMeasuredEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('context.measured'),
+  payload: ContextMeasuredPayloadSchema,
+});
+
+export const ToolCatalogLoadedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('tool.catalog_loaded'),
+  payload: ToolCatalogLoadedPayloadSchema,
+});
+
+export const RetryStartedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('retry.started'),
+  payload: RetryStartedPayloadSchema,
+});
+
+export const RouteSelectedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('route.selected'),
+  payload: RouteSelectedPayloadSchema,
+});
+
+export const FallbackStartedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('fallback.started'),
+  payload: FallbackStartedPayloadSchema,
+});
+
+export const FallbackCompletedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('fallback.completed'),
+  payload: FallbackCompletedPayloadSchema,
+});
+
+export const ResultCorrectedEventJsonSchema = z.strictObject({
+  ...envelopeV02Shape,
+  eventType: z.literal('result.corrected'),
+  payload: ResultCorrectedPayloadSchema,
+});
+
+export const TraceEventV02JsonSchema = z.discriminatedUnion('eventType', [
+  SessionStartedV02EventJsonSchema,
+  RequestCompletedV02EventJsonSchema,
+  ToolCallCompletedV02EventJsonSchema,
+  ExecutionCompletedV02EventJsonSchema,
+  ResultAcceptedV02EventJsonSchema,
+  OutcomeRecordedV02EventJsonSchema,
+  TaskCompletedEventJsonSchema,
+  TaskFailedEventJsonSchema,
+  RequestFailedEventJsonSchema,
+  ExecutionFailedEventJsonSchema,
+  ContextMeasuredEventJsonSchema,
+  ToolCatalogLoadedEventJsonSchema,
+  RetryStartedEventJsonSchema,
+  RouteSelectedEventJsonSchema,
+  FallbackStartedEventJsonSchema,
+  FallbackCompletedEventJsonSchema,
+  ResultCorrectedEventJsonSchema,
+]);
+
+export const TraceEventJsonSchema = z.unknown().transform((input, context) => {
+  let candidateSchema: typeof TraceEventV01JsonSchema | typeof TraceEventV02JsonSchema | undefined;
+  if (typeof input === 'object' && input !== null && !Array.isArray(input)) {
+    const schemaVersion = (input as Record<string, unknown>).schemaVersion;
+    if (schemaVersion === 'lens.trace.v0.1') {
+      candidateSchema = TraceEventV01JsonSchema;
+    } else if (schemaVersion === 'lens.trace.v0.2') {
+      candidateSchema = TraceEventV02JsonSchema;
+    }
+  }
+
+  if (candidateSchema === undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['schemaVersion'],
+      message: 'Unsupported trace schema version.',
+    });
+    return z.NEVER;
+  }
+
+  const parsed = candidateSchema.safeParse(input);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      context.addIssue({
+        code: 'custom',
+        path: issue.path,
+        message: issue.message,
+      });
+    }
+    return z.NEVER;
+  }
+  return parsed.data;
+});
+
 export type SessionStartedPayloadJson = z.infer<typeof SessionStartedPayloadSchema>;
 export type RequestCompletedPayloadJson = z.infer<typeof RequestCompletedPayloadSchema>;
 export type ToolCallCompletedPayloadJson = z.infer<typeof ToolCallCompletedPayloadSchema>;
 export type ExecutionCompletedPayloadJson = z.infer<typeof ExecutionCompletedPayloadSchema>;
 export type ResultAcceptedPayloadJson = z.infer<typeof ResultAcceptedPayloadSchema>;
 export type OutcomeRecordedPayloadJson = z.infer<typeof OutcomeRecordedPayloadSchema>;
+export type TaskCompletedPayloadJson = z.infer<typeof TaskCompletedPayloadSchema>;
+export type TaskFailedPayloadJson = z.infer<typeof TaskFailedPayloadSchema>;
+export type RequestFailedPayloadJson = z.infer<typeof RequestFailedPayloadSchema>;
+export type ExecutionFailedPayloadJson = z.infer<typeof ExecutionFailedPayloadSchema>;
+export type ContextMeasuredPayloadJson = z.infer<typeof ContextMeasuredPayloadSchema>;
+export type ToolCatalogLoadedPayloadJson = z.infer<typeof ToolCatalogLoadedPayloadSchema>;
+export type RetryStartedPayloadJson = z.infer<typeof RetryStartedPayloadSchema>;
+export type RouteSelectedPayloadJson = z.infer<typeof RouteSelectedPayloadSchema>;
+export type FallbackStartedPayloadJson = z.infer<typeof FallbackStartedPayloadSchema>;
+export type FallbackCompletedPayloadJson = z.infer<typeof FallbackCompletedPayloadSchema>;
+export type ResultCorrectedPayloadJson = z.infer<typeof ResultCorrectedPayloadSchema>;
+export type TraceEventV01Json = z.infer<typeof TraceEventV01JsonSchema>;
+export type TraceEventV02Json = z.infer<typeof TraceEventV02JsonSchema>;
 export type TraceEventJson = z.infer<typeof TraceEventJsonSchema>;

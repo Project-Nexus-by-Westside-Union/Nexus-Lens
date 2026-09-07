@@ -27,10 +27,11 @@ Runtime trace
 - Redact configured sensitive fields before analysis.
 - Calculate session, request, execution, task, and outcome metrics.
 - Detect common efficiency anti-patterns using explainable rules.
-- Compare configurations across cost, quality, latency, and reliability.
-- Identify the non-dominated/Pareto-efficient configurations.
 - Generate a self-contained local HTML report and machine-readable JSON result.
 - Support adapter packages without making any runtime a core dependency.
+
+Configuration comparison and Pareto analysis are planned for Phase 3/v0.2, after the local analyzer
+and report have shipped and matched benchmark inputs are available.
 
 ## Explicit non-goals for v0.1
 
@@ -52,8 +53,9 @@ mkdir -p ./.lens
 pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.jsonl
 ```
 
-`validate` and `redact` are implemented and locally evidenced. Analysis, reports, benchmarks, and
-runtime adapters remain later phases. See the
+`validate` and `redact` are implemented for homogeneous `lens.trace.v0.1` and `lens.trace.v0.2`
+files. Mixed schema versions fail explicitly. Analysis, reports, benchmarks, and runtime adapters
+remain later phases. See the
 [Phase 1 completion report](docs/evidence/PHASE_1_COMPLETION_REPORT.md) for the tested boundaries,
 performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
 product/executable name remains provisional until naming review is complete.
@@ -78,7 +80,7 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 Batches 0–5 are implemented and verified locally. The repository baseline, trace schema,
-bounded reader, redaction package, local validation/redaction CLI, compiled-process matrix, golden
-output, no-network guard, clean-clone check, and near-1 GiB performance evidence are present. No
-production or public release has been approved.
+Phase 1 Batches 0–5 and Phase 2 Batch 6 are implemented and verified locally. The repository
+baseline, dual-version trace schema, bounded reader, redaction package, local validation/redaction
+CLI, compiled-process matrix, golden output, no-network guard, clean-clone check, and near-1 GiB
+Phase 1 performance evidence are present. No production or public release has been approved.

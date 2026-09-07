@@ -1,7 +1,8 @@
 # Nexus Lens Trace Schema Specification
 
-**Schema ID:** `lens.trace.v0.1`  
-**Status:** Pre-stable contract; Batch 1 subset implemented
+**Schema IDs:** `lens.trace.v0.1`, `lens.trace.v0.2`
+**Package version:** `0.0.2`
+**Status:** Pre-stable dual-version contract; Batch 6 implemented
 **Compatibility:** Pre-stable; breaking changes allowed until v1.0 with migration notes
 
 ## 1. Purpose
@@ -42,17 +43,18 @@ Every JSONL line is one event:
 
 | Field                | Type           | Rule                                                                       |
 | -------------------- | -------------- | -------------------------------------------------------------------------- |
-| `schemaVersion`      | string         | Exact supported major version required.                                    |
+| `schemaVersion`      | string         | Exact supported schema ID required.                                        |
 | `eventId`            | string         | Globally unique within the trace bundle.                                   |
 | `traceId`            | string         | Groups related work across sessions/executions.                            |
 | `sessionId`          | string         | Groups one interactive or managed-agent session.                           |
 | `taskId`             | string or null | Stable unit of requested work when known.                                  |
 | `executionId`        | string or null | One runtime attempt.                                                       |
+| `parentExecutionId`  | string or null | Parent attempt when the runtime declares one.                              |
 | `sequence`           | decimal string | Non-negative monotonic source sequence; string avoids JSON precision loss. |
 | `occurredAt`         | ISO 8601 UTC   | Source event time.                                                         |
 | `observedAt`         | ISO 8601 UTC   | Adapter observation time.                                                  |
 | `source`             | object         | Adapter/runtime provenance.                                                |
-| `eventType`          | string         | Registered standard or namespaced extension type.                          |
+| `eventType`          | string         | Exact standard event supported by the selected schema.                     |
 | `dataClassification` | enum           | `public`, `internal`, `confidential`, `restricted`.                        |
 | `payload`            | object         | Event-specific validated content.                                          |
 
@@ -60,8 +62,7 @@ Optional extension fields must be placed under `extensions` and use a reverse-do
 
 ## 3. Standard event types
 
-The registry below describes the intended v0.1 contract. The initial `@nexus-lens/trace-schema`
-implementation recognizes exactly these six events:
+`lens.trace.v0.1` recognizes exactly these six events:
 
 1. `session.started`
 2. `request.completed`
@@ -70,8 +71,24 @@ implementation recognizes exactly these six events:
 5. `result.accepted`
 6. `outcome.recorded`
 
-Other registry entries remain reserved and are rejected by the initial strict parser until their
-payload contracts, fixtures, and migration notes are implemented.
+`lens.trace.v0.2` inherits those six unchanged payload contracts and recognizes eleven additional
+events:
+
+1. `task.completed`
+2. `task.failed`
+3. `request.failed`
+4. `execution.failed`
+5. `context.measured`
+6. `tool.catalog_loaded`
+7. `retry.started`
+8. `route.selected`
+9. `fallback.started`
+10. `fallback.completed`
+11. `result.corrected`
+
+All other names below are reserved and rejected until their payload contracts, fixtures, migration
+notes, and consuming behavior are implemented. Namespaced event types are not an escape hatch;
+forward-compatible data belongs under the envelope's namespaced `extensions` object.
 
 ### Lifecycle
 
@@ -122,9 +139,9 @@ payload contracts, fixtures, and migration notes are implemented.
 - `result.rejected`
 - `outcome.recorded`
 
-### Initial payload contracts
+### Supported payload contracts
 
-All six initial payloads are strict objects. Unknown canonical payload fields are rejected rather
+All supported payloads are strict objects. Unknown canonical payload fields are rejected rather
 than silently retained.
 
 | Event                 | Required payload fields                                                                                                                                                                                             |
@@ -135,6 +152,22 @@ than silently retained.
 | `execution.completed` | `status` equal to `completed`, and `durationMs`                                                                                                                                                                     |
 | `result.accepted`     | `resultId`, `acceptedBy` (`human`, `customer`, `operator`, or `policy`), and `correctionRequired`                                                                                                                   |
 | `outcome.recorded`    | `outcomeType`, `status`, exact-decimal `value`, `unit`, `qualityScore`, `qualityScale` equal to `0_to_1`, `evidenceRefs`, and `grader` containing `type` (`human`, `automated`, or `hybrid`) plus bounded `version` |
+
+The v0.2-only contracts are:
+
+| Event                 | Required payload fields                                                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `task.completed`      | `durationMs`                                                                                                                        |
+| `task.failed`         | `durationMs`, `causeCode`, `timeout`                                                                                                |
+| `request.failed`      | `provider`, `model`, `requestClass`, `durationMs`, `causeCode`, `timeout`; optional all-or-none cost triplet                        |
+| `execution.failed`    | `durationMs`, `causeCode`, `timeout`                                                                                                |
+| `context.measured`    | `totalUnits`, `systemUnits`, `historyUnits`, `toolSchemaUnits`, `toolResultUnits`, `measurementMethod`                              |
+| `tool.catalog_loaded` | `toolCount`, `schemaUnits`, `measurementMethod`                                                                                     |
+| `retry.started`       | positive `retryNumber`, `causeCode`, `strategyId`, `priorEventId`, `accumulatedCostIncluded`                                        |
+| `route.selected`      | `runtimeId`, `modelId`, `infrastructure`, non-empty unique `reasonCodes`, `policyVersion`, `routerVersion`                          |
+| `fallback.started`    | positive `fallbackNumber`, distinct `fromRouteEventId`/`toRouteEventId`, `causeCode`, `priorExecutionId`, `accumulatedCostIncluded` |
+| `fallback.completed`  | positive `fallbackNumber`, distinct `fromRouteEventId`/`toRouteEventId`, `status` (`succeeded` or `failed`)                         |
+| `result.corrected`    | `resultId`, `correctionClass`, `correctorType`, `correctionDurationMs`, `acceptedAfterCorrection`, unique bounded `qualityLabels`   |
 
 Initial boundary limits are centralized in `packages/trace-schema/src/limits.ts`:
 
@@ -148,6 +181,7 @@ Initial boundary limits are centralized in `packages/trace-schema/src/limits.ts`
 | Extension nesting               |       32 levels |
 | Traversed extension items       |           4,096 |
 | Evidence references per outcome |             256 |
+| Reason codes or quality labels  |              64 |
 
 Operational identifiers use a conservative machine-safe character set and reject markup. Adapter
 versions require SemVer. External `runtimeVersion` values are bounded strings and deliberately do
@@ -189,7 +223,7 @@ Rules:
   omitted when provider cost is unavailable.
 - Explicit `"estimatedCostMicros": "0"` is valid and remains distinct from an unavailable cost.
 
-## 5. Context and cache events
+## 5. Context and tool-catalog events
 
 ```json
 {
@@ -205,20 +239,11 @@ Rules:
 }
 ```
 
-```json
-{
-  "eventType": "cache.observed",
-  "payload": {
-    "eligibleInputUnits": "25430",
-    "cacheReadUnits": "19000",
-    "cacheWriteUnits": "0",
-    "hit": true,
-    "ttlSeconds": "3600"
-  }
-}
-```
-
-Values may be provider-reported, adapter-estimated, or unavailable. `measurementMethod` must distinguish them.
+The five classified context categories may sum to less than `totalUnits` when a provider has
+additional categories, but they may not exceed it. `measurementMethod` is one of
+`provider_reported`, `runtime_reported`, or `adapter_estimated`. `tool.catalog_loaded` records only
+`toolCount`, `schemaUnits`, and that measurement method. `cache.observed` remains reserved and is
+not accepted by either supported schema.
 
 ## 6. Tool events
 
@@ -262,9 +287,13 @@ hexadecimal characters. It remains subject to the confidentiality restrictions d
 }
 ```
 
-Retry and fallback events require `causeCode`, prior execution/request reference, and whether accumulated cost carries into the final task economics.
+`retry.started` identifies the prior event, positive retry ordinal, categorical cause and strategy,
+and whether accumulated cost is included. A fallback is a paired start/completion record that uses
+positive matching ordinals and route-event references. The schema requires the from/to route IDs to
+differ. Reference existence and pair integrity are analyzer completeness checks because a streamed
+file may be partial.
 
-Approval events contain action class, requested/resolved time, outcome, and approver role. They must not expose approver personal data unless explicitly required and permitted.
+Approval event names remain reserved and are not accepted in v0.2.
 
 ## 8. Results, corrections, and outcomes
 
@@ -311,7 +340,8 @@ Outcome rules:
 
 - `status`: `achieved`, `partially_achieved`, `not_achieved`, or `unknown`.
 - Outcome meaning must be declared by the benchmark/workload, not inferred from event names.
-- Monetary business outcomes are optional, use micros + currency, and require an evidence source.
+- Monetary business outcomes are optional exact decimals whose meaning is declared by `unit`; they
+  require evidence references and must not be conflated with provider cost micros.
 - Modeled or estimated values must be labeled as estimates.
 - An accepted output and a business outcome are distinct.
 
@@ -356,10 +386,17 @@ Before v1.0:
 - Every release publishes migration notes.
 - Fixtures cover every supported event type.
 - Adapters declare exact supported schema ranges.
+- A single JSONL file contains exactly one supported schema ID. The reader fails closed with
+  `SCHEMA_MIXED_TRACE_VERSION` when v0.1 and v0.2 are mixed.
+- v0.1 semantics remain unchanged; v0.2-only events are never emitted under the v0.1 identifier.
 
 At v1.0:
 
 - Major version changes may break compatibility.
 - Minor versions add backward-compatible optional fields/event types.
 - Patch versions correct validation without changing semantics.
-- Unknown optional extension fields are preserved.
+- Unknown namespaced extension data may be preserved subject to redaction and resource limits;
+  unknown canonical fields and event types remain invalid.
+
+See [`lens.trace.v0.2` migration notes](migrations/lens.trace.v0.2.md) and
+[`ADR-0004`](adr/ADR-0004-phase2-contract-evolution-and-static-report.md).

@@ -74,7 +74,7 @@ describe('nexus-lens validate', () => {
         ok: true,
         exitCode: 0,
         readerSummary: { eventsAccepted: '1' },
-        redactionSummary: { policyVersion: 'lens.redaction.v0.1' },
+        redactionSummary: { policyVersion: 'lens.redaction.v0.2' },
       });
     });
   });

@@ -1,6 +1,6 @@
 {
   "name": "@nexus-lens/redaction",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Deterministic structural redaction for canonical Nexus Lens traces",
   "type": "module",

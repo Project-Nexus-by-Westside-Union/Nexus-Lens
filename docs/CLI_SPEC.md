@@ -1,15 +1,15 @@
 # Nexus Lens CLI Specification
 
 - **Package:** `@nexus-lens/cli`
-- **Package version:** `0.0.1`
-- **Status:** Phase 1 implemented and locally evidenced; not publicly released
-- **Trace contract:** `lens.trace.v0.1`
-- **Redaction policy:** `lens.redaction.v0.1`
+- **Package version:** `0.0.2`
+- **Status:** Phase 1 CLI plus Batch 6 dual-version input implemented; not publicly released
+- **Trace contract:** homogeneous `lens.trace.v0.1` or `lens.trace.v0.2`
+- **Redaction policy:** `lens.redaction.v0.2`
 
 ## 1. Purpose and boundary
 
 The `nexus-lens` command is the local, offline operator boundary for validating and redacting
-canonical JSONL traces. Phase 1 exposes only `validate` and `redact`. Analysis, report generation,
+canonical JSONL traces. Batch 6 still exposes only `validate` and `redact`. Analysis, report generation,
 benchmarking, runtime adapters, and the complete v0.1 release remain later work.
 
 Both commands stream through `@nexus-lens/trace-reader` and run every accepted event through
@@ -33,6 +33,8 @@ nexus-lens validate <file> [--json] [--max-errors <1-99>]
   reserved for the reader's terminal truncation summary.
 - Successful validation means at least one canonical event was accepted, no error diagnostic was
   produced, and redaction completed without a security or policy failure.
+- The first accepted event establishes the file schema version. Mixing v0.1 and v0.2 produces
+  terminal `SCHEMA_MIXED_TRACE_VERSION` and exit code `1`.
 - Validation never creates or changes a trace file.
 
 ### Redact
@@ -116,6 +118,9 @@ Filesystem atomicity still depends on the guarantees of the selected local files
 Reader and redaction diagnostic codes pass through unchanged. Their messages and paths retain
 their own safe contracts.
 
+`SCHEMA_MIXED_TRACE_VERSION` is a reader-owned schema diagnostic. It is terminal and identifies
+only the safe `schemaVersion` path; it never reports the rejected value.
+
 ## 7. Determinism and compatibility
 
 For an unchanged valid input, trace schema, redaction policy, and package set, `redact` produces
@@ -130,9 +135,12 @@ tests, documentation, and a migration note before release.
 ## 8. Known limitations and evidence
 
 - Keyed/HMAC identifier pseudonymization is not implemented.
-- Only canonical `lens.trace.v0.1` JSONL input is accepted; runtime adapters are not part of Batch 4.
+- Only homogeneous canonical `lens.trace.v0.1` or `lens.trace.v0.2` JSONL input is accepted; runtime
+  adapters are not part of Batch 6.
 - Output permission inheritance, remote/network filesystem semantics, and operating-system-specific
   hard-link restrictions may cause a safe I/O failure.
 - The compiled-process/golden/no-network matrix, clean-clone check, and measured large-file evidence
   are recorded in [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
 - Analysis and report-generation evidence remains a Phase 2 responsibility.
+
+See [`cli-v0.0.2.md`](migrations/cli-v0.0.2.md) for migration and rollback guidance.

@@ -8,7 +8,7 @@ import {
   type TraceEventJson,
 } from '@nexus-lens/trace-schema';
 
-export const REDACTION_POLICY_VERSION = 'lens.redaction.v0.1' as const;
+export const REDACTION_POLICY_VERSION = 'lens.redaction.v0.2' as const;
 
 export const REDACTION_FAILURE_CODES = Object.freeze({
   invalidInput: 'REDACTION_INVALID_INPUT',
@@ -194,6 +194,72 @@ const PAYLOAD_FIELDS: Readonly<Record<string, ReadonlyArray<string>>> = Object.f
     'evidenceRefs',
     'grader',
   ]),
+  'task.completed': Object.freeze(['durationMs']),
+  'task.failed': Object.freeze(['durationMs', 'causeCode', 'timeout']),
+  'request.failed': Object.freeze([
+    'provider',
+    'model',
+    'requestClass',
+    'durationMs',
+    'causeCode',
+    'timeout',
+    'estimatedCostMicros',
+    'currency',
+    'pricingVersion',
+  ]),
+  'execution.failed': Object.freeze(['durationMs', 'causeCode', 'timeout']),
+  'context.measured': Object.freeze([
+    'totalUnits',
+    'systemUnits',
+    'historyUnits',
+    'toolSchemaUnits',
+    'toolResultUnits',
+    'measurementMethod',
+  ]),
+  'tool.catalog_loaded': Object.freeze(['toolCount', 'schemaUnits', 'measurementMethod']),
+  'retry.started': Object.freeze([
+    'retryNumber',
+    'causeCode',
+    'strategyId',
+    'priorEventId',
+    'accumulatedCostIncluded',
+  ]),
+  'route.selected': Object.freeze([
+    'runtimeId',
+    'modelId',
+    'infrastructure',
+    'reasonCodes',
+    'policyVersion',
+    'routerVersion',
+  ]),
+  'fallback.started': Object.freeze([
+    'fallbackNumber',
+    'fromRouteEventId',
+    'toRouteEventId',
+    'causeCode',
+    'priorExecutionId',
+    'accumulatedCostIncluded',
+  ]),
+  'fallback.completed': Object.freeze([
+    'fallbackNumber',
+    'fromRouteEventId',
+    'toRouteEventId',
+    'status',
+  ]),
+  'result.corrected': Object.freeze([
+    'resultId',
+    'correctionClass',
+    'correctorType',
+    'correctionDurationMs',
+    'acceptedAfterCorrection',
+    'qualityLabels',
+  ]),
+});
+
+const PAYLOAD_ARRAY_FIELDS: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
+  'outcome.recorded': Object.freeze(['evidenceRefs']),
+  'route.selected': Object.freeze(['reasonCodes']),
+  'result.corrected': Object.freeze(['qualityLabels']),
 });
 
 const CREDENTIAL_KEY_NAMES = new Set([
@@ -651,16 +717,20 @@ function structurallyFilter(input: unknown, state: MutableSummary): Record<strin
     const eventType = typeof filtered.eventType === 'string' ? filtered.eventType : '';
     const payloadFields = PAYLOAD_FIELDS[eventType] ?? [];
     filtered.payload = selectFields(filtered.payload, payloadFields, state, ['payload']);
-    if (eventType === 'outcome.recorded' && isPlainRecord(filtered.payload)) {
-      if ('evidenceRefs' in filtered.payload && Array.isArray(filtered.payload.evidenceRefs)) {
-        filtered.payload.evidenceRefs = sanitizeExtensionValue(
-          filtered.payload.evidenceRefs,
-          state,
-          { items: 0 },
-          ['payload', 'evidenceRefs'],
-          0,
-        );
+    if (isPlainRecord(filtered.payload)) {
+      for (const arrayField of PAYLOAD_ARRAY_FIELDS[eventType] ?? []) {
+        if (arrayField in filtered.payload && Array.isArray(filtered.payload[arrayField])) {
+          filtered.payload[arrayField] = sanitizeExtensionValue(
+            filtered.payload[arrayField],
+            state,
+            { items: 0 },
+            ['payload', arrayField],
+            0,
+          );
+        }
       }
+    }
+    if (eventType === 'outcome.recorded' && isPlainRecord(filtered.payload)) {
       if ('grader' in filtered.payload) {
         filtered.payload.grader = selectFields(filtered.payload.grader, GRADER_FIELDS, state, [
           'payload',

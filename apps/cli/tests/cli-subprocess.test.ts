@@ -11,6 +11,12 @@ const networkGuardPath = fileURLToPath(new URL('./helpers/deny-network.mjs', imp
 const fixtureDirectory = fileURLToPath(new URL('../../../tests/fixtures/cli/', import.meta.url));
 const inputFixturePath = join(fixtureDirectory, 'end-to-end-input.jsonl');
 const goldenFixturePath = join(fixtureDirectory, 'end-to-end-redacted.jsonl');
+const v02FixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/trace-schema/v0.2/all-events.jsonl', import.meta.url),
+);
+const mixedVersionsFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/trace-reader/mixed-versions.jsonl', import.meta.url),
+);
 
 interface CliProcessResult {
   readonly status: number | null;
@@ -67,7 +73,46 @@ describe('compiled nexus-lens CLI', () => {
     expect(help.stdout).toContain('nexus-lens redact <file>');
 
     const version = runCli(['--version']);
-    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.1\n' });
+    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.2\n' });
+  });
+
+  it('validates all v0.2 events and rejects a mixed-minor trace', () => {
+    const v02 = runCli(['validate', v02FixturePath, '--json']);
+    expect(v02.status).toBe(0);
+    expect(parseJsonOutput(v02)).toMatchObject({
+      readerSummary: { eventsAccepted: '17', eventsRejected: '0' },
+    });
+
+    const mixed = runCli(['validate', mixedVersionsFixturePath, '--json']);
+    expect(mixed.status).toBe(1);
+    expect(parseJsonOutput(mixed)).toMatchObject({
+      diagnostics: [
+        {
+          code: 'SCHEMA_MIXED_TRACE_VERSION',
+          line: 2,
+          path: ['schemaVersion'],
+        },
+      ],
+    });
+  });
+
+  it('redacts a homogeneous v0.2 file and publishes nothing for mixed versions', async () => {
+    await withTempDirectory(async (directory) => {
+      const v02Output = join(directory, 'v02-redacted.jsonl');
+      const v02 = runCli(['redact', v02FixturePath, '--out', v02Output, '--json']);
+      expect(v02.status).toBe(0);
+      expect(parseJsonOutput(v02)).toMatchObject({ eventsWritten: '17' });
+      expect((await readFile(v02Output, 'utf8')).trim().split('\n')).toHaveLength(17);
+
+      const mixedOutput = join(directory, 'mixed-redacted.jsonl');
+      const mixed = runCli(['redact', mixedVersionsFixturePath, '--out', mixedOutput, '--json']);
+      expect(mixed.status).toBe(1);
+      expect(parseJsonOutput(mixed)).toMatchObject({
+        eventsWritten: '0',
+        diagnostics: [{ code: 'SCHEMA_MIXED_TRACE_VERSION' }],
+      });
+      expect(await readdir(directory)).toEqual(['v02-redacted.jsonl']);
+    });
   });
 
   it('validates the full fictional fixture with exact machine-readable counters', () => {

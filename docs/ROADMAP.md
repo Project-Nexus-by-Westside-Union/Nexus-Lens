@@ -57,6 +57,9 @@ synthetic runtime export
 
 ## Phase 2 — Analysis and local report MVP (v0.1.0)
 
+**Contract status:** Batch 6 complete. `lens.trace.v0.2` adds the explicit evidence needed by the
+six initial rules while homogeneous v0.1 input remains supported.
+
 ### Scope
 
 - Implement session/task/execution reduction.
@@ -66,6 +69,10 @@ synthetic runtime export
 - Build self-contained local HTML report.
 - Add `nexus-lens analyze`, `nexus-lens report`, and `nexus-lens doctor`.
 - Add no-network and large-file integration tests.
+
+The six initial rules are missing outcome, unpriced usage, tool-schema dominance, model-mediated
+polling, retry loop, and fallback thrashing. Configuration comparison and Pareto analysis remain
+Phase 3 work.
 
 ### Demonstration
 

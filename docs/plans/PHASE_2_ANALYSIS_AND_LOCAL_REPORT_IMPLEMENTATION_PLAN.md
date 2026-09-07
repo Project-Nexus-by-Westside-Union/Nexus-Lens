@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Proposed; maintainer approval required before implementation
+- **Status:** Approved; Batch 6 implemented, later batches require separate authorization
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 
@@ -374,6 +374,8 @@ Each batch requires an owner commit before the next begins.
 
 ### Batch 6 — Contract alignment and trace v0.2
 
+**Status:** Implemented and locally verified on 2026-09-06; owner review/commit pending.
+
 - Add ADR-0004 for deterministic artifact time/identity, schema evolution, and the static report.
 - Align Product, Architecture, Analysis, Roadmap, Testing, Privacy, and CLI specifications.
 - Implement dual-version trace schema parsing/serialization.
@@ -557,14 +559,10 @@ Phase 2 is locally complete only when:
 
 ## 19. Approval boundary and immediate next action
 
-Approving this plan authorizes **Batch 6 only**. It does not authorize Batches 7–12, a public
-release, benchmark/Pareto work, runtime adapters, network access, or Nexus Platform integration.
+The maintainer approved this plan's four contract decisions and authorized **Batch 6 only**. Batch
+6 implemented those decisions and now stops for owner review and commit. This approval does not
+authorize Batches 7–12, a public release, benchmark/Pareto work, runtime adapters, network access,
+or Nexus Platform integration.
 
-Before Batch 6 begins, the maintainer should confirm agreement with:
-
-1. Moving benchmark comparison and Pareto analysis to Phase 3/v0.2.
-2. Adding `lens.trace.v0.2` while preserving v0.1.
-3. Replacing non-deterministic `createdAt` with derived `sourceObservedThrough`.
-4. Using a script-free static report instead of React/Vite for v0.1.
-
-After approval, execute Batch 6 and stop for owner review and commit.
+Batch 7 may begin only after the owner reviews and commits Batch 6, then explicitly authorizes the
+next batch.

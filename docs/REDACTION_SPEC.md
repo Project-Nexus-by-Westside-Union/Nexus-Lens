@@ -1,10 +1,10 @@
 # Nexus Lens Redaction Specification
 
 - **Package:** @nexus-lens/redaction
-- **Package version:** 0.0.1
-- **Policy version:** lens.redaction.v0.1
-- **Status:** Phase 1 implemented and locally evidenced
-- **Trace input/output:** lens.trace.v0.1
+- **Package version:** 0.0.2
+- **Policy version:** lens.redaction.v0.2
+- **Status:** Phase 1 boundary plus Batch 6 v0.2 allowlists implemented and locally tested
+- **Trace input/output:** lens.trace.v0.1 or lens.trace.v0.2, version preserved
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ The implemented order is:
 4. Apply the selected identifier policy.
 5. Scan the sanitized structure for strong secret patterns.
 6. Fail closed without returning an event if a residual secret is detected.
-7. Strictly validate and serialize lens.trace.v0.1.
+7. Strictly validate and serialize the selected supported trace version without conversion.
 8. Return category/count-only redaction metadata.
 
 Structural allowlisting is the primary control. Pattern matching is defense in depth and never a
@@ -51,9 +51,13 @@ event.
 
 ### Canonical structures
 
-The allowlist follows the exact envelope and six payload schemas in
+The allowlist follows the exact envelope and all v0.1/v0.2 payload schemas in
 [TRACE_SCHEMA_SPEC.md](TRACE_SCHEMA_SPEC.md). Unknown envelope, source, payload, and grader fields
 are removed deterministically.
+
+Canonical arrays receive structural handling before final schema validation: outcome evidence
+references, route reason codes, and result-correction quality labels preserve order and values.
+Unknown properties attached to those arrays or their containing payloads never survive.
 
 ### Credential fields
 
@@ -130,11 +134,14 @@ capability.
 
 ## 10. CLI integration and evidence
 
-Batch 4 integrates this package into `nexus-lens validate` and `nexus-lens redact`, maps failures to
+The CLI integrates this package into `nexus-lens validate` and `nexus-lens redact`, maps failures to
 stable exit codes, and owns output-path identity checks, exclusive temporary writes, atomic
 publication, and cleanup. It deliberately does not expose a protected key-file option because keyed
 pseudonymization remains unavailable.
 
-The complete file-to-redacted-output fixture/security matrix, compiled-process no-network proof,
+The complete v0.1 file-to-redacted-output fixture/security matrix, compiled-process no-network proof,
 golden output, clean-clone check, and measured performance evidence are recorded in
 [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
+
+Batch 6 adds contract coverage for all seventeen v0.2 variants. See
+[`redaction-v0.0.2.md`](migrations/redaction-v0.0.2.md).

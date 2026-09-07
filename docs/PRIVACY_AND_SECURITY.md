@@ -77,10 +77,12 @@ matched values or key references. See [REDACTION_SPEC.md](REDACTION_SPEC.md).
 
 ## 6. Report security
 
-- Self-contained HTML; no CDN, remote font, analytics, image, or script.
-- Strict Content Security Policy.
+- Self-contained static HTML; no CDN, remote font, analytics, external image, or client script.
+- Strict Content Security Policy including `default-src 'none'`, inline-style allowance only, and
+  `script-src 'none'`.
 - Escape all trace-derived text.
-- No `dangerouslySetInnerHTML` for untrusted content.
+- No dynamic HTML insertion path for untrusted content; escape text and attribute contexts in the
+  static TypeScript renderer.
 - No clickable `file://` or custom scheme created from trace input.
 - Long content truncated with safe local evidence reference.
 - Default report excludes event payload bodies.

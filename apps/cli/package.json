@@ -1,6 +1,6 @@
 {
   "name": "@nexus-lens/cli",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Local validation and redaction CLI for Nexus Lens traces",
   "type": "module",
