@@ -47,6 +47,13 @@ partial lifecycle evidence, non-monotonic ordering, nearest-rank duration percen
 failure poisoning, and the CLI's no-reparse redacted-event handoff. Golden end-to-end `analyze`
 output remains Batch 10 work.
 
+Batch 9 adds 31 focused standard-rule tests: positive, negative, exact-boundary, and missing-evidence
+coverage for every initial rule; completed and failed unpriced requests; exact threshold override
+and configuration-digest behavior; order-dependent suppression; internal resource poisoning; a
+labeled fictional all-positive fixture; stable finding IDs/evidence ordering; and byte-identical
+repeated analysis against golden findings. Analyzer-core also tests exact plugin/config alignment,
+rule-set version identity, finding ownership, and finalization failure poisoning.
+
 ### Security
 
 - Secret patterns.
@@ -110,9 +117,9 @@ Rule behavior changes require:
 
 ## 6. v0.1 release gate
 
-The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, and Batch 8
-metric-only reducer have local evidence. The complete v0.1 gate remains open because standard
-rules, CLI analysis, and offline report generation are later Phase 2 deliverables.
+The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, Batch 8
+metric reducer, and Batch 9 standard rules have local evidence. The complete v0.1 gate remains open
+because public CLI analysis and offline report generation are later Phase 2 deliverables.
 
 - All P0 product requirements pass.
 - All required security gates pass.

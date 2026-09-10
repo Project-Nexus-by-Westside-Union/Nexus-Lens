@@ -1,0 +1,14 @@
+{
+  "fixtureId": "rules-standard.all-positive.v0.1",
+  "fictional": true,
+  "containsCustomerData": false,
+  "expectedRuleIds": [
+    "context.tool_schema_dominance",
+    "observability.missing_outcome",
+    "observability.unpriced_usage",
+    "reliability.fallback_thrashing",
+    "reliability.retry_loop",
+    "workflow.model_mediated_polling"
+  ],
+  "notes": "Synthetic operational identifiers and values only. Every standard v0.1 rule is expected exactly once."
+}

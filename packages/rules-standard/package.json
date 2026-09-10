@@ -1,0 +1,31 @@
+{
+  "name": "@nexus-lens/rules-standard",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Versioned deterministic standard findings for Nexus Lens",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src tests --max-warnings 0",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nexus-lens/analyzer-core": "workspace:*",
+    "@nexus-lens/report-model": "workspace:*",
+    "@nexus-lens/trace-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@nexus-lens/redaction": "workspace:*"
+  }
+}

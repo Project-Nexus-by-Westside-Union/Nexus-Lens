@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Approved; Batches 6–7 implemented, later batches require separate authorization
+- **Status:** Approved; Batches 6–9 implemented, later batches require separate authorization
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 

@@ -1,0 +1,166 @@
+[
+  {
+    "findingId": "finding:aff4890b4bfc9644e5cc5e7305dcc295bd8d6c59fba5ff624f7fe82acad45a96",
+    "ruleId": "reliability.fallback_thrashing",
+    "ruleVersion": "0.1.0",
+    "severity": "high",
+    "title": "Fallback chain is not converging",
+    "observation": "2 fallback attempts completed without a recorded accepted result.",
+    "evidenceEventIds": ["rule-event-14", "rule-event-15", "rule-event-16", "rule-event-17"],
+    "observed": {
+      "kind": "count",
+      "value": "2"
+    },
+    "threshold": {
+      "kind": "count",
+      "value": "2"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "counterfactual.not_measured"
+    },
+    "confidence": "medium",
+    "recommendation": "Use a bounded fallback chain with health gates, explicit stop conditions, and human escalation.",
+    "guardrail": "Do not remove the last safe route or human escalation path.",
+    "limitations": [],
+    "autoApplied": false
+  },
+  {
+    "findingId": "finding:f1b7855f89dba4dee2d2133063945882378954af01827dfb5da399fb29393218",
+    "ruleId": "reliability.retry_loop",
+    "ruleVersion": "0.1.0",
+    "severity": "high",
+    "title": "Retry loop repeats the same strategy",
+    "observation": "3 retries share the same cause and strategy within one execution.",
+    "evidenceEventIds": ["rule-event-11", "rule-event-12", "rule-event-13"],
+    "observed": {
+      "kind": "count",
+      "value": "3"
+    },
+    "threshold": {
+      "kind": "count",
+      "value": "3"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "counterfactual.not_measured"
+    },
+    "confidence": "high",
+    "recommendation": "Cap identical retries, change the recovery strategy, or escalate after the configured threshold.",
+    "guardrail": "Preserve retry behavior required for transient failures.",
+    "limitations": [],
+    "autoApplied": false
+  },
+  {
+    "findingId": "finding:278f529ba189b21638f0010bf32695ffb1edf2d9ee0da217e1e2f81476639aad",
+    "ruleId": "observability.unpriced_usage",
+    "ruleVersion": "0.1.0",
+    "severity": "medium",
+    "title": "Request usage is missing price evidence",
+    "observation": "1 terminal request event(s) do not contain a complete recorded cost triplet.",
+    "evidenceEventIds": ["rule-event-07"],
+    "observed": {
+      "kind": "count",
+      "value": "1"
+    },
+    "threshold": {
+      "kind": "count",
+      "value": "1"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "pricing.incomplete"
+    },
+    "confidence": "high",
+    "recommendation": "Record estimated cost micros, ISO currency, and pricing version together for every terminal request.",
+    "guardrail": "Never replace missing prices with zero.",
+    "limitations": [],
+    "autoApplied": false
+  },
+  {
+    "findingId": "finding:a99062ce6e456ef8f5a8921ea09a78880c9708b5e84d9295f048f1b0a072d8e4",
+    "ruleId": "workflow.model_mediated_polling",
+    "ruleVersion": "0.1.0",
+    "severity": "medium",
+    "title": "Repeated polling is mediated by model requests",
+    "observation": "3 consecutive calls to the same tool operation had model requests between polls.",
+    "evidenceEventIds": [
+      "rule-event-06",
+      "rule-event-07",
+      "rule-event-08",
+      "rule-event-09",
+      "rule-event-10"
+    ],
+    "observed": {
+      "kind": "count",
+      "value": "3"
+    },
+    "threshold": {
+      "kind": "count",
+      "value": "3"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "counterfactual.not_measured"
+    },
+    "confidence": "high",
+    "recommendation": "Move deterministic status polling into code and return only meaningful state changes or the final result.",
+    "guardrail": "Preserve cancellation, timeout, and error semantics.",
+    "limitations": [],
+    "autoApplied": false
+  },
+  {
+    "findingId": "finding:b386af58eed73e2a9317e2d1cbb6647c5cb6705722a3c301bace84282fcabd2d",
+    "ruleId": "context.tool_schema_dominance",
+    "ruleVersion": "0.1.0",
+    "severity": "low",
+    "title": "Tool schemas dominate measured context",
+    "observation": "10000 of 40000 measured context units are tool schemas.",
+    "evidenceEventIds": ["rule-event-04", "rule-event-05"],
+    "observed": {
+      "kind": "ratio",
+      "numerator": "10000",
+      "denominator": "40000"
+    },
+    "threshold": {
+      "kind": "ratio",
+      "numerator": "1",
+      "denominator": "4"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "counterfactual.not_measured"
+    },
+    "confidence": "high",
+    "recommendation": "Consider narrower or on-demand tool loading while preserving required tool availability.",
+    "guardrail": "Tool availability and tool-selection quality must not regress.",
+    "limitations": [],
+    "autoApplied": false
+  },
+  {
+    "findingId": "finding:f9cadc06b4bd08d58f52057af840c23f73e11a3eebcc6326dcad1545a33fa597",
+    "ruleId": "observability.missing_outcome",
+    "ruleVersion": "0.1.0",
+    "severity": "info",
+    "title": "Completed work has no recorded outcome",
+    "observation": "A completed work item has neither an accepted result nor a recorded business outcome.",
+    "evidenceEventIds": ["rule-event-03"],
+    "observed": {
+      "kind": "count",
+      "value": "0"
+    },
+    "threshold": {
+      "kind": "count",
+      "value": "1"
+    },
+    "impact": {
+      "status": "not_estimated",
+      "reasonCode": "outcome.value_not_observed"
+    },
+    "confidence": "medium",
+    "recommendation": "Add an acceptance or outcome hook so useful completion can be distinguished from activity.",
+    "guardrail": "Do not infer success from completion alone.",
+    "limitations": [],
+    "autoApplied": false
+  }
+]

@@ -14,6 +14,7 @@ import {
   type AnalyzerConfiguration,
   type CompletenessDimension,
   type CompletenessDimensionName,
+  type Finding,
   type LensAnalysis,
   type Limitation,
   type Metric,
@@ -25,6 +26,7 @@ import type { ExactDecimal, TraceEvent } from '@nexus-lens/trace-schema';
 import { ANALYZER_ERROR_CODES, AnalyzerError } from './errors.js';
 import { addExactDecimal, nearestRank, type DecimalAccumulator } from './exact.js';
 import { resolveAnalyzerResourceLimits, type AnalyzerResourceLimits } from './limits.js';
+import type { AnalyzerRuleSet, RuleEvaluationContext, RuleEvaluationResult } from './rules.js';
 
 export const ANALYZER_VERSION = '0.1.0';
 
@@ -44,6 +46,7 @@ export const DEFAULT_ANALYZER_CONFIGURATION: AnalyzerConfiguration = Object.free
 export interface StreamingAnalyzerOptions {
   readonly configuration?: AnalyzerConfiguration;
   readonly resourceLimits?: Partial<AnalyzerResourceLimits>;
+  readonly ruleSets?: readonly AnalyzerRuleSet[];
 }
 
 interface CostAggregate {
@@ -170,6 +173,52 @@ function unavailable(reasonCode: string): MetricValue {
   return { kind: 'unavailable', reasonCode };
 }
 
+function sameSortedValues(left: readonly string[], right: readonly string[]): boolean {
+  if (left.length !== right.length) {
+    return false;
+  }
+  return left.every((value, index) => value === right[index]);
+}
+
+function normalizeRuleSets(
+  configuredRuleIds: readonly string[],
+  ruleSets: readonly AnalyzerRuleSet[],
+): readonly AnalyzerRuleSet[] {
+  const orderedSets = [...ruleSets].sort((left, right) =>
+    compareCanonicalText(left.ruleSetVersion, right.ruleSetVersion),
+  );
+  const versions = orderedSets.map((ruleSet) => ruleSet.ruleSetVersion);
+  if (new Set(versions).size !== versions.length) {
+    throw new AnalyzerError(
+      ANALYZER_ERROR_CODES.ruleConfigurationMismatch,
+      'policy',
+      'Analyzer rule-set versions must be unique.',
+    );
+  }
+
+  const providedRuleIds = orderedSets.flatMap((ruleSet) => [...ruleSet.ruleIds]);
+  if (
+    orderedSets.some((ruleSet) => ruleSet.ruleIds.length === 0) ||
+    new Set(providedRuleIds).size !== providedRuleIds.length
+  ) {
+    throw new AnalyzerError(
+      ANALYZER_ERROR_CODES.ruleConfigurationMismatch,
+      'policy',
+      'Analyzer rule sets must expose non-empty, unique rule identifiers.',
+    );
+  }
+  providedRuleIds.sort(compareCanonicalText);
+  const expectedRuleIds = [...configuredRuleIds].sort(compareCanonicalText);
+  if (!sameSortedValues(providedRuleIds, expectedRuleIds)) {
+    throw new AnalyzerError(
+      ANALYZER_ERROR_CODES.ruleConfigurationMismatch,
+      'policy',
+      'Configured rule identifiers do not match the provided rule sets.',
+    );
+  }
+  return Object.freeze(orderedSets);
+}
+
 function createCompletenessDimension(
   dimension: CompletenessDimensionName,
   observed: bigint,
@@ -237,6 +286,7 @@ function newCounters(): MutableCounters {
 export class StreamingAnalyzer {
   readonly #configuration: AnalyzerConfiguration;
   readonly #resourceLimits: AnalyzerResourceLimits;
+  readonly #ruleSets: readonly AnalyzerRuleSet[];
   readonly #traceDigest = new TraceDigestAccumulator();
   readonly #counters = newCounters();
   readonly #traceIds = new Set<string>();
@@ -277,16 +327,7 @@ export class StreamingAnalyzer {
       serializeAnalyzerConfiguration(options.configuration ?? DEFAULT_ANALYZER_CONFIGURATION),
     );
     this.#resourceLimits = resolveAnalyzerResourceLimits(options.resourceLimits);
-    if (
-      this.#configuration.enabledRuleIds.length > 0 ||
-      this.#configuration.ruleParameters.length > 0
-    ) {
-      throw new AnalyzerError(
-        ANALYZER_ERROR_CODES.rulesUnsupported,
-        'policy',
-        'Batch 8 analyzer-core accepts metric-only configurations.',
-      );
-    }
+    this.#ruleSets = normalizeRuleSets(this.#configuration.enabledRuleIds, options.ruleSets ?? []);
     if (this.#configuration.redactionPolicyVersion !== REDACTION_POLICY_VERSION) {
       throw new AnalyzerError(
         ANALYZER_ERROR_CODES.redactionPolicyMismatch,
@@ -352,6 +393,9 @@ export class StreamingAnalyzer {
     this.#traceDigest.update(event);
     this.#trackEnvelope(event);
     this.#reduce(event);
+    for (const ruleSet of this.#ruleSets) {
+      ruleSet.consume(redacted);
+    }
   }
 
   finish(): LensAnalysis {
@@ -361,6 +405,23 @@ export class StreamingAnalyzer {
     if (this.#failure !== undefined) {
       throw this.#failure;
     }
+    try {
+      return this.#finishAnalysis();
+    } catch (error) {
+      const failure =
+        error instanceof Error
+          ? error
+          : new AnalyzerError(
+              ANALYZER_ERROR_CODES.ruleOutputInvalid,
+              'analysis',
+              'Analyzer failed while finalizing rule output.',
+            );
+      this.#failure = failure;
+      throw failure;
+    }
+  }
+
+  #finishAnalysis(): LensAnalysis {
     if (
       this.#events === 0 ||
       this.#traceSchemaVersion === undefined ||
@@ -382,7 +443,8 @@ export class StreamingAnalyzer {
         'Generated metrics exceed the configured metric limit.',
       );
     }
-    const limitations = this.#buildLimitations();
+    const ruleOutput = this.#finishRules();
+    const limitations = [...this.#buildLimitations(), ...ruleOutput.limitations];
     if (BigInt(limitations.length) > this.#configuration.limits.maxLimitations) {
       throw resourceError('limitation');
     }
@@ -393,13 +455,13 @@ export class StreamingAnalyzer {
       traceDigest,
       configurationDigest,
       analyzerVersion: ANALYZER_VERSION,
-      ruleSetVersions: [],
+      ruleSetVersions: this.#ruleSets.map((ruleSet) => ruleSet.ruleSetVersion),
     } as const;
     const analysis: LensAnalysis = {
       schemaVersion: 'lens.analysis.v0.1',
       analysisId: computeAnalysisId(identity),
       analyzerVersion: ANALYZER_VERSION,
-      ruleSetVersions: [],
+      ruleSetVersions: identity.ruleSetVersions,
       traceDigest,
       configurationDigest,
       sourceObservedThrough: this.#sourceObservedThrough,
@@ -412,12 +474,59 @@ export class StreamingAnalyzer {
       },
       completeness: { dimensions: this.#buildCompleteness() },
       metrics: { items: metrics },
-      findings: [],
+      findings: ruleOutput.findings,
       limitations,
     };
 
     this.#finalized = parseLensAnalysis(serializeLensAnalysis(analysis));
     return this.#finalized;
+  }
+
+  #finishRules(): RuleEvaluationResult {
+    const context: RuleEvaluationContext = Object.freeze({
+      orderingReliable: !this.#orderingNonMonotonic,
+      maxFindings: Number(this.#configuration.limits.maxFindings),
+      maxEvidenceEventIdsPerFinding: Number(
+        this.#configuration.limits.maxEvidenceEventIdsPerFinding,
+      ),
+    });
+    const findings: Finding[] = [];
+    const limitations: Limitation[] = [];
+    const configuredRules = new Set(this.#configuration.enabledRuleIds);
+
+    for (const ruleSet of this.#ruleSets) {
+      const result = ruleSet.finish(context);
+      const declaredRules = new Set(ruleSet.ruleIds);
+      for (const finding of result.findings) {
+        if (!configuredRules.has(finding.ruleId) || !declaredRules.has(finding.ruleId)) {
+          throw new AnalyzerError(
+            ANALYZER_ERROR_CODES.ruleOutputInvalid,
+            'analysis',
+            'A rule set emitted a finding for an unconfigured or undeclared rule.',
+          );
+        }
+        if (finding.evidenceEventIds.length > context.maxEvidenceEventIdsPerFinding) {
+          throw new AnalyzerError(
+            ANALYZER_ERROR_CODES.ruleOutputInvalid,
+            'resource',
+            'A rule finding exceeds the configured evidence limit.',
+          );
+        }
+        findings.push(finding);
+        if (findings.length > context.maxFindings) {
+          throw new AnalyzerError(
+            ANALYZER_ERROR_CODES.ruleOutputInvalid,
+            'resource',
+            'Rule findings exceed the configured finding limit.',
+          );
+        }
+      }
+      limitations.push(...result.limitations);
+    }
+    return Object.freeze({
+      findings: Object.freeze(findings),
+      limitations: Object.freeze(limitations),
+    });
   }
 
   #trackEnvelope(event: TraceEvent): void {

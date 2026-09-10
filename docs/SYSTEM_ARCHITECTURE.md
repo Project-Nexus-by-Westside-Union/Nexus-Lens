@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Phase 2 analyzer core implemented; later components remain proposed
+**Status:** Phase 2 analyzer core and standard rules implemented; later components remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -150,23 +150,27 @@ Requirements:
 
 ### `analyzer-core`
 
-- Implemented in Batch 8 as `@nexus-lens/analyzer-core@0.0.1`.
+- Implemented in Batch 8 and extended in Batch 9 as `@nexus-lens/analyzer-core@0.0.2`.
 - Accepts only successful redaction results through its normal streaming API.
 - Reduces events into bounded session, execution, task, request-group, cost, result, and outcome
   state without retaining raw lines or full events.
 - Computes exact counts, units, bytes, ratios, money, outcome values, completeness, and nearest-rank
   duration percentiles with deterministic arithmetic.
 - Records non-monotonic sequence limitations without sorting or manufacturing order.
-- Fails closed on entity/group/sample limits and rejects non-empty rule configurations in Batch 8.
+- Fails closed on entity/group/sample limits and rule consumption/finalization failures.
+- Requires configured rule IDs to exactly match unique, versioned rule-set plugins and verifies each
+  finding belongs to the plugin that emitted it.
 - Separates observations from recommendations.
 - Does not know how the source runtime stores data.
 
-Rule-package execution is a Batch 9 extension; it is not present in the Batch 8 package.
-
 ### `rules-standard`
 
-- Ships versioned deterministic detection rules.
-- Declares required evidence and configurable thresholds.
+- Implemented in Batch 9 as `@nexus-lens/rules-standard@0.0.1` with rule set
+  `lens.rules.standard.v0.1`.
+- Ships the six versioned deterministic rules defined by `ANALYSIS_ENGINE_SPEC.md`.
+- Declares required evidence, ordering dependencies, safe threshold bounds, and fixture defaults.
+- Uses bounded state, stable finding identities, canonical evidence/order, and exact metric values.
+- Suppresses order-dependent rules when sequence order is unreliable and never invents missing data.
 - Never performs model calls.
 - Cannot edit traces or runtime configuration.
 
@@ -206,7 +210,7 @@ nexus-lens redact <trace> --out <path>
 ```
 
 Later batches may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
-Batch 8 CLI. The internal trace pipeline now exposes each successfully redacted internal event and
+Batch 9 CLI. The internal trace pipeline exposes each successfully redacted internal event and
 its canonical JSON to downstream consumers without reparsing.
 
 CLI requirements:

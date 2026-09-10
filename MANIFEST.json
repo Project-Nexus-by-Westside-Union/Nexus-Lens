@@ -29,7 +29,9 @@
     "docs/migrations/cli-v0.0.2.md",
     "docs/migrations/lens.analysis.v0.1.md",
     "docs/migrations/lens.config.analysis.v0.1.md",
-    "docs/migrations/analyzer-core-v0.0.1.md"
+    "docs/migrations/analyzer-core-v0.0.1.md",
+    "docs/migrations/analyzer-core-v0.0.2.md",
+    "docs/migrations/rules-standard-v0.0.1.md"
   ],
   "governanceDocuments": [
     "CONTRIBUTING.md",

@@ -18,3 +18,4 @@ export {
   resolveAnalyzerResourceLimits,
   type AnalyzerResourceLimits,
 } from './limits.js';
+export type { AnalyzerRuleSet, RuleEvaluationContext, RuleEvaluationResult } from './rules.js';

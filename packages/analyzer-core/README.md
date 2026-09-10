@@ -8,8 +8,10 @@ The public consume method accepts `RedactionSuccess`, not a raw `TraceEvent`. Ca
 and redact each event before analysis. The package retains aggregates and bounded identifiers only;
 it does not retain raw JSON lines, prompt/completion content, tool arguments, or tool results.
 
-Batch 8 is metric-only. Enabled rules and rule parameters fail explicitly. Standard deterministic
-rules are a separate, later package.
+Batch 9 adds a rule-set plugin boundary. Configured rule IDs must exactly match the rule IDs exposed
+by the supplied rule sets. Rule sets receive the same successful redaction results as the analyzer,
+and their findings/evidence are checked against configured output limits. Standard deterministic
+rules remain a separate package.
 
 ## Metric semantics
 

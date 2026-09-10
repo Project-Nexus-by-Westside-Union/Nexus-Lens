@@ -8,10 +8,12 @@ import { parseTraceEvent, type TraceEvent } from '@nexus-lens/trace-schema';
 import { describe, expect, it } from 'vitest';
 
 import {
+  DEFAULT_ANALYZER_CONFIGURATION,
   ANALYZER_ERROR_CODES,
   analyzeRedactedEvents,
   createStreamingAnalyzer,
   nearestRank,
+  type AnalyzerRuleSet,
 } from '../src/index.js';
 
 const source = {
@@ -213,6 +215,69 @@ describe('nearestRank', () => {
 });
 
 describe('streaming analyzer', () => {
+  it('requires configured rules to match versioned rule-set plugins exactly', () => {
+    const configuration = {
+      ...DEFAULT_ANALYZER_CONFIGURATION,
+      enabledRuleIds: ['fixture.rule'],
+    };
+    expect(() => createStreamingAnalyzer({ configuration })).toThrowError(
+      expect.objectContaining({ code: ANALYZER_ERROR_CODES.ruleConfigurationMismatch }),
+    );
+
+    const ruleSet: AnalyzerRuleSet = {
+      ruleSetVersion: 'fixture.rules.v0.1',
+      ruleIds: ['fixture.rule'],
+      consume: () => undefined,
+      finish: () => ({ findings: [], limitations: [] }),
+    };
+    const analysis = analyzeRedactedEvents(redact([requestCompleted(1, 5, 0)]), {
+      configuration,
+      ruleSets: [ruleSet],
+    });
+    expect(analysis.ruleSetVersions).toEqual(['fixture.rules.v0.1']);
+  });
+
+  it('rejects findings emitted outside a plugin declared rule boundary', () => {
+    const configuration = {
+      ...DEFAULT_ANALYZER_CONFIGURATION,
+      enabledRuleIds: ['fixture.rule'],
+    };
+    const ruleSet: AnalyzerRuleSet = {
+      ruleSetVersion: 'fixture.rules.v0.1',
+      ruleIds: ['fixture.rule'],
+      consume: () => undefined,
+      finish: () => ({
+        findings: [
+          {
+            findingId: 'fixture-finding',
+            ruleId: 'different.rule',
+            ruleVersion: '0.1.0',
+            severity: 'info',
+            title: 'Fixture finding',
+            observation: 'Synthetic test observation.',
+            evidenceEventIds: ['event-1'],
+            observed: { kind: 'count', value: 1n },
+            impact: { status: 'not_estimated', reasonCode: 'fixture.only' },
+            confidence: 'high',
+            recommendation: 'No action; this finding exists only for a contract test.',
+            limitations: [],
+            autoApplied: false,
+          },
+        ],
+        limitations: [],
+      }),
+    };
+    const analyzer = createStreamingAnalyzer({ configuration, ruleSets: [ruleSet] });
+    analyzer.consume(redact([requestCompleted(1, 5, 0)])[0]!);
+
+    expect(() => analyzer.finish()).toThrowError(
+      expect.objectContaining({ code: ANALYZER_ERROR_CODES.ruleOutputInvalid }),
+    );
+    expect(() => analyzer.finish()).toThrowError(
+      expect.objectContaining({ code: ANALYZER_ERROR_CODES.ruleOutputInvalid }),
+    );
+  });
+
   it('reduces redacted events into deterministic exact metrics and identities', () => {
     const events = redact([
       event('session.started', { sessionClass: 'interactive' }, 1, {

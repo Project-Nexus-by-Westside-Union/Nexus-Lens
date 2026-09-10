@@ -72,6 +72,22 @@ importers:
         specifier: 4.5.4
         version: 4.5.4
 
+  packages/rules-standard:
+    dependencies:
+      '@nexus-lens/analyzer-core':
+        specifier: workspace:*
+        version: link:../analyzer-core
+      '@nexus-lens/report-model':
+        specifier: workspace:*
+        version: link:../report-model
+      '@nexus-lens/trace-schema':
+        specifier: workspace:*
+        version: link:../trace-schema
+    devDependencies:
+      '@nexus-lens/redaction':
+        specifier: workspace:*
+        version: link:../redaction
+
   packages/trace-reader:
     dependencies:
       '@nexus-lens/trace-schema':

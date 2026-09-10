@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 - **Package version:** 1.0
-- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–8 implemented and verified locally
+- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–9 implemented and verified locally
 - **Owner:** Westside Union / Project Nexus
 - **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -33,9 +33,9 @@ It is **not** another agent harness and it does not execute, control, or automat
 
 ## Current action
 
-Review the Batch 8 analyzer-core implementation, exact metric semantics, fixtures, migration note,
-and verification results. Batch 8 is complete; Batch 9 requires a separate owner review, commit,
-and explicit authorization. Do not copy private Nexus Platform source code, customer traces, or
+Review the Batch 9 standard-rule implementation, analyzer plugin boundary, fictional golden fixture,
+migration notes, and verification results. Batch 9 is complete; Batch 10 requires a separate owner
+review, commit, and explicit authorization. Do not copy private Nexus Platform source code, customer traces, or
 proprietary routing data into this repository.
 
 ## Licence

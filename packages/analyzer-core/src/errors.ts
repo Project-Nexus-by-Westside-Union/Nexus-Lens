@@ -6,7 +6,8 @@ export const ANALYZER_ERROR_CODES = Object.freeze({
   numericLimit: 'ANALYZER_NUMERIC_LIMIT',
   redactionPolicyMismatch: 'ANALYZER_REDACTION_POLICY_MISMATCH',
   resourceLimit: 'ANALYZER_RESOURCE_LIMIT',
-  rulesUnsupported: 'ANALYZER_RULES_UNSUPPORTED',
+  ruleConfigurationMismatch: 'ANALYZER_RULE_CONFIGURATION_MISMATCH',
+  ruleOutputInvalid: 'ANALYZER_RULE_OUTPUT_INVALID',
 } as const);
 
 export type AnalyzerErrorCode = (typeof ANALYZER_ERROR_CODES)[keyof typeof ANALYZER_ERROR_CODES];

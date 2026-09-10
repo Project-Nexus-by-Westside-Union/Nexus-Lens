@@ -1,7 +1,7 @@
 # Nexus Lens Analysis Engine Specification
 
 **Version:** 0.1 draft  
-**Status:** Metric-only streaming analyzer implemented in Batch 8; standard rules begin in Batch 9
+**Status:** Streaming analyzer and six standard rules implemented through Batch 9
 **Principle:** Deterministic analysis first; no model call is required to generate findings.
 
 ## 1. Inputs and outputs
@@ -244,6 +244,19 @@ These six rules are the complete v0.1 standard set. Large-result carryover, rout
 cache-expiry, subagent-overhead, and correction-cost rules remain deferred until their evidence and
 counterfactual contracts are separately approved. Raw sensitive content remains a pre-analysis
 fail-closed security boundary, not an analyzer finding.
+
+### Implemented rule-package contract
+
+`@nexus-lens/rules-standard@0.0.1` publishes `lens.rules.standard.v0.1`. Analyzer configuration
+must exactly match the rule IDs exposed by supplied plugins. Rule-set versions participate in the
+analysis identity. Each finding uses rule version `0.1.0`, has a stable content-derived identity,
+bounded canonically ordered evidence IDs, exact observed/threshold values, and
+`autoApplied: false`.
+
+Safe override bounds are 2–100 for poll, retry, and fallback counts; 1%–100% for tool-schema share
+with denominator at most 1,000,000; and 1–1,000,000,000 for tool-schema units. An override is part of
+the configuration digest. Non-monotonic input suppresses the three order-dependent rules rather
+than sorting or guessing.
 
 ## 7. Impact estimation
 

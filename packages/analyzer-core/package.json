@@ -1,6 +1,6 @@
 {
   "name": "@nexus-lens/analyzer-core",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Bounded deterministic streaming analysis for redacted Nexus Lens traces",
   "type": "module",

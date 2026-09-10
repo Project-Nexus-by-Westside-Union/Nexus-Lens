@@ -5,7 +5,7 @@
 | `START_HERE.md`                                                       | Repository entry point and reading order                          | Product + Engineering            | Current                        |
 | `README.md`                                                           | Public project overview                                           | Product                          | Draft for v0.1                 |
 | `docs/PRODUCT_SPEC.md`                                                | Product scope, requirements, and acceptance criteria              | Product                          | Baseline                       |
-| `docs/SYSTEM_ARCHITECTURE.md`                                         | Components, data flow, package boundaries, and technology choices | Architecture                     | Batch 8 analyzer update        |
+| `docs/SYSTEM_ARCHITECTURE.md`                                         | Components, data flow, package boundaries, and technology choices | Architecture                     | Batch 9 rules update           |
 | `docs/TRACE_SCHEMA_SPEC.md`                                           | Canonical event model and compatibility contract                  | Architecture                     | Batch 6 dual-version contract  |
 | `docs/migrations/lens.trace.v0.1.md`                                  | Initial pre-stable trace-contract implementation note             | Architecture + Engineering       | Current                        |
 | `docs/migrations/lens.trace.v0.2.md`                                  | Additive v0.2 event contracts and migration guidance              | Architecture + Engineering       | Current                        |
@@ -22,12 +22,14 @@
 | `docs/migrations/lens.analysis.v0.1.md`                               | Initial analysis-artifact contract and compatibility note         | Architecture + Engineering       | Current                        |
 | `docs/migrations/lens.config.analysis.v0.1.md`                        | Initial analyzer-configuration contract and compatibility note    | Architecture + Engineering       | Current                        |
 | `docs/migrations/analyzer-core-v0.0.1.md`                             | Initial bounded streaming analyzer implementation and rollback    | Engineering                      | Current                        |
-| `docs/ANALYSIS_ENGINE_SPEC.md`                                        | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data               | Batch 8 core implementation    |
+| `docs/migrations/analyzer-core-v0.0.2.md`                             | Rule-plugin boundary, compatibility, and rollback                 | Engineering                      | Current                        |
+| `docs/migrations/rules-standard-v0.0.1.md`                            | Initial six-rule implementation, defaults, and rollback           | Engineering + Data               | Current                        |
+| `docs/ANALYSIS_ENGINE_SPEC.md`                                        | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data               | Batch 9 rules implementation   |
 | `docs/BENCHMARKING_SPEC.md`                                           | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation         | Baseline                       |
 | `docs/PRIVACY_AND_SECURITY.md`                                        | Threat boundaries, redaction, and safe defaults                   | Security                         | Baseline                       |
-| `docs/TESTING_AND_RELEASE.md`                                         | Test strategy, fixtures, versioning, and release gates            | Engineering                      | Batch 8 evidence update        |
+| `docs/TESTING_AND_RELEASE.md`                                         | Test strategy, fixtures, versioning, and release gates            | Engineering                      | Batch 9 evidence update        |
 | `docs/evidence/PHASE_1_COMPLETION_REPORT.md`                          | Batch 5 verification, measured limits, and remaining gates        | Engineering + Security           | Current                        |
-| `docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md` | Phase 2 contracts, batches, gates, and approval boundary          | Product + Engineering + Security | Approved; Batches 6–8 complete |
+| `docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md` | Phase 2 contracts, batches, gates, and approval boundary          | Product + Engineering + Security | Approved; Batches 6–9 complete |
 | `docs/ROADMAP.md`                                                     | Milestones, sequencing, and exit criteria                         | Product + Engineering            | Baseline                       |
 | `docs/NEXUS_PLATFORM_INTEGRATION.md`                                  | Open-source/commercial boundary and contract mapping              | Nexus Architecture               | Baseline                       |
 | `docs/REPOSITORY_AND_BUILD_GUIDE.md`                                  | Recommended monorepo and development workflow                     | Engineering                      | Baseline                       |
