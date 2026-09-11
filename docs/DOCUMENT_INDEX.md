@@ -1,48 +1,49 @@
 # Nexus Lens Document Index
 
-| Document                                                              | Purpose                                                           | Owner                            | Status                         |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------- | ------------------------------ |
-| `START_HERE.md`                                                       | Repository entry point and reading order                          | Product + Engineering            | Current                        |
-| `README.md`                                                           | Public project overview                                           | Product                          | Draft for v0.1                 |
-| `docs/PRODUCT_SPEC.md`                                                | Product scope, requirements, and acceptance criteria              | Product                          | Baseline                       |
-| `docs/SYSTEM_ARCHITECTURE.md`                                         | Components, data flow, package boundaries, and technology choices | Architecture                     | Batch 9 rules update           |
-| `docs/TRACE_SCHEMA_SPEC.md`                                           | Canonical event model and compatibility contract                  | Architecture                     | Batch 6 dual-version contract  |
-| `docs/migrations/lens.trace.v0.1.md`                                  | Initial pre-stable trace-contract implementation note             | Architecture + Engineering       | Current                        |
-| `docs/migrations/lens.trace.v0.2.md`                                  | Additive v0.2 event contracts and migration guidance              | Architecture + Engineering       | Current                        |
-| `docs/TRACE_READER_SPEC.md`                                           | Bounded JSONL reader, limits, and diagnostic contract             | Engineering + Security           | Batch 6 dual-version update    |
-| `docs/migrations/trace-reader-v0.0.1.md`                              | Initial trace-reader implementation and compatibility note        | Engineering                      | Current                        |
-| `docs/migrations/trace-reader-v0.0.2.md`                              | Dual-version reader and mixed-version failure                     | Engineering                      | Current                        |
-| `docs/REDACTION_SPEC.md`                                              | Structural filtering, identifier policy, and safe summary         | Engineering + Security           | Batch 6 v0.2 policy update     |
-| `docs/migrations/redaction-v0.0.1.md`                                 | Initial redaction policy implementation and compatibility note    | Engineering + Security           | Current                        |
-| `docs/migrations/redaction-v0.0.2.md`                                 | v0.2 allowlists and redaction-policy migration                    | Engineering + Security           | Current                        |
-| `docs/CLI_SPEC.md`                                                    | CLI commands, exit codes, diagnostics, and safe output protocol   | Engineering + Security           | Batch 6 version update         |
-| `docs/migrations/cli-v0.0.1.md`                                       | Initial CLI implementation and compatibility note                 | Engineering                      | Current                        |
-| `docs/migrations/cli-v0.0.2.md`                                       | Dual-version CLI behavior and rollback                            | Engineering                      | Current                        |
-| `docs/REPORT_MODEL_SPEC.md`                                           | Analysis/configuration contracts, exact values, and identity      | Architecture + Engineering       | Batch 7 implementation         |
-| `docs/migrations/lens.analysis.v0.1.md`                               | Initial analysis-artifact contract and compatibility note         | Architecture + Engineering       | Current                        |
-| `docs/migrations/lens.config.analysis.v0.1.md`                        | Initial analyzer-configuration contract and compatibility note    | Architecture + Engineering       | Current                        |
-| `docs/migrations/analyzer-core-v0.0.1.md`                             | Initial bounded streaming analyzer implementation and rollback    | Engineering                      | Current                        |
-| `docs/migrations/analyzer-core-v0.0.2.md`                             | Rule-plugin boundary, compatibility, and rollback                 | Engineering                      | Current                        |
-| `docs/migrations/rules-standard-v0.0.1.md`                            | Initial six-rule implementation, defaults, and rollback           | Engineering + Data               | Current                        |
-| `docs/ANALYSIS_ENGINE_SPEC.md`                                        | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data               | Batch 9 rules implementation   |
-| `docs/BENCHMARKING_SPEC.md`                                           | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation         | Baseline                       |
-| `docs/PRIVACY_AND_SECURITY.md`                                        | Threat boundaries, redaction, and safe defaults                   | Security                         | Baseline                       |
-| `docs/TESTING_AND_RELEASE.md`                                         | Test strategy, fixtures, versioning, and release gates            | Engineering                      | Batch 9 evidence update        |
-| `docs/evidence/PHASE_1_COMPLETION_REPORT.md`                          | Batch 5 verification, measured limits, and remaining gates        | Engineering + Security           | Current                        |
-| `docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md` | Phase 2 contracts, batches, gates, and approval boundary          | Product + Engineering + Security | Approved; Batches 6–9 complete |
-| `docs/ROADMAP.md`                                                     | Milestones, sequencing, and exit criteria                         | Product + Engineering            | Baseline                       |
-| `docs/NEXUS_PLATFORM_INTEGRATION.md`                                  | Open-source/commercial boundary and contract mapping              | Nexus Architecture               | Baseline                       |
-| `docs/REPOSITORY_AND_BUILD_GUIDE.md`                                  | Recommended monorepo and development workflow                     | Engineering                      | Baseline                       |
-| `docs/adr/ADR-0001-local-first-read-only-mvp.md`                      | Decision: local-first, read-only initial product                  | Architecture                     | Approved                       |
-| `docs/adr/ADR-0002-neutral-versioned-trace-contract.md`               | Decision: neutral versioned trace schema                          | Architecture                     | Approved                       |
-| `docs/adr/ADR-0003-open-core-boundary.md`                             | Decision: standalone OSS and commercial boundary                  | Product + Architecture           | Approved                       |
-| `docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`    | Decision: trace v0.2, deterministic identity, static report       | Architecture + Security          | Approved                       |
-| `AGENTS.md`                                                           | Non-negotiable rules for coding agents                            | Engineering Governance           | Current                        |
-| `CONTRIBUTING.md`                                                     | Contribution workflow and review expectations                     | Maintainers                      | Draft                          |
-| `SECURITY.md`                                                         | Vulnerability reporting and sensitive-data guidance               | Security                         | Draft                          |
-| `GOVERNANCE.md`                                                       | Maintainer and decision model                                     | Maintainers                      | Draft                          |
-| `LICENSE_RECOMMENDATION.md`                                           | Apache-2.0 decision and remaining publication gates               | Legal + Product                  | Approved baseline              |
-| `ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md`                                | Historical prompt used for repository creation                    | Engineering                      | Archived                       |
+| Document                                                              | Purpose                                                           | Owner                            | Status                          |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------- | ------------------------------- |
+| `START_HERE.md`                                                       | Repository entry point and reading order                          | Product + Engineering            | Current                         |
+| `README.md`                                                           | Public project overview                                           | Product                          | Draft for v0.1                  |
+| `docs/PRODUCT_SPEC.md`                                                | Product scope, requirements, and acceptance criteria              | Product                          | Baseline                        |
+| `docs/SYSTEM_ARCHITECTURE.md`                                         | Components, data flow, package boundaries, and technology choices | Architecture                     | Batch 10 analysis CLI update    |
+| `docs/TRACE_SCHEMA_SPEC.md`                                           | Canonical event model and compatibility contract                  | Architecture                     | Batch 6 dual-version contract   |
+| `docs/migrations/lens.trace.v0.1.md`                                  | Initial pre-stable trace-contract implementation note             | Architecture + Engineering       | Current                         |
+| `docs/migrations/lens.trace.v0.2.md`                                  | Additive v0.2 event contracts and migration guidance              | Architecture + Engineering       | Current                         |
+| `docs/TRACE_READER_SPEC.md`                                           | Bounded JSONL reader, limits, and diagnostic contract             | Engineering + Security           | Batch 6 dual-version update     |
+| `docs/migrations/trace-reader-v0.0.1.md`                              | Initial trace-reader implementation and compatibility note        | Engineering                      | Current                         |
+| `docs/migrations/trace-reader-v0.0.2.md`                              | Dual-version reader and mixed-version failure                     | Engineering                      | Current                         |
+| `docs/REDACTION_SPEC.md`                                              | Structural filtering, identifier policy, and safe summary         | Engineering + Security           | Batch 6 v0.2 policy update      |
+| `docs/migrations/redaction-v0.0.1.md`                                 | Initial redaction policy implementation and compatibility note    | Engineering + Security           | Current                         |
+| `docs/migrations/redaction-v0.0.2.md`                                 | v0.2 allowlists and redaction-policy migration                    | Engineering + Security           | Current                         |
+| `docs/CLI_SPEC.md`                                                    | CLI commands, exit codes, diagnostics, and safe output protocol   | Engineering + Security           | Batch 10 / CLI v0.0.3           |
+| `docs/migrations/cli-v0.0.1.md`                                       | Initial CLI implementation and compatibility note                 | Engineering                      | Current                         |
+| `docs/migrations/cli-v0.0.2.md`                                       | Dual-version CLI behavior and rollback                            | Engineering                      | Current                         |
+| `docs/migrations/cli-v0.0.3.md`                                       | Analyze command, compatibility, privacy, and rollback             | Engineering + Security           | Current                         |
+| `docs/REPORT_MODEL_SPEC.md`                                           | Analysis/configuration contracts, exact values, and identity      | Architecture + Engineering       | Batch 10 CLI consumer update    |
+| `docs/migrations/lens.analysis.v0.1.md`                               | Initial analysis-artifact contract and compatibility note         | Architecture + Engineering       | Current                         |
+| `docs/migrations/lens.config.analysis.v0.1.md`                        | Initial analyzer-configuration contract and compatibility note    | Architecture + Engineering       | Current                         |
+| `docs/migrations/analyzer-core-v0.0.1.md`                             | Initial bounded streaming analyzer implementation and rollback    | Engineering                      | Current                         |
+| `docs/migrations/analyzer-core-v0.0.2.md`                             | Rule-plugin boundary, compatibility, and rollback                 | Engineering                      | Current                         |
+| `docs/migrations/rules-standard-v0.0.1.md`                            | Initial six-rule implementation, defaults, and rollback           | Engineering + Data               | Current                         |
+| `docs/ANALYSIS_ENGINE_SPEC.md`                                        | Derived metrics, anti-pattern rules, and recommendations          | Engineering + Data               | Batch 9 rules implementation    |
+| `docs/BENCHMARKING_SPEC.md`                                           | Workload benchmark format and Pareto evaluation                   | Engineering + Evaluation         | Baseline                        |
+| `docs/PRIVACY_AND_SECURITY.md`                                        | Threat boundaries, redaction, and safe defaults                   | Security                         | Baseline                        |
+| `docs/TESTING_AND_RELEASE.md`                                         | Test strategy, fixtures, versioning, and release gates            | Engineering                      | Batch 10 evidence update        |
+| `docs/evidence/PHASE_1_COMPLETION_REPORT.md`                          | Batch 5 verification, measured limits, and remaining gates        | Engineering + Security           | Current                         |
+| `docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md` | Phase 2 contracts, batches, gates, and approval boundary          | Product + Engineering + Security | Approved; Batches 6–10 complete |
+| `docs/ROADMAP.md`                                                     | Milestones, sequencing, and exit criteria                         | Product + Engineering            | Batch 10 status update          |
+| `docs/NEXUS_PLATFORM_INTEGRATION.md`                                  | Open-source/commercial boundary and contract mapping              | Nexus Architecture               | Baseline                        |
+| `docs/REPOSITORY_AND_BUILD_GUIDE.md`                                  | Recommended monorepo and development workflow                     | Engineering                      | Baseline                        |
+| `docs/adr/ADR-0001-local-first-read-only-mvp.md`                      | Decision: local-first, read-only initial product                  | Architecture                     | Approved                        |
+| `docs/adr/ADR-0002-neutral-versioned-trace-contract.md`               | Decision: neutral versioned trace schema                          | Architecture                     | Approved                        |
+| `docs/adr/ADR-0003-open-core-boundary.md`                             | Decision: standalone OSS and commercial boundary                  | Product + Architecture           | Approved                        |
+| `docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`    | Decision: trace v0.2, deterministic identity, static report       | Architecture + Security          | Approved                        |
+| `AGENTS.md`                                                           | Non-negotiable rules for coding agents                            | Engineering Governance           | Current                         |
+| `CONTRIBUTING.md`                                                     | Contribution workflow and review expectations                     | Maintainers                      | Draft                           |
+| `SECURITY.md`                                                         | Vulnerability reporting and sensitive-data guidance               | Security                         | Draft                           |
+| `GOVERNANCE.md`                                                       | Maintainer and decision model                                     | Maintainers                      | Draft                           |
+| `LICENSE_RECOMMENDATION.md`                                           | Apache-2.0 decision and remaining publication gates               | Legal + Product                  | Approved baseline               |
+| `ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md`                                | Historical prompt used for repository creation                    | Engineering                      | Archived                        |
 
 ## Source hierarchy
 

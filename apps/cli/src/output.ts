@@ -33,6 +33,25 @@ export interface CliExecutionReport {
   readonly readerSummary?: TraceReadSummary;
   readonly redactionSummary?: RedactionSummary;
   readonly eventsWritten?: bigint;
+  readonly analysisSummary?: AnalysisExecutionSummary;
+}
+
+export interface AnalysisExecutionSummary {
+  readonly analysisId: string;
+  readonly analyzerVersion: string;
+  readonly ruleSetVersions: readonly string[];
+  readonly metricsProduced: bigint;
+  readonly findingsProduced: bigint;
+  readonly limitationsProduced: bigint;
+}
+
+interface AnalysisExecutionSummaryJson {
+  readonly analysisId: string;
+  readonly analyzerVersion: string;
+  readonly ruleSetVersions: readonly string[];
+  readonly metricsProduced: string;
+  readonly findingsProduced: string;
+  readonly limitationsProduced: string;
 }
 
 interface CliExecutionReportJson {
@@ -43,6 +62,18 @@ interface CliExecutionReportJson {
   readonly readerSummary?: TraceReadSummaryJson;
   readonly redactionSummary?: RedactionSummaryJson;
   readonly eventsWritten?: string;
+  readonly analysisSummary?: AnalysisExecutionSummaryJson;
+}
+
+function serializeAnalysisSummary(summary: AnalysisExecutionSummary): AnalysisExecutionSummaryJson {
+  return {
+    analysisId: summary.analysisId,
+    analyzerVersion: summary.analyzerVersion,
+    ruleSetVersions: [...summary.ruleSetVersions],
+    metricsProduced: summary.metricsProduced.toString(10),
+    findingsProduced: summary.findingsProduced.toString(10),
+    limitationsProduced: summary.limitationsProduced.toString(10),
+  };
 }
 
 function serializeReadSummary(summary: TraceReadSummary): TraceReadSummaryJson {
@@ -74,6 +105,9 @@ function serializeReport(report: CliExecutionReport): CliExecutionReportJson {
     ...(report.eventsWritten === undefined
       ? {}
       : { eventsWritten: report.eventsWritten.toString(10) }),
+    ...(report.analysisSummary === undefined
+      ? {}
+      : { analysisSummary: serializeAnalysisSummary(report.analysisSummary) }),
   };
 }
 
@@ -129,13 +163,23 @@ export function emitExecutionReport(io: CliIo, report: CliExecutionReport, json:
   }
 
   const accepted = report.readerSummary?.eventsAccepted ?? report.eventsWritten ?? 0n;
-  const status =
-    report.command === 'redact'
-      ? report.ok
-        ? 'Redacted ' + accepted.toString(10) + ' event(s).\n'
-        : 'Redaction failed; no new output was published.\n'
-      : report.ok
-        ? 'Validated ' + accepted.toString(10) + ' event(s).\n'
-        : 'Validation failed.\n';
+  let status: string;
+  if (report.command === 'redact') {
+    status = report.ok
+      ? 'Redacted ' + accepted.toString(10) + ' event(s).\n'
+      : 'Redaction failed; no new output was published.\n';
+  } else if (report.command === 'analyze') {
+    status = report.ok
+      ? 'Analyzed ' +
+        accepted.toString(10) +
+        ' event(s); produced ' +
+        (report.analysisSummary?.findingsProduced ?? 0n).toString(10) +
+        ' finding(s).\n'
+      : 'Analysis failed; no new output was published.\n';
+  } else {
+    status = report.ok
+      ? 'Validated ' + accepted.toString(10) + ' event(s).\n'
+      : 'Validation failed.\n';
+  }
   (report.ok ? io.stdout : io.stderr).write(status);
 }

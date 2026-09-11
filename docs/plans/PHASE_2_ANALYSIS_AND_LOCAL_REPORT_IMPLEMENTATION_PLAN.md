@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Approved; Batches 6–9 implemented, later batches require separate authorization
+- **Status:** Approved; Batches 6–10 implemented, later batches require separate authorization
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 
@@ -374,7 +374,7 @@ Each batch requires an owner commit before the next begins.
 
 ### Batch 6 — Contract alignment and trace v0.2
 
-**Status:** Implemented and locally verified on 2026-09-06; owner review/commit pending.
+**Implementation status:** Complete and locally verified on 2026-09-06.
 
 - Add ADR-0004 for deterministic artifact time/identity, schema evolution, and the static report.
 - Align Product, Architecture, Analysis, Roadmap, Testing, Privacy, and CLI specifications.
@@ -412,6 +412,8 @@ Exit: synthetic traces reduce to deterministic metrics without rules or HTML.
 
 ### Batch 9 — Standard deterministic rules
 
+**Implementation status:** Complete and locally verified on 2026-09-10.
+
 - Implement `packages/rules-standard` and the six Section 8 rules.
 - Add rule descriptors, safe threshold configuration, stable findings, evidence caps, and ordering.
 - Add positive, negative, boundary, and missing-evidence tests for every rule.
@@ -420,6 +422,8 @@ Exit: synthetic traces reduce to deterministic metrics without rules or HTML.
 Exit: repeated analysis produces byte-identical metrics and findings.
 
 ### Batch 10 — Analyze CLI and golden analysis
+
+**Implementation status:** Complete and locally verified on 2026-09-10; owner review/commit pending.
 
 - Add `analyze` arguments, diagnostics, JSON status output, and safe artifact publication.
 - Add end-to-end fictional traces covering success, unavailable values, partial evidence, security

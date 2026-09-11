@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "lens.config.analysis.v0.1",
+  "redactionPolicyVersion": "lens.redaction.v0.2",
+  "enabledRuleIds": [],
+  "ruleParameters": [],
+  "limits": {
+    "maxMetrics": "100000",
+    "maxFindings": "4096",
+    "maxLimitations": "4096",
+    "maxEvidenceEventIdsPerFinding": "256"
+  }
+}

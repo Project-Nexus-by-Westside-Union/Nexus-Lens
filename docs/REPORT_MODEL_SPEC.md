@@ -4,7 +4,7 @@
 - **Package:** `@nexus-lens/report-model@0.0.1`
 - **Artifact schema:** `lens.analysis.v0.1`
 - **Configuration schema:** `lens.config.analysis.v0.1`
-- **Status:** Batch 7 implemented; private workspace contract pending maintainer review
+- **Status:** Batch 7 contract implemented and consumed by analyzer core and Batch 10 CLI
 
 ## 1. Purpose and boundary
 
@@ -13,12 +13,14 @@ consumers. It owns strict schemas, exact numeric representations, explicit parse
 canonical ordering, completeness metadata, finding/limitation structures, and deterministic
 identity helpers.
 
-The first real consumers are:
+The real consumers are:
 
-1. `analyzer-core`, beginning in Batch 8, as the producer of `LensAnalysis`.
+1. `analyzer-core`, implemented in Batch 8, as the producer of `LensAnalysis`.
 2. The local report renderer, planned for Batch 11, as a strict consumer of `lens.analysis.v0.1`.
+3. The CLI, implemented in Batch 10, as the canonical analysis serializer and safe artifact
+   publication boundary.
 
-The CLI will use the same contract to validate and publish artifacts. The report-model package does
+The report-model package does
 not read traces, calculate metrics, execute rules, render HTML, call models, or make network calls.
 
 ## 2. Top-level analysis artifact
@@ -193,7 +195,7 @@ content by design.
 
 Strict parsing, bounded arrays/text/numbers, semantic reference checks, exact arithmetic, and
 configuration ceilings reduce ambiguity and resource abuse. Artifact publication permissions and
-atomic file replacement remain CLI responsibilities in later batches.
+atomic file replacement are CLI responsibilities, implemented for analysis in Batch 10.
 
 ## 10. Compatibility and versioning
 
@@ -204,10 +206,11 @@ metric, or identity changes require a new schema identifier, fixtures, tests, an
 This package accepts analysis artifacts that describe either homogeneous `lens.trace.v0.1` or
 `lens.trace.v0.2` input. It does not change either trace schema.
 
-## 11. Explicit non-goals in Batch 7
+## 11. Package non-goals and delivery boundaries
 
 - No trace reduction or derived metric calculation.
 - No rule evaluation or threshold behavior.
-- No CLI `analyze` or `report` command.
+- No CLI command implementation inside this package. The Batch 10 CLI consumes its serializer;
+  `report` remains Batch 11.
 - No HTML rendering.
 - No runtime adapter, model call, network access, telemetry, hosted service, or automatic action.

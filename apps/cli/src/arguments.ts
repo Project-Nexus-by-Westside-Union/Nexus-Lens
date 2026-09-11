@@ -15,10 +15,22 @@ export interface RedactArguments {
   readonly json: boolean;
 }
 
+export interface AnalyzeArguments {
+  readonly command: 'analyze';
+  readonly inputPath: string;
+  readonly outputPath: string;
+  readonly configurationPath?: string;
+  readonly force: boolean;
+  readonly json: boolean;
+}
+
 export type ParsedCommand =
   | { readonly kind: 'help' }
   | { readonly kind: 'version' }
-  | { readonly kind: 'command'; readonly value: ValidateArguments | RedactArguments }
+  | {
+      readonly kind: 'command';
+      readonly value: ValidateArguments | RedactArguments | AnalyzeArguments;
+    }
   | {
       readonly kind: 'error';
       readonly exitCode: CliExitCode;
@@ -186,6 +198,87 @@ function parseRedact(remaining: ReadonlyArray<string>): ParsedCommand {
   };
 }
 
+function parseAnalyze(remaining: ReadonlyArray<string>): ParsedCommand {
+  const requestedJson = remaining.includes('--json');
+  let json = false;
+  let force = false;
+  let outputPath: string | undefined;
+  let configurationPath: string | undefined;
+  let optionsEnabled = true;
+  const positionals: string[] = [];
+
+  for (let index = 0; index < remaining.length; index += 1) {
+    const argument = remaining[index];
+    if (argument === undefined) continue;
+    if (optionsEnabled && argument === '--') {
+      optionsEnabled = false;
+      continue;
+    }
+    if (optionsEnabled && argument === '--json') {
+      if (json) return errorResult(requestedJson);
+      json = true;
+      continue;
+    }
+    if (optionsEnabled && argument === '--force') {
+      if (force) return errorResult(requestedJson);
+      force = true;
+      continue;
+    }
+    if (optionsEnabled) {
+      const outputOption = readOptionValue(argument, '--out', remaining, index);
+      if (outputOption.matched) {
+        if (
+          outputPath !== undefined ||
+          outputOption.value === undefined ||
+          outputOption.value.length === 0
+        ) {
+          return errorResult(requestedJson);
+        }
+        outputPath = outputOption.value;
+        index = outputOption.next;
+        continue;
+      }
+
+      const configurationOption = readOptionValue(argument, '--config', remaining, index);
+      if (configurationOption.matched) {
+        if (
+          configurationPath !== undefined ||
+          configurationOption.value === undefined ||
+          configurationOption.value.length === 0
+        ) {
+          return errorResult(requestedJson);
+        }
+        configurationPath = configurationOption.value;
+        index = configurationOption.next;
+        continue;
+      }
+    }
+    if (optionsEnabled && argument.startsWith('-')) {
+      return errorResult(requestedJson);
+    }
+    positionals.push(argument);
+  }
+
+  if (positionals.length !== 1 || outputPath === undefined) {
+    return errorResult(requestedJson);
+  }
+  const inputPath = positionals[0];
+  if (inputPath === undefined) {
+    return errorResult(requestedJson);
+  }
+  return {
+    kind: 'command',
+    value: {
+      command: 'analyze',
+      inputPath,
+      outputPath,
+      ...(configurationPath === undefined ? {} : { configurationPath }),
+      force,
+      json,
+    },
+  };
+}
+
 export function parseArguments(arguments_: ReadonlyArray<string>): ParsedCommand {
   if (arguments_.length === 0 || arguments_.includes('--help') || arguments_.includes('-h')) {
     return { kind: 'help' };
@@ -200,6 +293,9 @@ export function parseArguments(arguments_: ReadonlyArray<string>): ParsedCommand
   }
   if (command === 'redact') {
     return parseRedact(remaining);
+  }
+  if (command === 'analyze') {
+    return parseAnalyze(remaining);
   }
   return errorResult(arguments_.includes('--json'), 'A supported command is required.');
 }

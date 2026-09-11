@@ -57,11 +57,13 @@ synthetic runtime export
 
 ## Phase 2 — Analysis and local report MVP (v0.1.0)
 
-**Implementation status:** Batches 6–9 complete. `lens.trace.v0.2` adds the explicit evidence needed by
+**Implementation status:** Batches 6–10 complete. `lens.trace.v0.2` adds the explicit evidence needed by
 the six initial rules while homogeneous v0.1 input remains supported. `lens.analysis.v0.1` and
 `lens.config.analysis.v0.1` now define exact, deterministic artifact boundaries before reduction
 begins. The bounded streaming reducer now produces deterministic core metrics, completeness profiles,
-and six versioned evidence-linked standard findings. The public analysis command and report generation remain open.
+and six versioned evidence-linked standard findings. The local `analyze` command now publishes
+byte-identical canonical artifacts offline with safe failure preservation. Static report generation
+and final Phase 2 evidence remain open; no public release is approved.
 
 ### Scope
 
@@ -70,7 +72,7 @@ and six versioned evidence-linked standard findings. The public analysis command
 - Implement at least six standard anti-pattern rules.
 - Generate versioned `analysis.json`.
 - Build self-contained local HTML report.
-- Add `nexus-lens analyze`, `nexus-lens report`, and `nexus-lens doctor`.
+- Add `nexus-lens analyze` (implemented), then `nexus-lens report` and `nexus-lens doctor`.
 - Add no-network and large-file integration tests.
 
 The six initial rules are missing outcome, unpriced usage, tool-schema dominance, model-mediated

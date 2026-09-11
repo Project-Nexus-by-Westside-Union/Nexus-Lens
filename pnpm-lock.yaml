@@ -38,9 +38,18 @@ importers:
 
   apps/cli:
     dependencies:
+      '@nexus-lens/analyzer-core':
+        specifier: workspace:*
+        version: link:../../packages/analyzer-core
       '@nexus-lens/redaction':
         specifier: workspace:*
         version: link:../../packages/redaction
+      '@nexus-lens/report-model':
+        specifier: workspace:*
+        version: link:../../packages/report-model
+      '@nexus-lens/rules-standard':
+        specifier: workspace:*
+        version: link:../../packages/rules-standard
       '@nexus-lens/trace-reader':
         specifier: workspace:*
         version: link:../../packages/trace-reader

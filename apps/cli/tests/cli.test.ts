@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parseLensAnalysisJsonText } from '@nexus-lens/report-model';
 import { describe, expect, it } from 'vitest';
 
 import { runCli, type CliIo } from '../src/index.js';
@@ -11,6 +12,15 @@ import { AtomicOutputWriter, type SafeOutputError } from '../src/safe-output.js'
 
 const validFixturePath = fileURLToPath(
   new URL('../../../tests/fixtures/trace-schema/valid/session-started.json', import.meta.url),
+);
+const positiveAnalysisFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/rules-standard/all-positive.jsonl', import.meta.url),
+);
+const metricOnlyConfigurationPath = fileURLToPath(
+  new URL('../../../tests/fixtures/analysis/metric-only-configuration.json', import.meta.url),
+);
+const resourceConfigurationPath = fileURLToPath(
+  new URL('../../../tests/fixtures/analysis/max-one-finding-configuration.json', import.meta.url),
 );
 
 class CaptureWriter {
@@ -290,6 +300,261 @@ describe('nexus-lens redact', () => {
       ).toBe(1);
       expect(await readFile(output, 'utf8')).toBe('previous-output\n');
       expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+});
+
+describe('nexus-lens analyze', () => {
+  it('publishes a validated deterministic analysis with standard rules by default', async () => {
+    await withTempDirectory(async (directory) => {
+      const output = join(directory, 'analysis.json');
+      const sourceBefore = await readFile(positiveAnalysisFixturePath, 'utf8');
+      const capture = captureIo();
+
+      const exitCode = await runCli(
+        ['analyze', positiveAnalysisFixturePath, '--out', output, '--json'],
+        capture.io,
+      );
+
+      expect(exitCode).toBe(0);
+      expect(capture.stderr.value).toBe('');
+      expect(parseJsonOutput(capture.stdout)).toMatchObject({
+        command: 'analyze',
+        ok: true,
+        exitCode: 0,
+        readerSummary: { eventsAccepted: '17' },
+        analysisSummary: {
+          analyzerVersion: '0.1.0',
+          ruleSetVersions: ['lens.rules.standard.v0.1'],
+          findingsProduced: '6',
+          limitationsProduced: '0',
+        },
+      });
+      const analysis = parseLensAnalysisJsonText((await readFile(output, 'utf8')).trim());
+      expect(analysis.findings).toHaveLength(6);
+      expect(analysis.completeness.dimensions).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ dimension: 'lifecycle', status: 'partial' }),
+          expect.objectContaining({ dimension: 'pricing', status: 'partial' }),
+          expect.objectContaining({ dimension: 'outcomes', status: 'unavailable' }),
+        ]),
+      );
+      expect(await readFile(positiveAnalysisFixturePath, 'utf8')).toBe(sourceBefore);
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
+  it('loads only an explicit configuration and supports metric-only analysis', async () => {
+    await withTempDirectory(async (directory) => {
+      const output = join(directory, 'analysis.json');
+      const capture = captureIo();
+
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            output,
+            '--config',
+            metricOnlyConfigurationPath,
+            '--json',
+          ],
+          capture.io,
+        ),
+      ).toBe(0);
+
+      const analysis = parseLensAnalysisJsonText((await readFile(output, 'utf8')).trim());
+      expect(analysis.ruleSetVersions).toEqual([]);
+      expect(analysis.findings).toEqual([]);
+      expect(parseJsonOutput(capture.stdout)).toMatchObject({
+        analysisSummary: { findingsProduced: '0', ruleSetVersions: [] },
+      });
+    });
+  });
+
+  it('maps invalid and oversized explicit configurations without publishing output', async () => {
+    await withTempDirectory(async (directory) => {
+      const missingConfiguration = join(directory, 'missing-config.json');
+      const missingOutput = join(directory, 'missing-analysis.json');
+      const missingCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            missingOutput,
+            '--config',
+            missingConfiguration,
+            '--json',
+          ],
+          missingCapture.io,
+        ),
+      ).toBe(3);
+      expect(parseJsonOutput(missingCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_CONFIGURATION_IO', category: 'io' }],
+      });
+
+      const invalidConfiguration = join(directory, 'invalid-config.json');
+      const invalidOutput = join(directory, 'invalid-analysis.json');
+      await writeFile(invalidConfiguration, '{}\n', { encoding: 'utf8', flag: 'wx' });
+      const invalidCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            invalidOutput,
+            '--config',
+            invalidConfiguration,
+            '--json',
+          ],
+          invalidCapture.io,
+        ),
+      ).toBe(1);
+      expect(parseJsonOutput(invalidCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_CONFIGURATION_INVALID', category: 'schema' }],
+      });
+
+      const oversizedConfiguration = join(directory, 'oversized-config.json');
+      const oversizedOutput = join(directory, 'oversized-analysis.json');
+      await writeFile(oversizedConfiguration, 'x'.repeat(1_048_577), {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const oversizedCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            oversizedOutput,
+            '--config',
+            oversizedConfiguration,
+            '--json',
+          ],
+          oversizedCapture.io,
+        ),
+      ).toBe(4);
+      expect(parseJsonOutput(oversizedCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_CONFIGURATION_LIMIT', category: 'resource' }],
+      });
+      expect(await readdir(directory)).toEqual(['invalid-config.json', 'oversized-config.json']);
+    });
+  });
+
+  it('fails closed on security and analysis resource failures', async () => {
+    await withTempDirectory(async (directory) => {
+      const eventWithSecret = JSON.parse(await validLine()) as Record<string, unknown>;
+      const secret = ['s', 'k-', 'fixture', 'z'.repeat(24)].join('');
+      eventWithSecret.extensions = { 'com.nexus.fixture': { safeLabel: secret } };
+      const unsafeInput = join(directory, 'unsafe.jsonl');
+      await writeFile(unsafeInput, JSON.stringify(eventWithSecret) + '\n', {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const unsafeOutput = join(directory, 'unsafe-analysis.json');
+      const unsafeCapture = captureIo();
+      expect(
+        await runCli(['analyze', unsafeInput, '--out', unsafeOutput, '--json'], unsafeCapture.io),
+      ).toBe(2);
+      expect(unsafeCapture.stdout.value).not.toContain(secret);
+      expect(unsafeCapture.stderr.value).not.toContain(secret);
+
+      const resourceOutput = join(directory, 'resource-analysis.json');
+      const resourceCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            resourceOutput,
+            '--config',
+            resourceConfigurationPath,
+            '--json',
+          ],
+          resourceCapture.io,
+        ),
+      ).toBe(4);
+      expect(parseJsonOutput(resourceCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'STANDARD_RULE_RESOURCE_LIMIT', category: 'resource' }],
+      });
+      expect(await readdir(directory)).toEqual(['unsafe.jsonl']);
+    });
+  });
+
+  it('preserves existing output after a later trace failure and rejects configuration identity', async () => {
+    await withTempDirectory(async (directory) => {
+      const input = join(directory, 'invalid-later.jsonl');
+      const output = join(directory, 'analysis.json');
+      await writeFile(input, (await validLine()) + '\n{}\n', { encoding: 'utf8', flag: 'wx' });
+      await writeFile(output, 'existing-analysis\n', { encoding: 'utf8', flag: 'wx' });
+      const capture = captureIo();
+
+      expect(
+        await runCli(['analyze', input, '--out', output, '--force', '--json'], capture.io),
+      ).toBe(1);
+      expect(await readFile(output, 'utf8')).toBe('existing-analysis\n');
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+
+      const configuration = join(directory, 'configuration.json');
+      await writeFile(configuration, await readFile(metricOnlyConfigurationPath, 'utf8'), {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const identityCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            configuration,
+            '--config',
+            configuration,
+            '--force',
+            '--json',
+          ],
+          identityCapture.io,
+        ),
+      ).toBe(2);
+      expect(parseJsonOutput(identityCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_SOURCE_OUTPUT_IDENTITY' }],
+      });
+    });
+  });
+
+  it('rejects missing output and duplicate configuration arguments', async () => {
+    const missingOutput = captureIo();
+    expect(await runCli(['analyze', positiveAnalysisFixturePath, '--json'], missingOutput.io)).toBe(
+      1,
+    );
+    expect(parseJsonOutput(missingOutput.stdout)).toMatchObject({ command: 'cli', exitCode: 1 });
+
+    const duplicateConfiguration = captureIo();
+    expect(
+      await runCli(
+        [
+          'analyze',
+          positiveAnalysisFixturePath,
+          '--out',
+          'analysis.json',
+          '--config',
+          'one.json',
+          '--config',
+          'two.json',
+          '--json',
+        ],
+        duplicateConfiguration.io,
+      ),
+    ).toBe(1);
+    expect(parseJsonOutput(duplicateConfiguration.stdout)).toMatchObject({
+      command: 'cli',
+      diagnostics: [{ code: 'CLI_USAGE' }],
     });
   });
 });

@@ -1,4 +1,5 @@
 import { parseArguments } from './arguments.js';
+import { runAnalyzeCommand } from './commands/analyze.js';
 import { runRedactCommand } from './commands/redact.js';
 import { runValidateCommand } from './commands/validate.js';
 import { CLI_DIAGNOSTIC_CODES, CLI_VERSION, type CliExitCode, type CliIo } from './types.js';
@@ -9,6 +10,7 @@ const HELP_TEXT = [
   'Usage:',
   '  nexus-lens validate <file> [--json] [--max-errors <1-99>]',
   '  nexus-lens redact <file> --out <path> [--force] [--json]',
+  '  nexus-lens analyze <file> --out <analysis.json> [--config <config.json>] [--force] [--json]',
   '  nexus-lens --help',
   '  nexus-lens --version',
   '',
@@ -56,7 +58,10 @@ export async function runCli(arguments_: ReadonlyArray<string>, io: CliIo): Prom
   if (parsed.value.command === 'validate') {
     return runValidateCommand(parsed.value, io);
   }
-  return runRedactCommand(parsed.value, io);
+  if (parsed.value.command === 'redact') {
+    return runRedactCommand(parsed.value, io);
+  }
+  return runAnalyzeCommand(parsed.value, io);
 }
 
 export {

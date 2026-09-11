@@ -44,8 +44,7 @@ artifacts. No analysis calculation is claimed by those contract tests.
 Batch 8 adds focused reducer coverage for homogeneous trace v0.1/v0.2 input, deterministic analysis
 identity, exact currency separation, explicit-zero cost, incomplete pricing, missing outcomes,
 partial lifecycle evidence, non-monotonic ordering, nearest-rank duration percentiles, resource
-failure poisoning, and the CLI's no-reparse redacted-event handoff. Golden end-to-end `analyze`
-output remains Batch 10 work.
+failure poisoning, and the CLI's no-reparse redacted-event handoff.
 
 Batch 9 adds 31 focused standard-rule tests: positive, negative, exact-boundary, and missing-evidence
 coverage for every initial rule; completed and failed unpriced requests; exact threshold override
@@ -53,6 +52,14 @@ and configuration-digest behavior; order-dependent suppression; internal resourc
 labeled fictional all-positive fixture; stable finding IDs/evidence ordering; and byte-identical
 repeated analysis against golden findings. Analyzer-core also tests exact plugin/config alignment,
 rule-set version identity, finding ownership, and finalization failure poisoning.
+
+Batch 10 adds end-to-end `analyze` coverage for default and explicit configuration, deterministic
+machine summaries, complete/partial/unavailable evidence, mandatory redaction and residual-secret
+rejection, invalid and oversized configuration, standard-rule resource failure, protected
+trace/configuration/output identities, existing-output preservation, and temporary-file cleanup.
+Compiled subprocess tests reproduce a reviewed fictional golden `lens.analysis.v0.1` artifact
+byte-for-byte, exercise safe failure exits, and run analysis with common Node network entry points
+denied.
 
 ### Security
 
@@ -62,7 +69,7 @@ rule-set version identity, finding ownership, and finalization failure poisoning
 - Oversized/deep JSON.
 - Malformed UTF-8 where supported.
 - Symlink/path-boundary behavior.
-- No-network report verification.
+- No-network analysis verification; extend the same guard to report rendering in Batch 11.
 
 ### Snapshot/golden
 
@@ -118,8 +125,9 @@ Rule behavior changes require:
 ## 6. v0.1 release gate
 
 The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, Batch 8
-metric reducer, and Batch 9 standard rules have local evidence. The complete v0.1 gate remains open
-because public CLI analysis and offline report generation are later Phase 2 deliverables.
+metric reducer, Batch 9 standard rules, and Batch 10 local analysis command have local evidence. The
+complete v0.1 gate remains open because offline report generation and final Phase 2 evidence are
+later deliverables. All packages remain private pending maintainer review and release approval.
 
 - All P0 product requirements pass.
 - All required security gates pass.

@@ -1,20 +1,21 @@
 # Nexus Lens CLI Specification
 
 - **Package:** `@nexus-lens/cli`
-- **Package version:** `0.0.2`
-- **Status:** Phase 1 CLI plus Batch 6 dual-version input implemented; not publicly released
+- **Package version:** `0.0.3`
+- **Status:** Phase 2 Batch 10 analysis publication implemented; not publicly released
 - **Trace contract:** homogeneous `lens.trace.v0.1` or `lens.trace.v0.2`
 - **Redaction policy:** `lens.redaction.v0.2`
 
 ## 1. Purpose and boundary
 
-The `nexus-lens` command is the local, offline operator boundary for validating and redacting
-canonical JSONL traces. Batch 6 still exposes only `validate` and `redact`. Analysis, report generation,
-benchmarking, runtime adapters, and the complete v0.1 release remain later work.
+The `nexus-lens` command is the local, offline operator boundary for validating, redacting, and
+analyzing canonical JSONL traces. Batch 10 exposes `validate`, `redact`, and `analyze`. Report
+generation, benchmarking, runtime adapters, and the complete v0.1 release remain later work.
 
-Both commands stream through `@nexus-lens/trace-reader` and run every accepted event through
+All trace commands stream through `@nexus-lens/trace-reader` and run every accepted event through
 `@nexus-lens/redaction`. Validation therefore detects residual secrets without creating an output
-artifact. Redaction writes only minimized, strictly validated canonical events.
+artifact. Redaction writes only minimized, strictly validated canonical events. Analysis consumes
+successful redaction results in process without persisting or reparsing an intermediate trace.
 
 The CLI performs no model calls, DNS, HTTP, analytics, telemetry, or update checks.
 
@@ -57,6 +58,27 @@ nexus-lens redact <file> --out <path> [--force] [--json]
 Keyed identifier pseudonymization remains deliberately unavailable. Batch 4 does not expose a
 key-file or key-literal CLI option.
 
+### Analyze
+
+```text
+nexus-lens analyze <trace> --out <analysis.json> [--config <config.json>] [--force] [--json]
+```
+
+- `<trace>` is one explicit homogeneous canonical JSONL trace. `--out` is mandatory and cannot
+  identify the trace or, when present, the configuration file.
+- With no `--config`, the command uses the deterministic standard configuration and all six
+  `lens.rules.standard.v0.1` rules. Configuration is never discovered from the environment,
+  working directory, user profile, or network.
+- `--config` accepts one explicit, regular, strictly UTF-8 JSON file matching
+  `lens.config.analysis.v0.1`. The file has a 1 MiB hard limit. Unknown, duplicate, disabled, or
+  otherwise unsupported standard-rule configuration fails closed.
+- The command validates and redacts before analysis, streams each successful redaction result
+  directly to the bounded analyzer, and never creates an intermediate normalized/redacted file.
+- Success publishes canonical `lens.analysis.v0.1` JSON followed by one LF. Repeated executions
+  with identical accepted input, configuration, and package versions produce byte-identical output.
+- Any input, redaction, configuration, rule, analysis, resource, or write failure prevents new
+  publication. An existing output remains byte-identical after a failed `--force` attempt.
+
 ## 3. Exit codes
 
 | Code | Meaning                                                              |
@@ -80,10 +102,13 @@ precedence over I/O, which takes precedence over validation.
 - `readerSummary` when the reader completed normally.
 - `redactionSummary` when redaction processing produced a summary.
 - `eventsWritten` for `redact`.
+- `analysisSummary` for successful `analyze`, containing the analysis ID, analyzer/rule-set versions,
+  and decimal-string metric, finding, and limitation counts.
 
 All counts that may exceed JavaScript's safe integer range are canonical decimal strings. Results
 never include input/output paths, raw input lines, rejected values, matched secrets, or partial
-events. Usage errors use `command: "cli"`; command execution results use `validate` or `redact`.
+events. Usage errors use `command: "cli"`; command execution results use `validate`, `redact`, or
+`analyze`.
 
 ## 5. Output safety protocol
 
@@ -92,7 +117,8 @@ Before writing, the CLI:
 1. Resolves input and output paths.
 2. Opens the input identity as a regular file.
 3. Rejects lexical equality and existing output identities that resolve to the same real path or
-   device/inode as the input.
+   device/inode as the input. `analyze` applies the same check between its explicit configuration
+   and output.
 4. Rejects an existing destination without `--force`.
 5. Creates a random sibling temporary file exclusively with owner-only permissions.
 6. Streams canonical redacted records with awaited backpressure.
@@ -106,14 +132,18 @@ Filesystem atomicity still depends on the guarantees of the selected local files
 
 ## 6. Stable CLI diagnostic codes
 
-| Code                         | Category | Meaning                                            |
-| ---------------------------- | -------- | -------------------------------------------------- |
-| `CLI_USAGE`                  | usage    | Command arguments are invalid                      |
-| `CLI_EMPTY_TRACE`            | schema   | No canonical event was present                     |
-| `CLI_INPUT_IO`               | I/O      | Input could not be opened or read                  |
-| `CLI_OUTPUT_IO`              | I/O      | Output could not be created, flushed, or published |
-| `CLI_OUTPUT_EXISTS`          | I/O      | Output exists and `--force` was not supplied       |
-| `CLI_SOURCE_OUTPUT_IDENTITY` | security | Output identifies the source                       |
+| Code                         | Category | Meaning                                                 |
+| ---------------------------- | -------- | ------------------------------------------------------- |
+| `CLI_USAGE`                  | usage    | Command arguments are invalid                           |
+| `CLI_EMPTY_TRACE`            | schema   | No canonical event was present                          |
+| `CLI_INPUT_IO`               | I/O      | Input could not be opened or read                       |
+| `CLI_OUTPUT_IO`              | I/O      | Output could not be created, flushed, or published      |
+| `CLI_OUTPUT_EXISTS`          | I/O      | Output exists and `--force` was not supplied            |
+| `CLI_SOURCE_OUTPUT_IDENTITY` | security | Output identifies a protected input                     |
+| `CLI_CONFIGURATION_IO`       | I/O      | Configuration could not be opened or read               |
+| `CLI_CONFIGURATION_INVALID`  | schema   | Configuration is not valid UTF-8 JSON or does not match |
+| `CLI_CONFIGURATION_LIMIT`    | resource | Configuration exceeds the 1 MiB hard limit              |
+| `CLI_ANALYSIS_FAILED`        | analysis | Analysis failed without a more specific safe diagnostic |
 
 Reader and redaction diagnostic codes pass through unchanged. Their messages and paths retain
 their own safe contracts.
@@ -123,8 +153,9 @@ only the safe `schemaVersion` path; it never reports the rejected value.
 
 ## 7. Determinism and compatibility
 
-For an unchanged valid input, trace schema, redaction policy, and package set, `redact` produces
-byte-identical event lines in input order, excluding ignored identical duplicates. JSON reports
+For an unchanged valid input, trace schema, redaction policy, configuration, and package set,
+`redact` and `analyze` produce byte-identical artifacts. Analysis identity covers the redacted trace
+digest, canonical configuration digest, analyzer version, and sorted rule-set versions. JSON results
 contain no clock time, random ID, or path. Randomness is used only for private temporary filenames,
 which are not reported or retained after ordinary completion.
 
@@ -136,11 +167,14 @@ tests, documentation, and a migration note before release.
 
 - Keyed/HMAC identifier pseudonymization is not implemented.
 - Only homogeneous canonical `lens.trace.v0.1` or `lens.trace.v0.2` JSONL input is accepted; runtime
-  adapters are not part of Batch 6.
+  adapters are not part of Batch 10.
+- The CLI can run only the built-in standard rule set. Third-party rule discovery and report
+  rendering are not implemented.
 - Output permission inheritance, remote/network filesystem semantics, and operating-system-specific
   hard-link restrictions may cause a safe I/O failure.
 - The compiled-process/golden/no-network matrix, clean-clone check, and measured large-file evidence
   are recorded in [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
-- Analysis and report-generation evidence remains a Phase 2 responsibility.
+- Batch 10 adds a reviewed fictional golden analysis plus compiled-process, output-preservation,
+  resource-failure, and no-network analysis coverage. Report-generation evidence remains Batch 11.
 
-See [`cli-v0.0.2.md`](migrations/cli-v0.0.2.md) for migration and rollback guidance.
+See [`cli-v0.0.3.md`](migrations/cli-v0.0.3.md) for migration and rollback guidance.

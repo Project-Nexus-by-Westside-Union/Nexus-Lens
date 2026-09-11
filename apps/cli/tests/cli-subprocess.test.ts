@@ -17,6 +17,18 @@ const v02FixturePath = fileURLToPath(
 const mixedVersionsFixturePath = fileURLToPath(
   new URL('../../../tests/fixtures/trace-reader/mixed-versions.jsonl', import.meta.url),
 );
+const analysisInputFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/rules-standard/all-positive.jsonl', import.meta.url),
+);
+const analysisConfigurationPath = fileURLToPath(
+  new URL('../../../tests/fixtures/analysis/default-configuration.json', import.meta.url),
+);
+const analysisResourceConfigurationPath = fileURLToPath(
+  new URL('../../../tests/fixtures/analysis/max-one-finding-configuration.json', import.meta.url),
+);
+const goldenAnalysisPath = fileURLToPath(
+  new URL('../../../tests/fixtures/analysis/golden-analysis.canonical.jsonl', import.meta.url),
+);
 
 interface CliProcessResult {
   readonly status: number | null;
@@ -71,9 +83,10 @@ describe('compiled nexus-lens CLI', () => {
     expect(help.stderr).toBe('');
     expect(help.stdout).toContain('nexus-lens validate <file>');
     expect(help.stdout).toContain('nexus-lens redact <file>');
+    expect(help.stdout).toContain('nexus-lens analyze <file>');
 
     const version = runCli(['--version']);
-    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.2\n' });
+    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.3\n' });
   });
 
   it('validates all v0.2 events and rejects a mixed-minor trace', () => {
@@ -193,6 +206,86 @@ describe('compiled nexus-lens CLI', () => {
     });
   });
 
+  it('produces the reviewed analysis byte for byte with default and explicit configuration', async () => {
+    await withTempDirectory(async (directory) => {
+      const defaultOutput = join(directory, 'default-analysis.json');
+      const configuredOutput = join(directory, 'configured-analysis.json');
+      const expected = await readFile(goldenAnalysisPath, 'utf8');
+
+      const defaultRun = runCli([
+        'analyze',
+        analysisInputFixturePath,
+        '--out',
+        defaultOutput,
+        '--json',
+      ]);
+      const configuredRun = runCli([
+        'analyze',
+        analysisInputFixturePath,
+        '--out',
+        configuredOutput,
+        '--config',
+        analysisConfigurationPath,
+        '--json',
+      ]);
+
+      expect(defaultRun.status).toBe(0);
+      expect(configuredRun.status).toBe(0);
+      expect(parseJsonOutput(defaultRun)).toMatchObject({
+        command: 'analyze',
+        analysisSummary: {
+          analysisId: 'sha256:19fde28f37d9fbed2bcf06afb6c26aa2ada0d9dc5e2ff8bb829d1b8fde80b7cd',
+          metricsProduced: '52',
+          findingsProduced: '6',
+        },
+      });
+      expect(await readFile(defaultOutput, 'utf8')).toBe(expected);
+      expect(await readFile(configuredOutput, 'utf8')).toBe(expected);
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
+  it('preserves output on compiled analysis failure and maps rule resource failure', async () => {
+    await withTempDirectory(async (directory) => {
+      const invalidInput = join(directory, 'invalid-later.jsonl');
+      const existingOutput = join(directory, 'existing-analysis.json');
+      const validLine = (await readFile(analysisInputFixturePath, 'utf8')).split('\n')[0] ?? '';
+      await writeFile(invalidInput, validLine + '\n{}\n', { encoding: 'utf8', flag: 'wx' });
+      await writeFile(existingOutput, 'preserve-this-analysis\n', {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+
+      const invalid = runCli([
+        'analyze',
+        invalidInput,
+        '--out',
+        existingOutput,
+        '--force',
+        '--json',
+      ]);
+      expect(invalid.status).toBe(1);
+      expect(parseJsonOutput(invalid)).toMatchObject({ command: 'analyze', exitCode: 1 });
+      expect(await readFile(existingOutput, 'utf8')).toBe('preserve-this-analysis\n');
+
+      const resourceOutput = join(directory, 'resource-analysis.json');
+      const resource = runCli([
+        'analyze',
+        analysisInputFixturePath,
+        '--out',
+        resourceOutput,
+        '--config',
+        analysisResourceConfigurationPath,
+        '--json',
+      ]);
+      expect(resource.status).toBe(4);
+      expect(parseJsonOutput(resource)).toMatchObject({
+        diagnostics: [{ code: 'STANDARD_RULE_RESOURCE_LIMIT', category: 'resource' }],
+      });
+      expect(await readdir(directory)).toEqual(['existing-analysis.json', 'invalid-later.jsonl']);
+    });
+  });
+
   it('preserves the source and previous output when later validation fails', async () => {
     await withTempDirectory(async (directory) => {
       const mixedInput = join(directory, 'mixed.jsonl');
@@ -232,7 +325,7 @@ describe('compiled nexus-lens CLI', () => {
     });
   });
 
-  it('executes successfully while common outbound network entry points are denied', () => {
+  it('executes validation and analysis while outbound network entry points are denied', async () => {
     const guardProbe = spawnSync(
       process.execPath,
       ['-e', 'require("node:http").get("http://127.0.0.1/")'],
@@ -244,5 +337,23 @@ describe('compiled nexus-lens CLI', () => {
     const guardedCli = runCli(['validate', inputFixturePath, '--json']);
     expect(guardedCli.status).toBe(0);
     expect(parseJsonOutput(guardedCli)).toMatchObject({ ok: true, exitCode: 0 });
+
+    await withTempDirectory(async (directory) => {
+      const output = join(directory, 'analysis.json');
+      const guardedAnalysis = runCli([
+        'analyze',
+        analysisInputFixturePath,
+        '--out',
+        output,
+        '--json',
+      ]);
+      expect(guardedAnalysis.status).toBe(0);
+      expect(parseJsonOutput(guardedAnalysis)).toMatchObject({
+        command: 'analyze',
+        ok: true,
+        exitCode: 0,
+      });
+      expect(await readFile(output, 'utf8')).toBe(await readFile(goldenAnalysisPath, 'utf8'));
+    });
   });
 });

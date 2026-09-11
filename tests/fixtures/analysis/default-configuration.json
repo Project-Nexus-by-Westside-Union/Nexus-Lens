@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "lens.config.analysis.v0.1",
+  "redactionPolicyVersion": "lens.redaction.v0.2",
+  "enabledRuleIds": [
+    "context.tool_schema_dominance",
+    "observability.missing_outcome",
+    "observability.unpriced_usage",
+    "reliability.fallback_thrashing",
+    "reliability.retry_loop",
+    "workflow.model_mediated_polling"
+  ],
+  "ruleParameters": [],
+  "limits": {
+    "maxMetrics": "100000",
+    "maxFindings": "4096",
+    "maxLimitations": "4096",
+    "maxEvidenceEventIdsPerFinding": "256"
+  }
+}

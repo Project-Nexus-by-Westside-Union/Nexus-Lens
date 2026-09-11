@@ -45,7 +45,7 @@ function inputIoError(): SafeOutputError {
   return new SafeOutputError(
     CLI_DIAGNOSTIC_CODES.inputIo,
     'io',
-    'The input trace could not be opened as a regular file.',
+    'The input could not be opened as a regular file.',
   );
 }
 
@@ -53,7 +53,7 @@ function outputIoError(): SafeOutputError {
   return new SafeOutputError(
     CLI_DIAGNOSTIC_CODES.outputIo,
     'io',
-    'The redacted output could not be written safely.',
+    'The output artifact could not be written safely.',
   );
 }
 
@@ -69,7 +69,7 @@ function identityError(): SafeOutputError {
   return new SafeOutputError(
     CLI_DIAGNOSTIC_CODES.sourceOutputIdentity,
     'security',
-    'The output must not identify the input trace.',
+    'The output must not identify a protected input file.',
   );
 }
 

@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Phase 2 analyzer core and standard rules implemented; later components remain proposed
+**Status:** Phase 2 analysis pipeline and CLI publication implemented through Batch 10; later components remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -202,16 +202,21 @@ Requirements:
 
 ### `cli`
 
-Batch 4 implemented commands:
+Implemented commands through Batch 10:
 
 ```text
 nexus-lens validate <trace>
 nexus-lens redact <trace> --out <path>
+nexus-lens analyze <trace> --out <analysis.json> [--config <config.json>]
 ```
 
-Later batches may add `analyze`, `report`, `benchmark`, and `doctor`; they are not accepted by the
-Batch 9 CLI. The internal trace pipeline exposes each successfully redacted internal event and
-its canonical JSON to downstream consumers without reparsing.
+`analyze` composes the trace reader, mandatory redaction, bounded analyzer core, optional standard
+rules, report-model serializer, and atomic output publisher. It consumes each successfully redacted
+internal event without persisting or reparsing an intermediate trace. With no explicit configuration,
+it uses the complete standard rule configuration. An explicit configuration is bounded to 1 MiB,
+strictly validated, and never discovered from ambient state.
+
+Later batches may add `report`, `benchmark`, and `doctor`; they are not accepted by the Batch 10 CLI.
 
 CLI requirements:
 
@@ -220,7 +225,9 @@ CLI requirements:
 - No analytics or update checks by default.
 - Never overwrite input or an existing output unless `--force` is passed.
 - Reject source/output identity through lexical, real-path, and device/inode checks.
-- Publish redacted output only after an exclusive sibling temporary file is flushed and closed.
+- For `analyze`, reject configuration/output identity through the same checks.
+- Publish redacted or analysis output only after an exclusive owner-only sibling temporary file is
+  flushed and closed.
 
 ## 6. Data flow
 
@@ -237,7 +244,7 @@ CLI requirements:
 8. Reduce events into derived entities.
 9. Calculate metrics.
 10. Run configured rules.
-11. Serialize a stable analysis artifact.
+11. Serialize and atomically publish a stable analysis artifact.
 12. Optionally generate local HTML.
 
 ### Idempotency

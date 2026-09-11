@@ -27,6 +27,7 @@
     "docs/migrations/trace-reader-v0.0.2.md",
     "docs/migrations/redaction-v0.0.2.md",
     "docs/migrations/cli-v0.0.2.md",
+    "docs/migrations/cli-v0.0.3.md",
     "docs/migrations/lens.analysis.v0.1.md",
     "docs/migrations/lens.config.analysis.v0.1.md",
     "docs/migrations/analyzer-core-v0.0.1.md",
