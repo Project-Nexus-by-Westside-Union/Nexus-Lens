@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { link, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -28,6 +29,12 @@ const analysisResourceConfigurationPath = fileURLToPath(
 );
 const goldenAnalysisPath = fileURLToPath(
   new URL('../../../tests/fixtures/analysis/golden-analysis.canonical.jsonl', import.meta.url),
+);
+const reportAnalysisFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/report-model/valid/analysis.json', import.meta.url),
+);
+const reportStructureFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/local-report/report-structure.json', import.meta.url),
 );
 
 interface CliProcessResult {
@@ -84,9 +91,10 @@ describe('compiled nexus-lens CLI', () => {
     expect(help.stdout).toContain('nexus-lens validate <file>');
     expect(help.stdout).toContain('nexus-lens redact <file>');
     expect(help.stdout).toContain('nexus-lens analyze <file>');
+    expect(help.stdout).toContain('nexus-lens report <analysis.json>');
 
     const version = runCli(['--version']);
-    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.3\n' });
+    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.4\n' });
   });
 
   it('validates all v0.2 events and rejects a mixed-minor trace', () => {
@@ -286,6 +294,76 @@ describe('compiled nexus-lens CLI', () => {
     });
   });
 
+  it('renders a byte-stable report from strict analysis input', async () => {
+    await withTempDirectory(async (directory) => {
+      const firstOutput = join(directory, 'first-report.html');
+      const secondOutput = join(directory, 'second-report.html');
+      const structure = JSON.parse(await readFile(reportStructureFixturePath, 'utf8')) as {
+        readonly sha256: string;
+        readonly bytes: number;
+      };
+
+      const first = runCli(['report', reportAnalysisFixturePath, '--out', firstOutput, '--json']);
+      const second = runCli(['report', reportAnalysisFixturePath, '--out', secondOutput, '--json']);
+      expect(first.status).toBe(0);
+      expect(second.status).toBe(0);
+
+      const firstHtml = await readFile(firstOutput, 'utf8');
+      const secondHtml = await readFile(secondOutput, 'utf8');
+      expect(firstHtml).toBe(secondHtml);
+      expect(firstHtml.endsWith('</html>\n')).toBe(true);
+      const rendererHtml = firstHtml.slice(0, -1);
+      expect(Buffer.byteLength(rendererHtml, 'utf8')).toBe(structure.bytes);
+      expect(createHash('sha256').update(rendererHtml, 'utf8').digest('hex')).toBe(
+        structure.sha256,
+      );
+      expect(parseJsonOutput(first)).toMatchObject({
+        command: 'report',
+        reportSummary: {
+          rendererVersion: '0.1.0',
+          metricsRendered: '8',
+          findingsRendered: '2',
+          limitationsRendered: '2',
+          bytesWritten: Buffer.byteLength(firstHtml, 'utf8').toString(10),
+        },
+      });
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
+  it('runs the compiled trace-to-analysis-to-report path and preserves reports on invalid input', async () => {
+    await withTempDirectory(async (directory) => {
+      const analysisOutput = join(directory, 'analysis.json');
+      const reportOutput = join(directory, 'report.html');
+      expect(
+        runCli(['analyze', analysisInputFixturePath, '--out', analysisOutput, '--json']).status,
+      ).toBe(0);
+      const rendered = runCli(['report', analysisOutput, '--out', reportOutput, '--json']);
+      expect(rendered.status).toBe(0);
+      const report = await readFile(reportOutput, 'utf8');
+      expect(report).toContain('Fallback chain is not converging');
+      expect(report).toContain('Outcomes and acceptance');
+      expect(report).not.toMatch(/<script(?:\s|>)/iu);
+
+      const invalidAnalysis = join(directory, 'invalid-analysis.json');
+      await writeFile(invalidAnalysis, '{}\n', { encoding: 'utf8', flag: 'wx' });
+      const failed = runCli([
+        'report',
+        invalidAnalysis,
+        '--out',
+        reportOutput,
+        '--force',
+        '--json',
+      ]);
+      expect(failed.status).toBe(1);
+      expect(parseJsonOutput(failed)).toMatchObject({
+        diagnostics: [{ code: 'CLI_ANALYSIS_INPUT_INVALID' }],
+      });
+      expect(await readFile(reportOutput, 'utf8')).toBe(report);
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
   it('preserves the source and previous output when later validation fails', async () => {
     await withTempDirectory(async (directory) => {
       const mixedInput = join(directory, 'mixed.jsonl');
@@ -325,7 +403,7 @@ describe('compiled nexus-lens CLI', () => {
     });
   });
 
-  it('executes validation and analysis while outbound network entry points are denied', async () => {
+  it('executes validation, analysis, and report while outbound network entry points are denied', async () => {
     const guardProbe = spawnSync(
       process.execPath,
       ['-e', 'require("node:http").get("http://127.0.0.1/")'],
@@ -354,6 +432,16 @@ describe('compiled nexus-lens CLI', () => {
         exitCode: 0,
       });
       expect(await readFile(output, 'utf8')).toBe(await readFile(goldenAnalysisPath, 'utf8'));
+
+      const reportOutput = join(directory, 'report.html');
+      const guardedReport = runCli(['report', output, '--out', reportOutput, '--json']);
+      expect(guardedReport.status).toBe(0);
+      expect(parseJsonOutput(guardedReport)).toMatchObject({
+        command: 'report',
+        ok: true,
+        exitCode: 0,
+      });
+      expect((await readFile(reportOutput, 'utf8')).startsWith('<!doctype html>')).toBe(true);
     });
   });
 });

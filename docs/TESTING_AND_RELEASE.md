@@ -61,6 +61,15 @@ Compiled subprocess tests reproduce a reviewed fictional golden `lens.analysis.v
 byte-for-byte, exercise safe failure exits, and run analysis with common Node network entry points
 denied.
 
+Batch 11 adds deterministic local-report coverage for strict analysis input, every required report
+section, exact large-value presentation, complete/partial/unavailable evidence, restrictive CSP,
+absence of scripts/forms/links/remote resources, contextual escaping of hostile HTML and URL text,
+accessible inline SVG, and the bounded report builder. CLI tests cover safe `report` publication,
+source and existing-output preservation, protected input/output identity, invalid and oversized
+analysis input, human/JSON summaries, and strict arguments. Compiled subprocess tests reproduce a
+reviewed structural hash/byte/headings snapshot, exercise `analyze` -> `report`, and run report
+generation with common Node network entry points denied.
+
 ### Security
 
 - Secret patterns.
@@ -69,7 +78,7 @@ denied.
 - Oversized/deep JSON.
 - Malformed UTF-8 where supported.
 - Symlink/path-boundary behavior.
-- No-network analysis verification; extend the same guard to report rendering in Batch 11.
+- No-network analysis and report verification through the compiled CLI.
 
 ### Snapshot/golden
 
@@ -125,9 +134,10 @@ Rule behavior changes require:
 ## 6. v0.1 release gate
 
 The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, Batch 8
-metric reducer, Batch 9 standard rules, and Batch 10 local analysis command have local evidence. The
-complete v0.1 gate remains open because offline report generation and final Phase 2 evidence are
-later deliverables. All packages remain private pending maintainer review and release approval.
+metric reducer, Batch 9 standard rules, Batch 10 local analysis command, and Batch 11 offline local
+report have local evidence. The complete v0.1 gate remains open because measured 100,000-event
+analysis/report evidence and the final Phase 2 completion audit remain Batch 12 deliverables. All
+packages remain private pending maintainer review and release approval.
 
 - All P0 product requirements pass.
 - All required security gates pass.

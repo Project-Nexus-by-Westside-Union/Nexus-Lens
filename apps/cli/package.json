@@ -1,8 +1,8 @@
 {
   "name": "@nexus-lens/cli",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
-  "description": "Local validation, redaction, and deterministic analysis CLI for Nexus Lens traces",
+  "description": "Local validation, redaction, deterministic analysis, and offline report CLI for Nexus Lens",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@nexus-lens/analyzer-core": "workspace:*",
+    "@nexus-lens/local-report": "workspace:*",
     "@nexus-lens/redaction": "workspace:*",
     "@nexus-lens/report-model": "workspace:*",
     "@nexus-lens/rules-standard": "workspace:*",

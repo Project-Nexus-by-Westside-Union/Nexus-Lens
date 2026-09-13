@@ -1,4 +1,4 @@
-export const CLI_VERSION = '0.0.3' as const;
+export const CLI_VERSION = '0.0.4' as const;
 
 export const CLI_EXIT_CODES = Object.freeze({
   success: 0,
@@ -19,10 +19,13 @@ export const CLI_DIAGNOSTIC_CODES = Object.freeze({
   configurationInvalid: 'CLI_CONFIGURATION_INVALID',
   configurationLimit: 'CLI_CONFIGURATION_LIMIT',
   analysisFailed: 'CLI_ANALYSIS_FAILED',
+  analysisInputInvalid: 'CLI_ANALYSIS_INPUT_INVALID',
+  analysisInputLimit: 'CLI_ANALYSIS_INPUT_LIMIT',
+  reportFailed: 'CLI_REPORT_FAILED',
 } as const);
 
 export type CliExitCode = (typeof CLI_EXIT_CODES)[keyof typeof CLI_EXIT_CODES];
-export type CliCommandName = 'validate' | 'redact' | 'analyze';
+export type CliCommandName = 'validate' | 'redact' | 'analyze' | 'report';
 export type CliDiagnosticSeverity = 'info' | 'warning' | 'error';
 export type CliDiagnosticCategory =
   | 'usage'

@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Phase 2 analysis pipeline and CLI publication implemented through Batch 10; later components remain proposed
+**Status:** Phase 2 analysis and static local report implemented through Batch 11; later components remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -69,8 +69,7 @@ Technology choices are replaceable through ADRs. Avoid adding databases, queues,
 ```text
 project-nexus-lens/
 ├── apps/
-│   ├── cli/
-│   └── local-report/
+│   └── cli/
 ├── packages/
 │   ├── trace-schema/
 │   ├── trace-reader/
@@ -79,6 +78,7 @@ project-nexus-lens/
 │   ├── rules-standard/
 │   ├── benchmark-core/
 │   ├── report-model/
+│   ├── local-report/
 │   ├── adapter-sdk/
 │   └── adapters/
 │       └── neutral-jsonl/
@@ -192,22 +192,27 @@ Requirements:
 
 ### `local-report`
 
+- Implemented in Batch 11 as `@nexus-lens/local-report@0.0.1` with renderer version `0.1.0`.
+- Strictly validates and canonically reserializes `lens.analysis.v0.1` before rendering.
 - Builds one self-contained HTML file.
 - Uses a deterministic static TypeScript renderer with inline CSS and inline SVG.
 - Contains no client JavaScript; its CSP includes `script-src 'none'`.
 - Performs no external fetches.
 - Escapes all untrusted content.
 - Shows source scope, schema/rule versions, and limitations.
+- Preserves exact integer, monetary, ratio, and exact-decimal semantics in display.
+- Enforces a 128 MiB UTF-8 output ceiling before publication.
 - Does not display raw prompt/tool content by default.
 
 ### `cli`
 
-Implemented commands through Batch 10:
+Implemented commands through Batch 11:
 
 ```text
 nexus-lens validate <trace>
 nexus-lens redact <trace> --out <path>
 nexus-lens analyze <trace> --out <analysis.json> [--config <config.json>]
+nexus-lens report <analysis.json> --out <report.html>
 ```
 
 `analyze` composes the trace reader, mandatory redaction, bounded analyzer core, optional standard
@@ -216,7 +221,10 @@ internal event without persisting or reparsing an intermediate trace. With no ex
 it uses the complete standard rule configuration. An explicit configuration is bounded to 1 MiB,
 strictly validated, and never discovered from ambient state.
 
-Later batches may add `report`, `benchmark`, and `doctor`; they are not accepted by the Batch 10 CLI.
+`report` accepts only strict `lens.analysis.v0.1` JSON, renders it without network access, and uses
+the same protected, owner-only atomic publication boundary as other artifact-producing commands.
+Its input is capped at 64 MiB. Later phases may add `benchmark` and `doctor`; they are not accepted
+by the Batch 11 CLI.
 
 CLI requirements:
 
@@ -226,8 +234,10 @@ CLI requirements:
 - Never overwrite input or an existing output unless `--force` is passed.
 - Reject source/output identity through lexical, real-path, and device/inode checks.
 - For `analyze`, reject configuration/output identity through the same checks.
+- For `report`, reject analysis/output identity through the same checks.
 - Publish redacted or analysis output only after an exclusive owner-only sibling temporary file is
   flushed and closed.
+- Publish report output through the same protocol only after complete in-memory rendering succeeds.
 
 ## 6. Data flow
 

@@ -4,7 +4,7 @@
 - **Package:** `@nexus-lens/report-model@0.0.1`
 - **Artifact schema:** `lens.analysis.v0.1`
 - **Configuration schema:** `lens.config.analysis.v0.1`
-- **Status:** Batch 7 contract implemented and consumed by analyzer core and Batch 10 CLI
+- **Status:** Batch 7 contract implemented and consumed by analyzer core, CLI, and Batch 11 local report
 
 ## 1. Purpose and boundary
 
@@ -16,7 +16,7 @@ identity helpers.
 The real consumers are:
 
 1. `analyzer-core`, implemented in Batch 8, as the producer of `LensAnalysis`.
-2. The local report renderer, planned for Batch 11, as a strict consumer of `lens.analysis.v0.1`.
+2. The local report renderer, implemented in Batch 11, as a strict consumer of `lens.analysis.v0.1`.
 3. The CLI, implemented in Batch 10, as the canonical analysis serializer and safe artifact
    publication boundary.
 
@@ -211,6 +211,6 @@ This package accepts analysis artifacts that describe either homogeneous `lens.t
 - No trace reduction or derived metric calculation.
 - No rule evaluation or threshold behavior.
 - No CLI command implementation inside this package. The Batch 10 CLI consumes its serializer;
-  `report` remains Batch 11.
-- No HTML rendering.
+  the Batch 11 CLI and local renderer consume its strict parser and canonical serializer.
+- No HTML rendering inside this package; `@nexus-lens/local-report` owns that boundary.
 - No runtime adapter, model call, network access, telemetry, hosted service, or automatic action.

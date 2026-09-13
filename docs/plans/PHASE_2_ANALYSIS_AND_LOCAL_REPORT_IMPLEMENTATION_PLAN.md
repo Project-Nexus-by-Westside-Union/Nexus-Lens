@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Approved; Batches 6–10 implemented, later batches require separate authorization
+- **Status:** Approved; Batches 6–11 implemented, Batch 12 requires separate authorization
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 
@@ -423,7 +423,7 @@ Exit: repeated analysis produces byte-identical metrics and findings.
 
 ### Batch 10 — Analyze CLI and golden analysis
 
-**Implementation status:** Complete and locally verified on 2026-09-10; owner review/commit pending.
+**Implementation status:** Complete, locally verified, reviewed, and committed.
 
 - Add `analyze` arguments, diagnostics, JSON status output, and safe artifact publication.
 - Add end-to-end fictional traces covering success, unavailable values, partial evidence, security
@@ -434,6 +434,8 @@ Exit: repeated analysis produces byte-identical metrics and findings.
 Exit: a clean clone can produce byte-identical `analysis.json` offline.
 
 ### Batch 11 — Self-contained local report
+
+**Implementation status:** Complete and locally verified on 2026-09-11; owner review/commit pending.
 
 - Implement `packages/local-report` or `apps/local-report` only after confirming its actual consumer
   boundary.
@@ -567,9 +569,10 @@ Phase 2 is locally complete only when:
 
 ## 19. Approval boundary and immediate next action
 
-The maintainer authorized Batches 6 and 7 separately. Both are implemented; Batch 7 now stops for
-owner review and commit. This approval does not authorize Batches 8–12, a public release,
-benchmark/Pareto work, runtime adapters, network access, or Nexus Platform integration.
+The maintainer authorized Batches 6–11 separately. Batches 6–10 are reviewed and committed. Batch
+11 is implemented and now stops for owner review and commit. This approval does not authorize Batch
+12, a public release, benchmark/Pareto work, runtime adapters, network access, or Nexus Platform
+integration.
 
-Batch 8 may begin only after the owner reviews and commits Batch 7, then explicitly authorizes the
+Batch 12 may begin only after the owner reviews and commits Batch 11, then explicitly authorizes the
 next batch.

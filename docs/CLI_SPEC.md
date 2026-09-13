@@ -1,16 +1,17 @@
 # Nexus Lens CLI Specification
 
 - **Package:** `@nexus-lens/cli`
-- **Package version:** `0.0.3`
-- **Status:** Phase 2 Batch 10 analysis publication implemented; not publicly released
+- **Package version:** `0.0.4`
+- **Status:** Phase 2 Batch 11 offline report publication implemented; not publicly released
 - **Trace contract:** homogeneous `lens.trace.v0.1` or `lens.trace.v0.2`
 - **Redaction policy:** `lens.redaction.v0.2`
 
 ## 1. Purpose and boundary
 
 The `nexus-lens` command is the local, offline operator boundary for validating, redacting, and
-analyzing canonical JSONL traces. Batch 10 exposes `validate`, `redact`, and `analyze`. Report
-generation, benchmarking, runtime adapters, and the complete v0.1 release remain later work.
+analyzing canonical JSONL traces and rendering strict analysis artifacts. Batch 11 exposes
+`validate`, `redact`, `analyze`, and `report`. Benchmarking, runtime adapters, and the complete v0.1
+release remain later work.
 
 All trace commands stream through `@nexus-lens/trace-reader` and run every accepted event through
 `@nexus-lens/redaction`. Validation therefore detects residual secrets without creating an output
@@ -79,6 +80,25 @@ nexus-lens analyze <trace> --out <analysis.json> [--config <config.json>] [--for
 - Any input, redaction, configuration, rule, analysis, resource, or write failure prevents new
   publication. An existing output remains byte-identical after a failed `--force` attempt.
 
+### Report
+
+```text
+nexus-lens report <analysis.json> --out <report.html> [--force] [--json]
+```
+
+- `<analysis.json>` is one explicit regular file containing strict UTF-8 JSON that matches
+  `lens.analysis.v0.1`, including identity and semantic-reference validation.
+- Input is capped at 64 MiB before JSON decoding. Rendering is capped at 128 MiB of UTF-8 HTML.
+- The command renders one deterministic, self-contained HTML file through
+  `@nexus-lens/local-report@0.0.1` and appends one final LF.
+- The report uses inline CSS and SVG, a restrictive CSP, semantic headings/tables, textual status
+  labels, and print styles. It contains no client JavaScript, form, link, remote resource, or
+  analysis-derived markup/attribute.
+- `--out` cannot identify the input analysis. Existing destinations require `--force` and remain
+  unchanged after validation, rendering, resource, or publication failure.
+- The command reads no trace, environment configuration, credential, or network resource and never
+  modifies the input analysis.
+
 ## 3. Exit codes
 
 | Code | Meaning                                                              |
@@ -104,11 +124,13 @@ precedence over I/O, which takes precedence over validation.
 - `eventsWritten` for `redact`.
 - `analysisSummary` for successful `analyze`, containing the analysis ID, analyzer/rule-set versions,
   and decimal-string metric, finding, and limitation counts.
+- `reportSummary` for successful `report`, containing the analysis ID, renderer version, rendered
+  metric/finding/limitation counts, and exact published byte count.
 
 All counts that may exceed JavaScript's safe integer range are canonical decimal strings. Results
 never include input/output paths, raw input lines, rejected values, matched secrets, or partial
-events. Usage errors use `command: "cli"`; command execution results use `validate`, `redact`, or
-`analyze`.
+events. Usage errors use `command: "cli"`; command execution results use `validate`, `redact`,
+`analyze`, or `report`.
 
 ## 5. Output safety protocol
 
@@ -132,18 +154,22 @@ Filesystem atomicity still depends on the guarantees of the selected local files
 
 ## 6. Stable CLI diagnostic codes
 
-| Code                         | Category | Meaning                                                 |
-| ---------------------------- | -------- | ------------------------------------------------------- |
-| `CLI_USAGE`                  | usage    | Command arguments are invalid                           |
-| `CLI_EMPTY_TRACE`            | schema   | No canonical event was present                          |
-| `CLI_INPUT_IO`               | I/O      | Input could not be opened or read                       |
-| `CLI_OUTPUT_IO`              | I/O      | Output could not be created, flushed, or published      |
-| `CLI_OUTPUT_EXISTS`          | I/O      | Output exists and `--force` was not supplied            |
-| `CLI_SOURCE_OUTPUT_IDENTITY` | security | Output identifies a protected input                     |
-| `CLI_CONFIGURATION_IO`       | I/O      | Configuration could not be opened or read               |
-| `CLI_CONFIGURATION_INVALID`  | schema   | Configuration is not valid UTF-8 JSON or does not match |
-| `CLI_CONFIGURATION_LIMIT`    | resource | Configuration exceeds the 1 MiB hard limit              |
-| `CLI_ANALYSIS_FAILED`        | analysis | Analysis failed without a more specific safe diagnostic |
+| Code                          | Category | Meaning                                                  |
+| ----------------------------- | -------- | -------------------------------------------------------- |
+| `CLI_USAGE`                   | usage    | Command arguments are invalid                            |
+| `CLI_EMPTY_TRACE`             | schema   | No canonical event was present                           |
+| `CLI_INPUT_IO`                | I/O      | Input could not be opened or read                        |
+| `CLI_OUTPUT_IO`               | I/O      | Output could not be created, flushed, or published       |
+| `CLI_OUTPUT_EXISTS`           | I/O      | Output exists and `--force` was not supplied             |
+| `CLI_SOURCE_OUTPUT_IDENTITY`  | security | Output identifies a protected input                      |
+| `CLI_CONFIGURATION_IO`        | I/O      | Configuration could not be opened or read                |
+| `CLI_CONFIGURATION_INVALID`   | schema   | Configuration is not valid UTF-8 JSON or does not match  |
+| `CLI_CONFIGURATION_LIMIT`     | resource | Configuration exceeds the 1 MiB hard limit               |
+| `CLI_ANALYSIS_FAILED`         | analysis | Analysis failed without a more specific safe diagnostic  |
+| `CLI_ANALYSIS_INPUT_INVALID`  | schema   | Report input is not valid UTF-8 JSON or does not match   |
+| `CLI_ANALYSIS_INPUT_LIMIT`    | resource | Report input exceeds the 64 MiB hard limit               |
+| `CLI_REPORT_FAILED`           | analysis | Rendering failed without a more specific safe diagnostic |
+| `LOCAL_REPORT_RESOURCE_LIMIT` | resource | Rendered HTML exceeds the 128 MiB hard limit             |
 
 Reader and redaction diagnostic codes pass through unchanged. Their messages and paths retain
 their own safe contracts.
@@ -154,10 +180,11 @@ only the safe `schemaVersion` path; it never reports the rejected value.
 ## 7. Determinism and compatibility
 
 For an unchanged valid input, trace schema, redaction policy, configuration, and package set,
-`redact` and `analyze` produce byte-identical artifacts. Analysis identity covers the redacted trace
-digest, canonical configuration digest, analyzer version, and sorted rule-set versions. JSON results
-contain no clock time, random ID, or path. Randomness is used only for private temporary filenames,
-which are not reported or retained after ordinary completion.
+`redact`, `analyze`, and `report` produce byte-identical artifacts. Analysis identity covers the
+redacted trace digest, canonical configuration digest, analyzer version, and sorted rule-set
+versions. Reports contain only input-derived observation times and versioned deterministic content.
+Machine results contain no clock time, random ID, or path. Randomness is used only for private
+temporary filenames, which are not reported or retained after ordinary completion.
 
 The package is private and pre-stable. A change to command names, flags, exit-code meanings, JSON
 field meanings, diagnostic codes, or output publication behavior requires a package version change,
@@ -167,14 +194,17 @@ tests, documentation, and a migration note before release.
 
 - Keyed/HMAC identifier pseudonymization is not implemented.
 - Only homogeneous canonical `lens.trace.v0.1` or `lens.trace.v0.2` JSONL input is accepted; runtime
-  adapters are not part of Batch 10.
-- The CLI can run only the built-in standard rule set. Third-party rule discovery and report
-  rendering are not implemented.
+  adapters are not part of Batch 11.
+- The CLI can run only the built-in standard rule set. Third-party rule discovery is not
+  implemented.
+- Reports are English-only, static, single-analysis artifacts without interactive filtering or
+  benchmark comparison.
 - Output permission inheritance, remote/network filesystem semantics, and operating-system-specific
   hard-link restrictions may cause a safe I/O failure.
 - The compiled-process/golden/no-network matrix, clean-clone check, and measured large-file evidence
   are recorded in [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
-- Batch 10 adds a reviewed fictional golden analysis plus compiled-process, output-preservation,
-  resource-failure, and no-network analysis coverage. Report-generation evidence remains Batch 11.
+- Batch 11 adds deterministic report structural evidence plus compiled trace-to-report,
+  hostile-content, accessibility, output-preservation, resource-failure, and no-network coverage.
+  Measured large-artifact evidence remains Batch 12.
 
-See [`cli-v0.0.3.md`](migrations/cli-v0.0.3.md) for migration and rollback guidance.
+See [`cli-v0.0.4.md`](migrations/cli-v0.0.4.md) for migration and rollback guidance.

@@ -52,14 +52,17 @@ pnpm lens validate ./examples/traces/sample-session.jsonl --json
 mkdir -p ./.lens
 pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.jsonl
 pnpm lens analyze ./examples/traces/sample-session.jsonl --out ./.lens/analysis.json
+pnpm lens report ./.lens/analysis.json --out ./.lens/report.html
 ```
 
-`validate`, `redact`, and `analyze` are implemented for homogeneous `lens.trace.v0.1` and
+`validate`, `redact`, `analyze`, and `report` are implemented for homogeneous `lens.trace.v0.1` and
 `lens.trace.v0.2` files. Mixed schema versions fail explicitly. The strict `lens.analysis.v0.1` report model,
 `lens.config.analysis.v0.1` configuration contract, bounded streaming analyzer, and six deterministic
 standard rules are implemented as private workspace packages. `analyze` runs the same mandatory
 redaction pipeline, defaults to the standard rule set, and publishes deterministic analysis JSON
-atomically. Report rendering, benchmarks, and runtime adapters remain later batches.
+atomically. `report` strictly validates that artifact and publishes a deterministic, self-contained
+HTML report with inline CSS/SVG, a restrictive Content Security Policy, no client JavaScript, and no
+external requests. Benchmarks and runtime adapters remain later phases.
 See the
 [Phase 1 completion report](docs/evidence/PHASE_1_COMPLETION_REPORT.md) for the tested boundaries,
 performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
@@ -85,9 +88,10 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 Batches 0–5 and Phase 2 Batches 6–10 are implemented and verified locally. The repository
+Phase 1 Batches 0–5 and Phase 2 Batches 6–11 are implemented and verified locally. The repository
 baseline, dual-version trace schema, bounded reader, redaction package, local validation/redaction
 CLI, exact report model, deterministic artifact identity, bounded streaming reduction, core exact
 metrics, completeness logic, versioned standard findings, local analysis CLI, contract/golden tests, compiled-process matrix, no-network guard,
-clean-clone check, and near-1 GiB Phase 1 performance evidence are present. No production or public
+static local report, report structural snapshot, clean-clone check, and near-1 GiB Phase 1 performance
+evidence are present. Final Phase 2 release evidence remains Batch 12. No production or public
 release has been approved.

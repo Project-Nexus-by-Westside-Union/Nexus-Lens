@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 - **Package version:** 1.0
-- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–10 implemented and verified locally
+- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–11 implemented and verified locally
 - **Owner:** Westside Union / Project Nexus
 - **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -21,22 +21,24 @@ It is **not** another agent harness and it does not execute, control, or automat
 6. [`docs/REDACTION_SPEC.md`](docs/REDACTION_SPEC.md) — structural minimization, identifier policy, and residual-secret handling.
 7. [`docs/CLI_SPEC.md`](docs/CLI_SPEC.md) — commands, exit codes, safe output publication, and JSON diagnostics.
 8. [`docs/REPORT_MODEL_SPEC.md`](docs/REPORT_MODEL_SPEC.md) — analysis/configuration JSON, exact values, completeness, and deterministic identity.
-9. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
-10. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
-11. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
-12. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
-13. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
-14. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — approved Phase 2 batches and review boundaries.
-15. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-16. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-17. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+9. [`docs/LOCAL_REPORT_SPEC.md`](docs/LOCAL_REPORT_SPEC.md) — deterministic static HTML, CSP, escaping, accessibility, and limits.
+10. [`docs/ANALYSIS_ENGINE_SPEC.md`](docs/ANALYSIS_ENGINE_SPEC.md) — metrics, detection rules, and recommendations.
+11. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
+12. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
+13. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
+14. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
+15. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — approved Phase 2 batches and review boundaries.
+16. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+17. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+18. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Review the Batch 10 `analyze` command, explicit configuration boundary, safe publication behavior,
-fictional golden analysis, migration note, and verification results. Batch 10 is complete; Batch 11
-requires a separate owner review, commit, and explicit authorization. Do not copy private Nexus Platform source code, customer traces, or
-proprietary routing data into this repository.
+Review the Batch 11 local renderer, `report` command, restrictive CSP, escaping and accessibility
+behavior, fictional structural snapshot, migration notes, and verification results. Batch 11 is
+implemented but awaits owner review and commit. Batch 12 requires separate explicit authorization.
+Do not copy private Nexus Platform source code, customer traces, or proprietary routing data into
+this repository.
 
 ## Licence
 

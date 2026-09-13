@@ -1,0 +1,15 @@
+{
+  "sha256": "54e81d04d640162a2500f304fd28a9647b146d73921dbf1e4da002a425e6ff4d",
+  "bytes": 18197,
+  "requiredHeadings": [
+    "Scope and provenance",
+    "Evidence completeness",
+    "Outcomes and acceptance",
+    "Cost and usage",
+    "Reliability and latency",
+    "Findings and review guardrails",
+    "Limitations",
+    "Privacy and interpretation",
+    "Metric inventory"
+  ]
+}

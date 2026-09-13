@@ -41,6 +41,9 @@ importers:
       '@nexus-lens/analyzer-core':
         specifier: workspace:*
         version: link:../../packages/analyzer-core
+      '@nexus-lens/local-report':
+        specifier: workspace:*
+        version: link:../../packages/local-report
       '@nexus-lens/redaction':
         specifier: workspace:*
         version: link:../../packages/redaction
@@ -65,6 +68,12 @@ importers:
       '@nexus-lens/trace-schema':
         specifier: workspace:*
         version: link:../trace-schema
+
+  packages/local-report:
+    dependencies:
+      '@nexus-lens/report-model':
+        specifier: workspace:*
+        version: link:../report-model
 
   packages/redaction:
     dependencies:

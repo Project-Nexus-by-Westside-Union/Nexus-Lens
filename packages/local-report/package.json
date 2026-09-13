@@ -1,0 +1,26 @@
+{
+  "name": "@nexus-lens/local-report",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Deterministic self-contained offline HTML reports for Nexus Lens analysis artifacts",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src tests --max-warnings 0",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nexus-lens/report-model": "workspace:*"
+  }
+}

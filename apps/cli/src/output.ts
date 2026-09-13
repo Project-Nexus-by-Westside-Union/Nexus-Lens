@@ -34,6 +34,7 @@ export interface CliExecutionReport {
   readonly redactionSummary?: RedactionSummary;
   readonly eventsWritten?: bigint;
   readonly analysisSummary?: AnalysisExecutionSummary;
+  readonly reportSummary?: ReportExecutionSummary;
 }
 
 export interface AnalysisExecutionSummary {
@@ -45,6 +46,15 @@ export interface AnalysisExecutionSummary {
   readonly limitationsProduced: bigint;
 }
 
+export interface ReportExecutionSummary {
+  readonly analysisId: string;
+  readonly rendererVersion: string;
+  readonly metricsRendered: bigint;
+  readonly findingsRendered: bigint;
+  readonly limitationsRendered: bigint;
+  readonly bytesWritten: bigint;
+}
+
 interface AnalysisExecutionSummaryJson {
   readonly analysisId: string;
   readonly analyzerVersion: string;
@@ -52,6 +62,15 @@ interface AnalysisExecutionSummaryJson {
   readonly metricsProduced: string;
   readonly findingsProduced: string;
   readonly limitationsProduced: string;
+}
+
+interface ReportExecutionSummaryJson {
+  readonly analysisId: string;
+  readonly rendererVersion: string;
+  readonly metricsRendered: string;
+  readonly findingsRendered: string;
+  readonly limitationsRendered: string;
+  readonly bytesWritten: string;
 }
 
 interface CliExecutionReportJson {
@@ -63,6 +82,7 @@ interface CliExecutionReportJson {
   readonly redactionSummary?: RedactionSummaryJson;
   readonly eventsWritten?: string;
   readonly analysisSummary?: AnalysisExecutionSummaryJson;
+  readonly reportSummary?: ReportExecutionSummaryJson;
 }
 
 function serializeAnalysisSummary(summary: AnalysisExecutionSummary): AnalysisExecutionSummaryJson {
@@ -73,6 +93,17 @@ function serializeAnalysisSummary(summary: AnalysisExecutionSummary): AnalysisEx
     metricsProduced: summary.metricsProduced.toString(10),
     findingsProduced: summary.findingsProduced.toString(10),
     limitationsProduced: summary.limitationsProduced.toString(10),
+  };
+}
+
+function serializeReportSummary(summary: ReportExecutionSummary): ReportExecutionSummaryJson {
+  return {
+    analysisId: summary.analysisId,
+    rendererVersion: summary.rendererVersion,
+    metricsRendered: summary.metricsRendered.toString(10),
+    findingsRendered: summary.findingsRendered.toString(10),
+    limitationsRendered: summary.limitationsRendered.toString(10),
+    bytesWritten: summary.bytesWritten.toString(10),
   };
 }
 
@@ -108,6 +139,9 @@ function serializeReport(report: CliExecutionReport): CliExecutionReportJson {
     ...(report.analysisSummary === undefined
       ? {}
       : { analysisSummary: serializeAnalysisSummary(report.analysisSummary) }),
+    ...(report.reportSummary === undefined
+      ? {}
+      : { reportSummary: serializeReportSummary(report.reportSummary) }),
   };
 }
 
@@ -176,6 +210,12 @@ export function emitExecutionReport(io: CliIo, report: CliExecutionReport, json:
         (report.analysisSummary?.findingsProduced ?? 0n).toString(10) +
         ' finding(s).\n'
       : 'Analysis failed; no new output was published.\n';
+  } else if (report.command === 'report') {
+    status = report.ok
+      ? 'Rendered a self-contained report for analysis ' +
+        (report.reportSummary?.analysisId ?? 'unknown') +
+        '.\n'
+      : 'Report rendering failed; no new output was published.\n';
   } else {
     status = report.ok
       ? 'Validated ' + accepted.toString(10) + ' event(s).\n'

@@ -1,4 +1,13 @@
-import { link, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  link,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  truncate,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +16,7 @@ import { parseLensAnalysisJsonText } from '@nexus-lens/report-model';
 import { describe, expect, it } from 'vitest';
 
 import { runCli, type CliIo } from '../src/index.js';
+import { MAX_ANALYSIS_INPUT_BYTES } from '../src/analysis-input.js';
 import { processTraceFile } from '../src/pipeline.js';
 import { AtomicOutputWriter, type SafeOutputError } from '../src/safe-output.js';
 
@@ -21,6 +31,9 @@ const metricOnlyConfigurationPath = fileURLToPath(
 );
 const resourceConfigurationPath = fileURLToPath(
   new URL('../../../tests/fixtures/analysis/max-one-finding-configuration.json', import.meta.url),
+);
+const reportAnalysisFixturePath = fileURLToPath(
+  new URL('../../../tests/fixtures/report-model/valid/analysis.json', import.meta.url),
 );
 
 class CaptureWriter {
@@ -554,6 +567,137 @@ describe('nexus-lens analyze', () => {
     ).toBe(1);
     expect(parseJsonOutput(duplicateConfiguration.stdout)).toMatchObject({
       command: 'cli',
+      diagnostics: [{ code: 'CLI_USAGE' }],
+    });
+  });
+});
+
+describe('nexus-lens report', () => {
+  it('publishes a self-contained report and an exact machine-readable summary', async () => {
+    await withTempDirectory(async (directory) => {
+      const output = join(directory, 'report.html');
+      const sourceBefore = await readFile(reportAnalysisFixturePath, 'utf8');
+      const capture = captureIo();
+
+      expect(
+        await runCli(['report', reportAnalysisFixturePath, '--out', output, '--json'], capture.io),
+      ).toBe(0);
+
+      const html = await readFile(output, 'utf8');
+      expect(html.startsWith('<!doctype html>')).toBe(true);
+      expect(html.endsWith('</html>\n')).toBe(true);
+      expect(html).toContain('Findings and review guardrails');
+      expect(html).toContain("script-src 'none'");
+      expect(html).not.toMatch(/<script(?:\s|>)/iu);
+      expect(parseJsonOutput(capture.stdout)).toMatchObject({
+        command: 'report',
+        ok: true,
+        exitCode: 0,
+        reportSummary: {
+          analysisId: 'sha256:5529d197812cac5c36971eb23ee59826913dc8af70fa7da9c7a74fae70406a95',
+          rendererVersion: '0.1.0',
+          metricsRendered: '8',
+          findingsRendered: '2',
+          limitationsRendered: '2',
+          bytesWritten: Buffer.byteLength(html, 'utf8').toString(10),
+        },
+      });
+      expect(await readFile(reportAnalysisFixturePath, 'utf8')).toBe(sourceBefore);
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+    });
+  });
+
+  it('rejects invalid and oversized analysis without publishing output', async () => {
+    await withTempDirectory(async (directory) => {
+      const invalidInput = join(directory, 'invalid-analysis.json');
+      const invalidOutput = join(directory, 'invalid-report.html');
+      await writeFile(invalidInput, '{}\n', { encoding: 'utf8', flag: 'wx' });
+      const invalidCapture = captureIo();
+      expect(
+        await runCli(['report', invalidInput, '--out', invalidOutput, '--json'], invalidCapture.io),
+      ).toBe(1);
+      expect(parseJsonOutput(invalidCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_ANALYSIS_INPUT_INVALID', category: 'schema' }],
+      });
+
+      const oversizedInput = join(directory, 'oversized-analysis.json');
+      const oversizedOutput = join(directory, 'oversized-report.html');
+      await writeFile(oversizedInput, '', { encoding: 'utf8', flag: 'wx' });
+      await truncate(oversizedInput, MAX_ANALYSIS_INPUT_BYTES + 1);
+      const oversizedCapture = captureIo();
+      expect(
+        await runCli(
+          ['report', oversizedInput, '--out', oversizedOutput, '--json'],
+          oversizedCapture.io,
+        ),
+      ).toBe(4);
+      expect(parseJsonOutput(oversizedCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_ANALYSIS_INPUT_LIMIT', category: 'resource' }],
+      });
+      expect(await readdir(directory)).toEqual([
+        'invalid-analysis.json',
+        'oversized-analysis.json',
+      ]);
+    });
+  });
+
+  it('preserves an existing report after failure and rejects input/output identity', async () => {
+    await withTempDirectory(async (directory) => {
+      const invalidInput = join(directory, 'invalid-analysis.json');
+      const output = join(directory, 'report.html');
+      await writeFile(invalidInput, '{}\n', { encoding: 'utf8', flag: 'wx' });
+      await writeFile(output, 'preserve-report\n', { encoding: 'utf8', flag: 'wx' });
+      const invalidCapture = captureIo();
+      expect(
+        await runCli(
+          ['report', invalidInput, '--out', output, '--force', '--json'],
+          invalidCapture.io,
+        ),
+      ).toBe(1);
+      expect(await readFile(output, 'utf8')).toBe('preserve-report\n');
+      expect(temporaryOutputs(await readdir(directory))).toEqual([]);
+
+      const identityCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'report',
+            reportAnalysisFixturePath,
+            '--out',
+            reportAnalysisFixturePath,
+            '--force',
+            '--json',
+          ],
+          identityCapture.io,
+        ),
+      ).toBe(2);
+      expect(parseJsonOutput(identityCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_SOURCE_OUTPUT_IDENTITY', category: 'security' }],
+      });
+    });
+  });
+
+  it('rejects missing output and duplicate flags as usage failures', async () => {
+    const missingOutput = captureIo();
+    expect(await runCli(['report', reportAnalysisFixturePath, '--json'], missingOutput.io)).toBe(1);
+    expect(parseJsonOutput(missingOutput.stdout)).toMatchObject({ command: 'cli', exitCode: 1 });
+
+    const duplicateForce = captureIo();
+    expect(
+      await runCli(
+        [
+          'report',
+          reportAnalysisFixturePath,
+          '--out',
+          'report.html',
+          '--force',
+          '--force',
+          '--json',
+        ],
+        duplicateForce.io,
+      ),
+    ).toBe(1);
+    expect(parseJsonOutput(duplicateForce.stdout)).toMatchObject({
       diagnostics: [{ code: 'CLI_USAGE' }],
     });
   });
