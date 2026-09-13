@@ -29,17 +29,20 @@ It is **not** another agent harness and it does not execute, control, or automat
 14. [`docs/evidence/PHASE_2_COMPLETION_REPORT.md`](docs/evidence/PHASE_2_COMPLETION_REPORT.md) — Batch 12 performance, determinism, security, audit, compatibility, and release evidence.
 15. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
 16. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — implemented Phase 2 batches and review boundaries.
-17. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-18. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-19. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+17. [`docs/plans/PHASE_3_BENCHMARK_AND_CONFIGURATION_COMPARISON_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_3_BENCHMARK_AND_CONFIGURATION_COMPARISON_IMPLEMENTATION_PLAN.md) — proposed Phase 3 contracts, exact comparison semantics, batches, and approval boundary.
+18. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+19. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+20. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Review the [Phase 2 completion report](docs/evidence/PHASE_2_COMPLETION_REPORT.md), especially the
-performance boundary, development-only dependency advisory, compatibility gaps, and remaining
-public-release decisions. Phase 3 benchmark/Pareto work, runtime adapters, public publication, and
-Nexus Platform integration require separate authorization. Do not copy private Nexus Platform
-source code, customer traces, or proprietary routing data into this repository.
+Review the
+[Phase 3 benchmark and configuration comparison plan](docs/plans/PHASE_3_BENCHMARK_AND_CONFIGURATION_COMPARISON_IMPLEMENTATION_PLAN.md).
+It proposes import-only local comparison, separate suite/run-set/comparison contracts, exact
+Pareto semantics, descriptive uncertainty, and Batches 13–19. Phase 3 implementation, runtime
+adapters, public publication, and Nexus Platform integration require separate authorization. Do
+not copy private Nexus Platform source code, customer traces, or proprietary routing data into this
+repository.
 
 ## Licence
 

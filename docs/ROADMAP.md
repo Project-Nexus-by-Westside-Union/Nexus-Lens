@@ -102,6 +102,10 @@ neutral trace
 
 ## Phase 3 — Benchmark and configuration comparison (v0.2.0)
 
+**Planning status:** Proposed implementation and evidence sequence prepared on 2026-09-13. See the
+[Phase 3 implementation plan](plans/PHASE_3_BENCHMARK_AND_CONFIGURATION_COMPARISON_IMPLEMENTATION_PLAN.md).
+No Phase 3 implementation or public release is approved by the planning document.
+
 ### Scope
 
 - Implement benchmark suite validator.
