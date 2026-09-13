@@ -68,6 +68,10 @@ See the
 performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
 product/executable name remains provisional until naming review is complete.
 
+Phase 2's analyzer/report evidence, including the exact 100,000-event measurement, deterministic
+output hashes, compatibility notes, dependency audit, and remaining release decisions, is in the
+[Phase 2 completion report](docs/evidence/PHASE_2_COMPLETION_REPORT.md).
+
 ## Relationship to Project Nexus
 
 Nexus Lens is designed to stand alone as an open-source tool. It can also provide a public telemetry and analysis foundation for the commercial Nexus Platform.
@@ -88,10 +92,11 @@ See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete developm
 
 ## Project status
 
-Phase 1 Batches 0–5 and Phase 2 Batches 6–11 are implemented and verified locally. The repository
+Phase 1 Batches 0–5 and Phase 2 Batches 6–12 are implemented and verified locally. The repository
 baseline, dual-version trace schema, bounded reader, redaction package, local validation/redaction
 CLI, exact report model, deterministic artifact identity, bounded streaming reduction, core exact
 metrics, completeness logic, versioned standard findings, local analysis CLI, contract/golden tests, compiled-process matrix, no-network guard,
 static local report, report structural snapshot, clean-clone check, and near-1 GiB Phase 1 performance
-evidence are present. Final Phase 2 release evidence remains Batch 12. No production or public
-release has been approved.
+evidence are present. Batch 12 adds exact 100,000-event analysis/report measurement, deterministic
+repeat-run evidence, and the final local Phase 2 audit. No production or public release has been
+approved; packages remain private pending the decisions listed in the completion report.

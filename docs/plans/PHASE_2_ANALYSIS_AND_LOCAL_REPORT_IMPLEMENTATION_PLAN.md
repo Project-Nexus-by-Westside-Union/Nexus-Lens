@@ -2,7 +2,7 @@
 
 - **Document version:** 1.0.0
 - **Target release:** `v0.1.0`
-- **Status:** Approved; Batches 6–11 implemented, Batch 12 requires separate authorization
+- **Status:** Implemented and verified locally through Batch 12; public release requires a separate owner decision
 - **Date:** 2026-09-06
 - **Governance:** [`AGENTS.md`](../../AGENTS.md) applies in full
 
@@ -435,7 +435,7 @@ Exit: a clean clone can produce byte-identical `analysis.json` offline.
 
 ### Batch 11 — Self-contained local report
 
-**Implementation status:** Complete and locally verified on 2026-09-11; owner review/commit pending.
+**Implementation status:** Complete, locally verified, reviewed, and committed on 2026-09-13.
 
 - Implement `packages/local-report` or `apps/local-report` only after confirming its actual consumer
   boundary.
@@ -449,6 +449,8 @@ Exit: `report.html` answers the required questions without JavaScript or externa
 
 ### Batch 12 — Phase 2 release evidence
 
+**Implementation status:** Complete and locally verified on 2026-09-13; owner review/commit pending.
+
 - Run full clean-clone verification on the supported local reference environment.
 - Measure 100,000-event analysis/report generation and peak memory.
 - Prove CLI and report no-network behavior.
@@ -457,6 +459,10 @@ Exit: `report.html` answers the required questions without JavaScript or externa
 - Keep packages private until public-release owner inputs and CI review are complete.
 
 Exit: local v0.1 evidence is complete; public release remains a separate maintainer decision.
+
+Measured results, exact hashes, compatibility, limitations, dependency review, and remaining release
+decisions are recorded in the
+[Phase 2 completion report](../evidence/PHASE_2_COMPLETION_REPORT.md).
 
 ## 12. Test matrix
 
@@ -569,10 +575,10 @@ Phase 2 is locally complete only when:
 
 ## 19. Approval boundary and immediate next action
 
-The maintainer authorized Batches 6–11 separately. Batches 6–10 are reviewed and committed. Batch
-11 is implemented and now stops for owner review and commit. This approval does not authorize Batch
-12, a public release, benchmark/Pareto work, runtime adapters, network access, or Nexus Platform
-integration.
+The maintainer authorized Batches 6–12 separately. Batches 6–11 are reviewed and committed. Batch
+12 completes the approved local Phase 2 evidence and now stops for owner review and commit. This
+approval does not authorize a public release, Phase 3 benchmark/Pareto work, runtime adapters,
+network access, automatic remediation, or Nexus Platform integration.
 
-Batch 12 may begin only after the owner reviews and commits Batch 11, then explicitly authorizes the
-next batch.
+After Batch 12 is reviewed and committed, the owner must choose the next separately authorized
+action: close remaining public-release gates or plan Phase 3. Neither begins automatically.

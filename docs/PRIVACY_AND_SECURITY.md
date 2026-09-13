@@ -126,7 +126,11 @@ See root `SECURITY.md`. Do not request public issues for unreleased vulnerabilit
 
 Phase 1 CLI secret, resource-bound, path-identity, and application-level no-network evidence is
 complete locally. See [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
-Report-specific injection, CSP, and no-fetch gates remain Phase 2 work.
+Phase 2 report injection, CSP, remote-resource absence, compiled no-network, large-input, dependency,
+licence, fixture, artifact, and repository-secret evidence is complete locally. See the
+[Phase 2 completion report](evidence/PHASE_2_COMPLETION_REPORT.md). This is application-level
+evidence, not an operating-system packet-capture claim. Public-release security contact and
+dependency-review decisions remain open.
 
 Before v0.1:
 

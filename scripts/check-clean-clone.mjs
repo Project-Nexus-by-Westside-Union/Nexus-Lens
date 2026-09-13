@@ -63,7 +63,7 @@ async function main() {
         '--no-gpg-sign',
         '--no-verify',
         '-m',
-        'Batch 5 clean-clone evidence',
+        'Nexus Lens clean-clone evidence',
       ],
       sourceRoot,
     );

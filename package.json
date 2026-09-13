@@ -22,7 +22,9 @@
     "lint": "eslint . --max-warnings 0",
     "lens": "node apps/cli/dist/cli.js",
     "perf:generate": "node scripts/generate-large-trace.mjs",
+    "perf:generate:phase2": "node scripts/generate-phase2-performance-trace.mjs",
     "perf:measure": "node scripts/measure-cli-performance.mjs",
+    "perf:measure:phase2": "node scripts/measure-phase2-performance.mjs",
     "test": "turbo run test",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck"

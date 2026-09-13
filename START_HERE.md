@@ -1,7 +1,7 @@
 # Project Nexus Lens — Start Here
 
 - **Package version:** 1.0
-- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–11 implemented and verified locally
+- **Status:** Active repository — Phase 1 and Phase 2 Batches 6–12 implemented and verified locally
 - **Owner:** Westside Union / Project Nexus
 - **Product name:** “Nexus Lens” is provisional until naming and trademark checks are complete.
 
@@ -26,19 +26,20 @@ It is **not** another agent harness and it does not execute, control, or automat
 11. [`docs/BENCHMARKING_SPEC.md`](docs/BENCHMARKING_SPEC.md) — workload evaluation and Pareto comparison.
 12. [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — local-first and safe telemetry requirements.
 13. [`docs/evidence/PHASE_1_COMPLETION_REPORT.md`](docs/evidence/PHASE_1_COMPLETION_REPORT.md) — Batch 5 evidence, measured limits, and remaining gates.
-14. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
-15. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — approved Phase 2 batches and review boundaries.
-16. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
-17. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
-18. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
+14. [`docs/evidence/PHASE_2_COMPLETION_REPORT.md`](docs/evidence/PHASE_2_COMPLETION_REPORT.md) — Batch 12 performance, determinism, security, audit, compatibility, and release evidence.
+15. [`docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md`](docs/adr/ADR-0004-phase2-contract-evolution-and-static-report.md) — approved Phase 2 contract decisions.
+16. [`docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md`](docs/plans/PHASE_2_ANALYSIS_AND_LOCAL_REPORT_IMPLEMENTATION_PLAN.md) — implemented Phase 2 batches and review boundaries.
+17. [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestone sequence and release gates.
+18. [`docs/NEXUS_PLATFORM_INTEGRATION.md`](docs/NEXUS_PLATFORM_INTEGRATION.md) — the clean boundary with the commercial Nexus Platform.
+19. [`AGENTS.md`](AGENTS.md) — non-negotiable coding-agent rules.
 
 ## Current action
 
-Review the Batch 11 local renderer, `report` command, restrictive CSP, escaping and accessibility
-behavior, fictional structural snapshot, migration notes, and verification results. Batch 11 is
-implemented but awaits owner review and commit. Batch 12 requires separate explicit authorization.
-Do not copy private Nexus Platform source code, customer traces, or proprietary routing data into
-this repository.
+Review the [Phase 2 completion report](docs/evidence/PHASE_2_COMPLETION_REPORT.md), especially the
+performance boundary, development-only dependency advisory, compatibility gaps, and remaining
+public-release decisions. Phase 3 benchmark/Pareto work, runtime adapters, public publication, and
+Nexus Platform integration require separate authorization. Do not copy private Nexus Platform
+source code, customer traces, or proprietary routing data into this repository.
 
 ## Licence
 

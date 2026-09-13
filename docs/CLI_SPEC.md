@@ -205,6 +205,8 @@ tests, documentation, and a migration note before release.
   are recorded in [the Phase 1 completion report](evidence/PHASE_1_COMPLETION_REPORT.md).
 - Batch 11 adds deterministic report structural evidence plus compiled trace-to-report,
   hostile-content, accessibility, output-preservation, resource-failure, and no-network coverage.
-  Measured large-artifact evidence remains Batch 12.
+- Batch 12 adds exact 100,000-event analysis/report measurement, repeat-run hashes, clean-clone
+  verification, and the final local Phase 2 audit recorded in the
+  [Phase 2 completion report](evidence/PHASE_2_COMPLETION_REPORT.md).
 
 See [`cli-v0.0.4.md`](migrations/cli-v0.0.4.md) for migration and rollback guidance.

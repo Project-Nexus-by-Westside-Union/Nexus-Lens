@@ -70,6 +70,13 @@ analysis input, human/JSON summaries, and strict arguments. Compiled subprocess 
 reviewed structural hash/byte/headings snapshot, exercise `analyze` -> `report`, and run report
 generation with common Node network entry points denied.
 
+Batch 12 adds a deterministic exact-count synthetic performance generator and independent-process
+measurement harness. Two 100,000-event analysis runs and two report runs produced byte-identical
+outputs while remaining below the 512 MiB peak-resident-memory budget. The final audit covers a
+clean clone, application-level no-network behavior, fixtures/provenance, tracked artifacts,
+licences, install scripts, dependencies, secrets, compatibility, and known limitations. See the
+[Phase 2 completion report](evidence/PHASE_2_COMPLETION_REPORT.md).
+
 ### Security
 
 - Secret patterns.
@@ -133,11 +140,11 @@ Rule behavior changes require:
 
 ## 6. v0.1 release gate
 
-The Phase 1 CLI, Batch 6 dual-version trace contract, Batch 7 report-model contracts, Batch 8
-metric reducer, Batch 9 standard rules, Batch 10 local analysis command, and Batch 11 offline local
-report have local evidence. The complete v0.1 gate remains open because measured 100,000-event
-analysis/report evidence and the final Phase 2 completion audit remain Batch 12 deliverables. All
-packages remain private pending maintainer review and release approval.
+The Phase 1 CLI and Phase 2 Batches 6–12 have local evidence. The exact 100,000-event measurement,
+deterministic repeat outputs, clean-clone verification, and final Phase 2 completion audit are
+recorded in the [Phase 2 completion report](evidence/PHASE_2_COMPLETION_REPORT.md). The local v0.1
+engineering gate is complete. All packages remain private pending maintainer review and the public
+release decisions documented in that report.
 
 - All P0 product requirements pass.
 - All required security gates pass.

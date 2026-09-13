@@ -38,7 +38,6 @@ After licensing approval, add the actual `LICENSE` file. Do not commit `LICENSE_
 
 ```text
 apps/cli
-apps/local-report
 packages/trace-schema
 packages/trace-reader
 packages/redaction
@@ -46,6 +45,7 @@ packages/analyzer-core
 packages/rules-standard
 packages/benchmark-core
 packages/report-model
+packages/local-report
 packages/adapter-sdk
 packages/adapters/neutral-jsonl
 tests/contract

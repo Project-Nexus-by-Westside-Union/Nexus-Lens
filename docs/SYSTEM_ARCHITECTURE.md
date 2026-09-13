@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Phase 2 analysis and static local report implemented through Batch 11; later components remain proposed
+**Status:** Phase 2 analysis, static local report, and completion evidence implemented through Batch 12; later components remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -206,7 +206,7 @@ Requirements:
 
 ### `cli`
 
-Implemented commands through Batch 11:
+Implemented commands through Batch 12:
 
 ```text
 nexus-lens validate <trace>

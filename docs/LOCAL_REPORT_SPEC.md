@@ -101,8 +101,10 @@ metrics, evidence IDs, findings, and limitations. Operators must store and share
 - The CLI creates its owner-only sibling temporary file only after strict input validation and
   rendering succeed. It publishes atomically and preserves an existing report after any failure.
 
-These are local engineering bounds, not service-level or performance claims. Batch 12 owns measured
-large-artifact evidence.
+These are local engineering bounds, not service-level or performance claims. Batch 12 measured two
+independent 100,000-event analysis/report runs below the 512 MiB acceptance budget and recorded the
+exact environment, hashes, compatibility, and limitations in the
+[Phase 2 completion report](evidence/PHASE_2_COMPLETION_REPORT.md).
 
 ## 8. Public API
 
