@@ -102,9 +102,14 @@ neutral trace
 
 ## Phase 3 — Benchmark and configuration comparison (v0.2.0)
 
-**Planning status:** Proposed implementation and evidence sequence prepared on 2026-09-13. See the
-[Phase 3 implementation plan](plans/PHASE_3_BENCHMARK_AND_CONFIGURATION_COMPARISON_IMPLEMENTATION_PLAN.md).
-No Phase 3 implementation or public release is approved by the planning document.
+**Implementation status:** Complete and verified locally as of 2026-12-30. See the
+[Phase 3 completion report](evidence/PHASE_3_COMPLETION_REPORT.md) and
+[ADR-0005](adr/ADR-0005-phase3-benchmark-comparison-contracts.md). Strict
+`lens.benchmark.suite.v0.1`, `lens.benchmark.run-set.v0.1`, and `lens.benchmark.comparison.v0.1`
+contracts, additive analyzer correction-duration metrics (`analyzerVersion: 0.2.0`), streaming
+comparability/guardrail/Pareto evaluation, `benchmark validate`/`compare`/`report` CLI commands,
+offline comparison HTML reporting, a 10-case fictional benchmark suite, and 10,000-run performance
+evidence are implemented and verified. Public release remains an owner decision.
 
 ### Scope
 

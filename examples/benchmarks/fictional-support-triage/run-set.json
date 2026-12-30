@@ -1,0 +1,816 @@
+{
+  "schemaVersion": "lens.benchmark.run-set.v0.1",
+  "suiteDigest": "sha256:ddc07be401bf2e95838df1b9bb3c59c011f381827c7070088837e3809e86d0ca",
+  "entries": [
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-001-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-001-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-001-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-002-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-002-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-002-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-003-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-003-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-003-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-004-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-004-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-004-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-005-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-005-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-005-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-006-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-006-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-006-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-007-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-007-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-007-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-008-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-008-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-008-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-009-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-009-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-009-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-economical-fast/case-010-r1.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-economical-fast/case-010-r2.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-economical-fast/case-010-r3.json",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-001-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-001-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-001-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-002-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-002-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-002-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-003-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-003-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-003-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-004-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-004-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-004-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-005-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-005-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-005-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-006-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-006-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-006-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-007-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-007-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-007-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-008-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-008-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-008-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-009-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-009-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-009-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-010-r1.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-010-r2.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-legacy-baseline/case-010-r3.json",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-001-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-001-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-001-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-002-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-002-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-002-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-003-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-003-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-003-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-004-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-004-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-004-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-005-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-005-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-005-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-006-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-006-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-006-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-007-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-007-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-007-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-008-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-008-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-008-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-009-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-009-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-009-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "1",
+      "analysisRef": "analyses/cfg-quality-focused/case-010-r1.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "2",
+      "analysisRef": "analyses/cfg-quality-focused/case-010-r2.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "repetition": "3",
+      "analysisRef": "analyses/cfg-quality-focused/case-010-r3.json",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 import { parseArguments } from './arguments.js';
 import { runAnalyzeCommand } from './commands/analyze.js';
+import {
+  runBenchmarkCompareCommand,
+  runBenchmarkReportCommand,
+  runBenchmarkValidateCommand,
+} from './commands/benchmark.js';
 import { runRedactCommand } from './commands/redact.js';
 import { runReportCommand } from './commands/report.js';
 import { runValidateCommand } from './commands/validate.js';
@@ -13,6 +18,9 @@ const HELP_TEXT = [
   '  nexus-lens redact <file> --out <path> [--force] [--json]',
   '  nexus-lens analyze <file> --out <analysis.json> [--config <config.json>] [--force] [--json]',
   '  nexus-lens report <analysis.json> --out <report.html> [--force] [--json]',
+  '  nexus-lens benchmark validate <suite.json> [--json]',
+  '  nexus-lens benchmark compare <suite.json> --runs <run-set.json> --out <comparison.json> [--force] [--json]',
+  '  nexus-lens benchmark report <comparison.json> --out <report.html> [--force] [--json]',
   '  nexus-lens --help',
   '  nexus-lens --version',
   '',
@@ -57,16 +65,22 @@ export async function runCli(arguments_: ReadonlyArray<string>, io: CliIo): Prom
     return parsed.exitCode;
   }
 
-  if (parsed.value.command === 'validate') {
-    return runValidateCommand(parsed.value, io);
+  switch (parsed.value.command) {
+    case 'validate':
+      return runValidateCommand(parsed.value, io);
+    case 'redact':
+      return runRedactCommand(parsed.value, io);
+    case 'analyze':
+      return runAnalyzeCommand(parsed.value, io);
+    case 'report':
+      return runReportCommand(parsed.value, io);
+    case 'benchmark validate':
+      return runBenchmarkValidateCommand(parsed.value, io);
+    case 'benchmark compare':
+      return runBenchmarkCompareCommand(parsed.value, io);
+    case 'benchmark report':
+      return runBenchmarkReportCommand(parsed.value, io);
   }
-  if (parsed.value.command === 'redact') {
-    return runRedactCommand(parsed.value, io);
-  }
-  if (parsed.value.command === 'analyze') {
-    return runAnalyzeCommand(parsed.value, io);
-  }
-  return runReportCommand(parsed.value, io);
 }
 
 export {

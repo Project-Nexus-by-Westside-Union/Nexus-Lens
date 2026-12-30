@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "lens.benchmark.suite.v0.1",
+  "suiteId": "fictional-support-triage-v1",
+  "suiteVersion": "1.0.0",
+  "title": "Fictional support triage benchmark suite",
+  "description": "Synthetic ten-case, three-configuration benchmark illustrating exact Pareto tradeoffs across quality, cost, latency, and human correction time.",
+  "provenance": {
+    "classification": "synthetic",
+    "license": "Apache-2.0",
+    "sourceDescription": "Wholly fictional synthetic dataset generated deterministically for Nexus Lens Phase 3 verification."
+  },
+  "allowedTraceSchemaVersions": ["lens.trace.v0.2"],
+  "currency": "USD",
+  "repetitionsPerCase": "3",
+  "cases": [
+    {
+      "caseId": "case-001",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:9c55c9cc6c7454aac54c69a983b07a5a1c5c09a63517fbcc2d4f417619008864",
+      "taskClass": "billing_inquiry",
+      "difficulty": "routine",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-002",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:bb6818a8b31db9376302805456106685fbc6c87514ffe36ba389430ead205673",
+      "taskClass": "account_access",
+      "difficulty": "routine",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-003",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:39290924a2ccf568cdcb504dbd54b2504694e782f7fa80e8beb21ebc2ffaf612",
+      "taskClass": "webhook_failure",
+      "difficulty": "moderate",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-004",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:467dc0f8a2372924f18fdb3825dfa663dc7fa15af86e5add2212be048fc86152",
+      "taskClass": "plan_upgrade",
+      "difficulty": "routine",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-005",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:e8f1c60abaa597b3632bfa174f370a76176b3d8aa66891eecb15c48bc6eebad6",
+      "taskClass": "invoice_discrepancy",
+      "difficulty": "moderate",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-006",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:5f91161bceafcfc74d479f8e80cd5fabd69962a8976a79c7f58e03e8ab13de05",
+      "taskClass": "sso_configuration",
+      "difficulty": "complex",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-007",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:96f8c4f4d98e76c97887691b61580ca7a57ada1a1653fe7bbc42c13cb9c561d3",
+      "taskClass": "rate_limit_triage",
+      "difficulty": "moderate",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-008",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:5fe4c7bcd2eda5281416edb30f69eb3f7287bd9d36c1a66992c20be064539c81",
+      "taskClass": "data_export_request",
+      "difficulty": "complex",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-009",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:cfd26b20b85ba95d72b66b100401c5a66b20bc4d2b62ea91c613898d4c72390a",
+      "taskClass": "audit_log_lookup",
+      "difficulty": "routine",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    },
+    {
+      "caseId": "case-010",
+      "caseVersion": "1.0.0",
+      "caseDigest": "sha256:7387a9623a3ba5c7f007d3b4f4c47743ad490eea0f4d31f3d6d312d0e3a13eea",
+      "taskClass": "incident_escalation",
+      "difficulty": "complex",
+      "provenanceClassification": "synthetic",
+      "expectedOutcomeType": "support_ticket_triaged",
+      "expectedUnit": "tickets",
+      "expectedQualityScale": "0_to_1",
+      "graderVersion": "fictional.grader.v1",
+      "requireCompletion": true,
+      "requireAcceptance": true,
+      "requireQuality": true
+    }
+  ],
+  "configurations": [
+    {
+      "configurationId": "cfg-economical-fast",
+      "configurationVersion": "1.0.0",
+      "candidateConfigurationDigest": "sha256:d45fd0fd293bad0eaba2135b57692a04a0abff3adf4daf1f29de2152644324d5",
+      "runtimeId": "fictional-runtime",
+      "runtimeVersion": "1.0.0",
+      "provider": "fictional-provider",
+      "model": "fictional-model-mini-v2",
+      "modelVersion": "1.0.0",
+      "infrastructureClass": "hosted",
+      "workflowVersion": "workflow.v1",
+      "toolCatalogVersion": "tools.v1",
+      "contextPolicyVersion": "context.v1",
+      "cachePolicyVersion": "cache.v1",
+      "retryPolicyVersion": "retry.v1",
+      "fallbackPolicyVersion": "fallback.v1",
+      "timeoutPolicyVersion": "timeout.v1",
+      "safetyPolicyVersion": "safety.v1",
+      "pricingCurrency": "USD",
+      "pricingVersion": "fictional.pricing.2026-09",
+      "pricingEffectiveDate": "2026-09-01"
+    },
+    {
+      "configurationId": "cfg-legacy-baseline",
+      "configurationVersion": "1.0.0",
+      "candidateConfigurationDigest": "sha256:b16b6c3d3eed56ddbceeb78364466dde77e5f258dbb4e4f6d6bfcce0eb9e30c3",
+      "runtimeId": "fictional-runtime",
+      "runtimeVersion": "1.0.0",
+      "provider": "fictional-provider",
+      "model": "fictional-model-legacy-v1",
+      "modelVersion": "1.0.0",
+      "infrastructureClass": "hosted",
+      "workflowVersion": "workflow.v1",
+      "toolCatalogVersion": "tools.v1",
+      "contextPolicyVersion": "context.v1",
+      "cachePolicyVersion": "cache.v1",
+      "retryPolicyVersion": "retry.v1",
+      "fallbackPolicyVersion": "fallback.v1",
+      "timeoutPolicyVersion": "timeout.v1",
+      "safetyPolicyVersion": "safety.v1",
+      "pricingCurrency": "USD",
+      "pricingVersion": "fictional.pricing.2026-09",
+      "pricingEffectiveDate": "2026-09-01"
+    },
+    {
+      "configurationId": "cfg-quality-focused",
+      "configurationVersion": "1.0.0",
+      "candidateConfigurationDigest": "sha256:b63709da427a29e70d79d6c91120979f918f996504732abd572c00169cc97682",
+      "runtimeId": "fictional-runtime",
+      "runtimeVersion": "1.0.0",
+      "provider": "fictional-provider",
+      "model": "fictional-model-pro-v2",
+      "modelVersion": "1.0.0",
+      "infrastructureClass": "hosted",
+      "workflowVersion": "workflow.v1",
+      "toolCatalogVersion": "tools.v1",
+      "contextPolicyVersion": "context.v1",
+      "cachePolicyVersion": "cache.v1",
+      "retryPolicyVersion": "retry.v1",
+      "fallbackPolicyVersion": "fallback.v1",
+      "timeoutPolicyVersion": "timeout.v1",
+      "safetyPolicyVersion": "safety.v1",
+      "pricingCurrency": "USD",
+      "pricingVersion": "fictional.pricing.2026-09",
+      "pricingEffectiveDate": "2026-09-01"
+    }
+  ],
+  "dimensions": [
+    {
+      "dimensionId": "acceptance_rate",
+      "direction": "maximize"
+    },
+    {
+      "dimensionId": "completion_rate",
+      "direction": "maximize"
+    },
+    {
+      "dimensionId": "cost_per_accepted_outcome",
+      "direction": "minimize"
+    },
+    {
+      "dimensionId": "end_to_end_latency_ms",
+      "direction": "minimize"
+    },
+    {
+      "dimensionId": "human_correction_rate",
+      "direction": "minimize"
+    },
+    {
+      "dimensionId": "human_correction_time_ms",
+      "direction": "minimize",
+      "denominatorKind": "accepted_outcomes"
+    },
+    {
+      "dimensionId": "quality",
+      "direction": "maximize"
+    }
+  ],
+  "guardrails": [
+    {
+      "guardrailId": "min-quality-080",
+      "kind": "min_dimension",
+      "dimensionId": "quality",
+      "threshold": {
+        "kind": "ratio",
+        "numerator": "80",
+        "denominator": "100"
+      },
+      "description": "Require at least 80% average outcome quality across all matched cases."
+    },
+    {
+      "guardrailId": "zero-high-findings",
+      "kind": "max_findings_by_severity",
+      "severity": "high",
+      "maxCount": "0",
+      "description": "Forbid high-severity findings on any benchmark run."
+    }
+  ]
+}

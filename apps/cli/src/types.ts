@@ -1,4 +1,4 @@
-export const CLI_VERSION = '0.0.4' as const;
+export const CLI_VERSION = '0.0.5' as const;
 
 export const CLI_EXIT_CODES = Object.freeze({
   success: 0,
@@ -22,10 +22,26 @@ export const CLI_DIAGNOSTIC_CODES = Object.freeze({
   analysisInputInvalid: 'CLI_ANALYSIS_INPUT_INVALID',
   analysisInputLimit: 'CLI_ANALYSIS_INPUT_LIMIT',
   reportFailed: 'CLI_REPORT_FAILED',
+  benchmarkSuiteInvalid: 'CLI_BENCHMARK_SUITE_INVALID',
+  benchmarkSuiteLimit: 'CLI_BENCHMARK_SUITE_LIMIT',
+  benchmarkRunSetInvalid: 'CLI_BENCHMARK_RUN_SET_INVALID',
+  benchmarkRunSetLimit: 'CLI_BENCHMARK_RUN_SET_LIMIT',
+  benchmarkRunRefUnsafe: 'CLI_BENCHMARK_RUN_REF_UNSAFE',
+  benchmarkTotalBytesLimit: 'CLI_BENCHMARK_TOTAL_BYTES_LIMIT',
+  benchmarkCompareFailed: 'CLI_BENCHMARK_COMPARE_FAILED',
+  benchmarkComparisonInvalid: 'CLI_BENCHMARK_COMPARISON_INVALID',
+  benchmarkComparisonLimit: 'CLI_BENCHMARK_COMPARISON_LIMIT',
 } as const);
 
 export type CliExitCode = (typeof CLI_EXIT_CODES)[keyof typeof CLI_EXIT_CODES];
-export type CliCommandName = 'validate' | 'redact' | 'analyze' | 'report';
+export type CliCommandName =
+  | 'validate'
+  | 'redact'
+  | 'analyze'
+  | 'report'
+  | 'benchmark validate'
+  | 'benchmark compare'
+  | 'benchmark report';
 export type CliDiagnosticSeverity = 'info' | 'warning' | 'error';
 export type CliDiagnosticCategory =
   | 'usage'

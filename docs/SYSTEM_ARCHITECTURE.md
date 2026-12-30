@@ -1,7 +1,7 @@
 # Nexus Lens System Architecture
 
 **Version:** 0.1 draft  
-**Status:** Phase 2 analysis, static local report, and completion evidence implemented through Batch 12; later components remain proposed
+**Status:** Phases 1–3 (`v0.2.0` target: trace pipeline, analyzer, static report, and import-only benchmark comparison) implemented and verified locally; Phase 4 runtime adapters remain proposed
 **Owner:** Nexus Lens Maintainers
 
 ## 1. Architectural objective
@@ -174,12 +174,23 @@ Requirements:
 - Never performs model calls.
 - Cannot edit traces or runtime configuration.
 
+### `benchmark-model`
+
+- Implemented in Phase 3 as `@nexus-lens/benchmark-model@0.0.1`.
+- Owns strict `lens.benchmark.suite.v0.1`, `lens.benchmark.run-set.v0.1`, and
+  `lens.benchmark.comparison.v0.1` JSON contracts, exact codecs, path-safety validators, resource
+  ceilings, and deterministic SHA-256 identity helpers.
+- Contains no filesystem, aggregation, Pareto, HTML, or CLI behavior.
+
 ### `benchmark-core`
 
-- Runs declared workload cases through an external runner interface.
-- Imports results from runners where direct execution is inappropriate.
-- Calculates quality, cost, latency, reliability, and human-intervention metrics.
-- Identifies non-dominated configurations only among comparable cases.
+- Implemented in Phase 3 as `@nexus-lens/benchmark-core@0.0.1` (`comparatorVersion: 0.2.0`).
+- Streams matched `lens.analysis.v0.1` artifacts without retaining full analyses in memory.
+- Enforces complete matrix coverage, analysis/trace/redaction/rule-set compatibility, currency
+  isolation, exact `bigint`/rational/decimal aggregates, descriptive uncertainty (with inferential
+  confidence intervals explicitly unavailable), hard eligibility guardrails, and exact Pareto
+  dominance (`selectionPolicy: non_dominated_set_only`, `autoApplied: false`).
+- Performs no agent execution, runner invocation, filesystem access, or network calls.
 
 ### `report-model`
 
@@ -206,13 +217,16 @@ Requirements:
 
 ### `cli`
 
-Implemented commands through Batch 12:
+Implemented commands through Phase 3 (`@nexus-lens/cli@0.0.5`):
 
 ```text
 nexus-lens validate <trace>
 nexus-lens redact <trace> --out <path>
 nexus-lens analyze <trace> --out <analysis.json> [--config <config.json>]
 nexus-lens report <analysis.json> --out <report.html>
+nexus-lens benchmark validate <suite.json>
+nexus-lens benchmark compare <suite.json> --runs <run-set.json> --out <comparison.json>
+nexus-lens benchmark report <comparison.json> --out <report.html>
 ```
 
 `analyze` composes the trace reader, mandatory redaction, bounded analyzer core, optional standard

@@ -41,6 +41,12 @@ importers:
       '@nexus-lens/analyzer-core':
         specifier: workspace:*
         version: link:../../packages/analyzer-core
+      '@nexus-lens/benchmark-core':
+        specifier: workspace:*
+        version: link:../../packages/benchmark-core
+      '@nexus-lens/benchmark-model':
+        specifier: workspace:*
+        version: link:../../packages/benchmark-model
       '@nexus-lens/local-report':
         specifier: workspace:*
         version: link:../../packages/local-report
@@ -69,8 +75,32 @@ importers:
         specifier: workspace:*
         version: link:../trace-schema
 
+  packages/benchmark-core:
+    dependencies:
+      '@nexus-lens/benchmark-model':
+        specifier: workspace:*
+        version: link:../benchmark-model
+      '@nexus-lens/report-model':
+        specifier: workspace:*
+        version: link:../report-model
+
+  packages/benchmark-model:
+    dependencies:
+      '@nexus-lens/report-model':
+        specifier: workspace:*
+        version: link:../report-model
+      '@nexus-lens/trace-schema':
+        specifier: workspace:*
+        version: link:../trace-schema
+      zod:
+        specifier: 4.5.4
+        version: 4.5.4
+
   packages/local-report:
     dependencies:
+      '@nexus-lens/benchmark-model':
+        specifier: workspace:*
+        version: link:../benchmark-model
       '@nexus-lens/report-model':
         specifier: workspace:*
         version: link:../report-model

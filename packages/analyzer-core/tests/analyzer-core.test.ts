@@ -365,6 +365,22 @@ describe('streaming analyzer', () => {
       kind: 'duration_ms',
       value: 100n,
     });
+    expect(metric(first, 'activity.results_accepted_after_correction').value).toEqual({
+      kind: 'count',
+      value: 1n,
+    });
+    expect(metric(first, 'duration.correction.total_ms').value).toEqual({
+      kind: 'duration_ms',
+      value: 20n,
+    });
+    expect(metric(first, 'duration.correction.median_ms').value).toEqual({
+      kind: 'duration_ms',
+      value: 20n,
+    });
+    expect(metric(first, 'duration.correction.p95_ms').value).toEqual({
+      kind: 'duration_ms',
+      value: 20n,
+    });
     expect(metric(first, 'cost.total', { currency: 'CAD' }).value).toEqual({
       kind: 'money_micros',
       value: 100n,
@@ -469,6 +485,14 @@ describe('streaming analyzer', () => {
     });
     expect(completeness(analysis, 'lifecycle').status).toBe('partial');
     expect(completeness(analysis, 'outcomes').status).toBe('complete');
+    expect(metric(analysis, 'duration.correction.total_ms').value).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'duration.correction_not_observed',
+    });
+    expect(metric(analysis, 'duration.correction.median_ms').value).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'duration.correction_not_observed',
+    });
   });
 
   it('keeps missing pricing distinct from zero', () => {

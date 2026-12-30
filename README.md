@@ -1,102 +1,186 @@
 # Nexus Lens
 
-> Open-source observability and efficiency analysis for AI agents.
+> Open-source, local-first observability, efficiency analysis, and benchmark comparison for AI agents.
 
-Nexus Lens helps developers and operators understand whether an AI-agent workflow is delivering useful outcomes efficiently. It reads execution traces from different agent runtimes, normalizes them into one portable format, and produces a local report covering cost, latency, reliability, retries, tool use, corrections, fallbacks, and completed outcomes.
+Nexus Lens helps developers and engineering teams evaluate whether AI-agent workflows actually deliver accepted outcomes efficiently—without uploading private traces, prompts, or credentials to a third-party service.
 
-## Why it exists
+Instead of optimizing blindly for raw token spend, Nexus Lens ties **cost, latency, reliability, retries, tool overhead, fallbacks, and human correction effort** directly to **accepted work completed under your quality and policy guardrails**.
 
-Agent teams often measure provider tokens or total spend without knowing which work actually completed, which runtime performed best, where repeated context created waste, or when an expensive configuration improved quality enough to justify itself.
+---
 
-Nexus Lens changes the unit of analysis from **tokens consumed** to **accepted work completed under the required quality and policy constraints**.
+## Core principles
 
-## Initial product promise
+- **Local-first and offline by default:** Runs entirely on your machine with zero outbound network calls and zero telemetry.
+- **Read-only and advisory:** Never executes agent tasks, proxies model calls, or mutates production routing (`autoApplied: false`).
+- **Privacy by design:** Prompt bodies, hidden reasoning, credentials, and raw tool payloads are excluded by default; mandatory structural redaction runs before analysis and fails closed on residual secrets.
+- **Exact arithmetic:** Counts, durations, ratios, and monetary micros use exact `bigint` and rational arithmetic—never binary floating-point currency math.
+- **Honest missing evidence:** Missing cost, outcome, quality, or statistical confidence data stays explicitly `unavailable`; it is never silently treated as zero.
+- **Tradeoffs, not manufactured winners:** Configuration benchmarks apply hard quality/policy guardrails first and report the exact **Pareto non-dominated set**, never an opaque weighted score.
 
-```text
-Runtime trace
-    -> neutral Nexus trace
-    -> local deterministic analysis
-    -> private HTML/JSON report
-    -> human-reviewed recommendation
-```
+---
 
-## MVP capabilities
+## What you can do today (`v0.2`)
 
-- Import neutral JSONL traces.
-- Validate and version trace records.
-- Redact configured sensitive fields before analysis.
-- Calculate session, request, execution, task, and outcome metrics.
-- Detect common efficiency anti-patterns using explainable rules.
-- Generate a self-contained local HTML report and machine-readable JSON result.
-- Support adapter packages without making any runtime a core dependency.
+### 1. Single-trace validation, redaction, analysis, and offline HTML reporting (`v0.1`)
 
-Configuration comparison and Pareto analysis are planned for Phase 3/v0.2, after the local analyzer
-and report have shipped and matched benchmark inputs are available.
+- **Validate** canonical JSONL traces (`lens.trace.v0.1` and `lens.trace.v0.2`, rejecting mixed versions and conflicting duplicates).
+- **Redact** traces deterministically with structural allowlisting and residual-secret scanning.
+- **Analyze** streaming traces into a deterministic `lens.analysis.v0.1` JSON artifact with exact operational, cost, outcome, latency, reliability, and human-correction metrics plus six explainable anti-pattern rules:
+  - Missing outcome
+  - Unpriced usage
+  - Tool-schema dominance
+  - Model-mediated polling
+  - Retry loop
+  - Fallback thrashing
+- **Render** a self-contained, script-free offline HTML report (`script-src 'none'` CSP, zero external requests).
 
-## Explicit non-goals for v0.1
+### 2. Multi-configuration benchmark comparison and Pareto frontier (`v0.2`)
 
-- Running agent tasks.
-- Acting as a model proxy or agent gateway.
-- Automatically changing production routing.
-- Uploading raw prompts or customer content.
-- Replacing provider billing records.
-- Building a hosted multi-tenant control plane.
-- Reproducing Uber’s internal software factory, context graph, dashboards, code, or assets.
+- **Validate** strict `lens.benchmark.suite.v0.1` JSON benchmark suites (safe case/configuration metadata, declared currency, fixed dimension directions, and hard guardrails).
+- **Compare** two or more candidate configurations across an explicit local run-set manifest (`lens.benchmark.run-set.v0.1`) referencing `lens.analysis.v0.1` artifacts—enforcing complete case/configuration/repetition matrix matching, compatibility checks, exact aggregates, descriptive uncertainty, hard eligibility guardrails, and exact multi-dimensional Pareto dominance.
+- **Render** a self-contained, script-free offline HTML benchmark comparison report showing non-dominated tradeoffs, dominance witnesses, guardrail results, per-case breakdowns, and explicit limitations.
 
-## Current command-line experience
+---
+
+## Quick start
+
+### Prerequisites
+
+- **Node.js** `>= 22.0.0`
+- **pnpm** `>= 10.0.0`
+
+### Install and build
 
 ```bash
+pnpm install --frozen-lockfile
 pnpm build
+```
+
+### Analyze a trace and generate an offline HTML report
+
+Run the full trace pipeline against the included synthetic example ([sample-session.jsonl](examples/traces/sample-session.jsonl)):
+
+```bash
+mkdir -p .lens
+
+# 1. Validate the canonical trace
 pnpm lens validate ./examples/traces/sample-session.jsonl
-pnpm lens validate ./examples/traces/sample-session.jsonl --json
-mkdir -p ./.lens
+
+# 2. Produce a redacted canonical trace
 pnpm lens redact ./examples/traces/sample-session.jsonl --out ./.lens/redacted.jsonl
+
+# 3. Analyze metrics, completeness, and standard anti-pattern findings
 pnpm lens analyze ./examples/traces/sample-session.jsonl --out ./.lens/analysis.json
+
+# 4. Generate a self-contained local HTML report
 pnpm lens report ./.lens/analysis.json --out ./.lens/report.html
 ```
 
-`validate`, `redact`, `analyze`, and `report` are implemented for homogeneous `lens.trace.v0.1` and
-`lens.trace.v0.2` files. Mixed schema versions fail explicitly. The strict `lens.analysis.v0.1` report model,
-`lens.config.analysis.v0.1` configuration contract, bounded streaming analyzer, and six deterministic
-standard rules are implemented as private workspace packages. `analyze` runs the same mandatory
-redaction pipeline, defaults to the standard rule set, and publishes deterministic analysis JSON
-atomically. `report` strictly validates that artifact and publishes a deterministic, self-contained
-HTML report with inline CSS/SVG, a restrictive Content Security Policy, no client JavaScript, and no
-external requests. Benchmarks and runtime adapters remain later phases.
-See the
-[Phase 1 completion report](docs/evidence/PHASE_1_COMPLETION_REPORT.md) for the tested boundaries,
-performance measurement, limitations, and remaining public-release gates. The `nexus-lens`
-product/executable name remains provisional until naming review is complete.
+Open `.lens/report.html` directly in any browser—no local server or internet connection required.
 
-Phase 2's analyzer/report evidence, including the exact 100,000-event measurement, deterministic
-output hashes, compatibility notes, dependency audit, and remaining release decisions, is in the
-[Phase 2 completion report](docs/evidence/PHASE_2_COMPLETION_REPORT.md).
+### Compare candidate configurations with a Pareto frontier
 
-## Relationship to Project Nexus
+Run the benchmark comparison workflow against the included 10-case fictional suite ([fictional-support-triage](examples/benchmarks/fictional-support-triage/PROVENANCE.md)):
 
-Nexus Lens is designed to stand alone as an open-source tool. It can also provide a public telemetry and analysis foundation for the commercial Nexus Platform.
+```bash
+mkdir -p .lens
 
-The open-source project owns the neutral trace specification, local CLI, local reports, basic adapters, benchmark runner, and explainable recommendations. The commercial Nexus Platform may add hosted fleet management, tenant controls, automatic policy enforcement, automatic routing, proprietary outcome intelligence, and managed remediation.
+# 1. Validate the benchmark suite contract
+pnpm lens benchmark validate ./examples/benchmarks/fictional-support-triage/suite.json
 
-No open-source deployment should require a Nexus subscription.
+# 2. Compare candidate configurations across all matched runs
+pnpm lens benchmark compare \
+  ./examples/benchmarks/fictional-support-triage/suite.json \
+  --runs ./examples/benchmarks/fictional-support-triage/run-set.json \
+  --out ./.lens/comparison.json
 
-## Design inspiration and attribution
+# 3. Generate a self-contained comparison HTML report
+pnpm lens benchmark report ./.lens/comparison.json --out ./.lens/comparison-report.html
+```
 
-The methodology is informed by Uber Engineering’s article [“Running a Software Factory Efficiently at Uber Scale”](https://www.uber.com/ca/en/blog/efficient-software-factory/), particularly its focus on decomposing cost, evaluating outcome-denominated efficiency, benchmarking real workloads, comparing configurations across quality and cost, and identifying session-level waste patterns.
+Add `--json` to any command for machine-readable output, or `--force` to safely replace an existing output file atomically.
 
-Nexus Lens is an independent implementation. Do not copy Uber source code, article text, internal metrics, diagrams, visual assets, or trademarks.
+---
 
-## Documentation
+## CLI reference
 
-See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete development documentation set.
+```text
+nexus-lens validate <file> [--json] [--max-errors <1-99>]
+nexus-lens redact <file> --out <path> [--force] [--json]
+nexus-lens analyze <file> --out <analysis.json> [--config <config.json>] [--force] [--json]
+nexus-lens report <analysis.json> --out <report.html> [--force] [--json]
+nexus-lens benchmark validate <suite.json> [--json]
+nexus-lens benchmark compare <suite.json> --runs <run-set.json> --out <comparison.json> [--force] [--json]
+nexus-lens benchmark report <comparison.json> --out <report.html> [--force] [--json]
+```
 
-## Project status
+| Exit code | Meaning                                                                |
+| --------- | ---------------------------------------------------------------------- |
+| `0`       | Success                                                                |
+| `1`       | Usage, syntax, schema, matrix mismatch, or duplicate failure           |
+| `2`       | Security, policy, path-safety, compatibility, or redaction failure     |
+| `3`       | Input/output failure (missing file, existing target without `--force`) |
+| `4`       | Resource-limit failure                                                 |
 
-Phase 1 Batches 0–5 and Phase 2 Batches 6–12 are implemented and verified locally. The repository
-baseline, dual-version trace schema, bounded reader, redaction package, local validation/redaction
-CLI, exact report model, deterministic artifact identity, bounded streaming reduction, core exact
-metrics, completeness logic, versioned standard findings, local analysis CLI, contract/golden tests, compiled-process matrix, no-network guard,
-static local report, report structural snapshot, clean-clone check, and near-1 GiB Phase 1 performance
-evidence are present. Batch 12 adds exact 100,000-event analysis/report measurement, deterministic
-repeat-run evidence, and the final local Phase 2 audit. No production or public release has been
-approved; packages remain private pending the decisions listed in the completion report.
+---
+
+## Repository layout
+
+| Package                    | Responsibility                                                              |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `packages/trace-schema`    | Canonical `lens.trace.v0.1` / `v0.2` schemas and exact codecs               |
+| `packages/trace-reader`    | Bounded streaming JSONL reader with line diagnostics                        |
+| `packages/redaction`       | Deterministic structural minimization and residual-secret scanning          |
+| `packages/report-model`    | Strict `lens.analysis.v0.1` and `lens.config.analysis.v0.1` contracts       |
+| `packages/analyzer-core`   | Bounded streaming metric reducer (exact counts, cost, latency, corrections) |
+| `packages/rules-standard`  | Six deterministic, evidence-linked anti-pattern rules                       |
+| `packages/benchmark-model` | Strict `lens.benchmark.suite/run-set/comparison.v0.1` contracts             |
+| `packages/benchmark-core`  | Comparability gates, exact aggregates, guardrails, and Pareto engine        |
+| `packages/local-report`    | Self-contained, script-free static HTML renderers (analysis & comparison)   |
+| `apps/cli`                 | `nexus-lens` command-line interface and atomic output publisher             |
+
+---
+
+## Development and verification
+
+Run the full local verification suite (formatting, ESLint, strict TypeScript, unit/contract/subprocess tests, builds, doc-link checks, license checks, and secret scanning):
+
+```bash
+pnpm check
+```
+
+Run clean-clone offline verification or local performance benchmarks:
+
+```bash
+pnpm evidence:clean-clone
+pnpm perf:measure:phase3
+```
+
+---
+
+## Explicit non-goals
+
+- Running agent tasks or executing arbitrary benchmark runners
+- Acting as a model proxy or agent gateway
+- Automatically changing production routing or remediation policies
+- Uploading raw prompts, completions, or customer content
+- Replacing provider billing records or currency conversion
+- Hosting a multi-tenant SaaS control plane
+
+---
+
+## Roadmap and status
+
+- **Phase 1 (`v0.0.x`):** Neutral trace schema, streaming reader, mandatory redaction, `validate` & `redact` CLI — _Complete and verified locally_ ([Phase 1 report](docs/evidence/PHASE_1_COMPLETION_REPORT.md))
+- **Phase 2 (`v0.1.0`):** Streaming analyzer, 6 standard rules, `analyze` & offline HTML `report` CLI — _Complete and verified locally_ ([Phase 2 report](docs/evidence/PHASE_2_COMPLETION_REPORT.md))
+- **Phase 3 (`v0.2.0`):** Import-only benchmark suites, matched run-set comparison, guardrails, exact Pareto frontier, and offline comparison HTML report — _Complete and verified locally_ ([Phase 3 report](docs/evidence/PHASE_3_COMPLETION_REPORT.md))
+- **Phase 4 (`v0.3.x`):** Runtime adapters (neutral JSONL reference, provider exports, OpenClaw, Hermes Agent, Pi) — _Planned_
+- **Phase 5 (`v0.4+`):** OpenTelemetry mapping, CI/SARIF export, regression tracking — _Planned_
+
+All packages remain private pending final naming/trademark clearance and public release approval. See [`docs/DOCUMENT_INDEX.md`](docs/DOCUMENT_INDEX.md) for the complete architecture, specification, ADR, and migration documentation set.
+
+---
+
+## Open-source boundary and attribution
+
+Nexus Lens is designed to stand alone under the [Apache License 2.0](LICENSE) with no mandatory dependency on the commercial Nexus Platform. Its efficiency methodology is inspired by Uber Engineering’s article [“Running a Software Factory Efficiently at Uber Scale”](https://www.uber.com/ca/en/blog/efficient-software-factory/) and is an independent implementation containing no Uber code, text, diagrams, or assets.

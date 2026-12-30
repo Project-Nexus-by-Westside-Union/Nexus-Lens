@@ -25,6 +25,34 @@ export interface TraceReadSummaryJson {
   readonly terminationCode?: string;
 }
 
+export interface BenchmarkValidateSummary {
+  readonly suiteId: string;
+  readonly suiteVersion: string;
+  readonly suiteDigest: string;
+  readonly casesDeclared: bigint;
+  readonly configurationsDeclared: bigint;
+  readonly repetitionsPerCase: bigint;
+}
+
+export interface BenchmarkCompareSummary {
+  readonly comparisonId: string;
+  readonly suiteDigest: string;
+  readonly runSetDigest: string;
+  readonly comparatorVersion: string;
+  readonly importedRuns: bigint;
+  readonly nonDominatedCount: bigint;
+  readonly dominatedCount: bigint;
+  readonly ineligibleCount: bigint;
+}
+
+export interface BenchmarkReportSummary {
+  readonly comparisonId: string;
+  readonly rendererVersion: string;
+  readonly configurationsRendered: bigint;
+  readonly dimensionsRendered: bigint;
+  readonly bytesWritten: bigint;
+}
+
 export interface CliExecutionReport {
   readonly command: CliCommandName;
   readonly ok: boolean;
@@ -35,6 +63,9 @@ export interface CliExecutionReport {
   readonly eventsWritten?: bigint;
   readonly analysisSummary?: AnalysisExecutionSummary;
   readonly reportSummary?: ReportExecutionSummary;
+  readonly benchmarkValidateSummary?: BenchmarkValidateSummary;
+  readonly benchmarkCompareSummary?: BenchmarkCompareSummary;
+  readonly benchmarkReportSummary?: BenchmarkReportSummary;
 }
 
 export interface AnalysisExecutionSummary {
@@ -73,6 +104,34 @@ interface ReportExecutionSummaryJson {
   readonly bytesWritten: string;
 }
 
+interface BenchmarkValidateSummaryJson {
+  readonly suiteId: string;
+  readonly suiteVersion: string;
+  readonly suiteDigest: string;
+  readonly casesDeclared: string;
+  readonly configurationsDeclared: string;
+  readonly repetitionsPerCase: string;
+}
+
+interface BenchmarkCompareSummaryJson {
+  readonly comparisonId: string;
+  readonly suiteDigest: string;
+  readonly runSetDigest: string;
+  readonly comparatorVersion: string;
+  readonly importedRuns: string;
+  readonly nonDominatedCount: string;
+  readonly dominatedCount: string;
+  readonly ineligibleCount: string;
+}
+
+interface BenchmarkReportSummaryJson {
+  readonly comparisonId: string;
+  readonly rendererVersion: string;
+  readonly configurationsRendered: string;
+  readonly dimensionsRendered: string;
+  readonly bytesWritten: string;
+}
+
 interface CliExecutionReportJson {
   readonly command: CliCommandName;
   readonly ok: boolean;
@@ -83,6 +142,9 @@ interface CliExecutionReportJson {
   readonly eventsWritten?: string;
   readonly analysisSummary?: AnalysisExecutionSummaryJson;
   readonly reportSummary?: ReportExecutionSummaryJson;
+  readonly benchmarkValidateSummary?: BenchmarkValidateSummaryJson;
+  readonly benchmarkCompareSummary?: BenchmarkCompareSummaryJson;
+  readonly benchmarkReportSummary?: BenchmarkReportSummaryJson;
 }
 
 function serializeAnalysisSummary(summary: AnalysisExecutionSummary): AnalysisExecutionSummaryJson {
@@ -103,6 +165,46 @@ function serializeReportSummary(summary: ReportExecutionSummary): ReportExecutio
     metricsRendered: summary.metricsRendered.toString(10),
     findingsRendered: summary.findingsRendered.toString(10),
     limitationsRendered: summary.limitationsRendered.toString(10),
+    bytesWritten: summary.bytesWritten.toString(10),
+  };
+}
+
+function serializeBenchmarkValidateSummary(
+  summary: BenchmarkValidateSummary,
+): BenchmarkValidateSummaryJson {
+  return {
+    suiteId: summary.suiteId,
+    suiteVersion: summary.suiteVersion,
+    suiteDigest: summary.suiteDigest,
+    casesDeclared: summary.casesDeclared.toString(10),
+    configurationsDeclared: summary.configurationsDeclared.toString(10),
+    repetitionsPerCase: summary.repetitionsPerCase.toString(10),
+  };
+}
+
+function serializeBenchmarkCompareSummary(
+  summary: BenchmarkCompareSummary,
+): BenchmarkCompareSummaryJson {
+  return {
+    comparisonId: summary.comparisonId,
+    suiteDigest: summary.suiteDigest,
+    runSetDigest: summary.runSetDigest,
+    comparatorVersion: summary.comparatorVersion,
+    importedRuns: summary.importedRuns.toString(10),
+    nonDominatedCount: summary.nonDominatedCount.toString(10),
+    dominatedCount: summary.dominatedCount.toString(10),
+    ineligibleCount: summary.ineligibleCount.toString(10),
+  };
+}
+
+function serializeBenchmarkReportSummary(
+  summary: BenchmarkReportSummary,
+): BenchmarkReportSummaryJson {
+  return {
+    comparisonId: summary.comparisonId,
+    rendererVersion: summary.rendererVersion,
+    configurationsRendered: summary.configurationsRendered.toString(10),
+    dimensionsRendered: summary.dimensionsRendered.toString(10),
     bytesWritten: summary.bytesWritten.toString(10),
   };
 }
@@ -142,6 +244,23 @@ function serializeReport(report: CliExecutionReport): CliExecutionReportJson {
     ...(report.reportSummary === undefined
       ? {}
       : { reportSummary: serializeReportSummary(report.reportSummary) }),
+    ...(report.benchmarkValidateSummary === undefined
+      ? {}
+      : {
+          benchmarkValidateSummary: serializeBenchmarkValidateSummary(
+            report.benchmarkValidateSummary,
+          ),
+        }),
+    ...(report.benchmarkCompareSummary === undefined
+      ? {}
+      : {
+          benchmarkCompareSummary: serializeBenchmarkCompareSummary(report.benchmarkCompareSummary),
+        }),
+    ...(report.benchmarkReportSummary === undefined
+      ? {}
+      : {
+          benchmarkReportSummary: serializeBenchmarkReportSummary(report.benchmarkReportSummary),
+        }),
   };
 }
 
@@ -216,6 +335,30 @@ export function emitExecutionReport(io: CliIo, report: CliExecutionReport, json:
         (report.reportSummary?.analysisId ?? 'unknown') +
         '.\n'
       : 'Report rendering failed; no new output was published.\n';
+  } else if (report.command === 'benchmark validate') {
+    status = report.ok
+      ? 'Validated benchmark suite ' +
+        (report.benchmarkValidateSummary?.suiteId ?? 'unknown') +
+        ' (' +
+        (report.benchmarkValidateSummary?.casesDeclared ?? 0n).toString(10) +
+        ' case(s), ' +
+        (report.benchmarkValidateSummary?.configurationsDeclared ?? 0n).toString(10) +
+        ' configuration(s)).\n'
+      : 'Benchmark suite validation failed.\n';
+  } else if (report.command === 'benchmark compare') {
+    status = report.ok
+      ? 'Compared ' +
+        (report.benchmarkCompareSummary?.importedRuns ?? 0n).toString(10) +
+        ' run(s); non-dominated candidates: ' +
+        (report.benchmarkCompareSummary?.nonDominatedCount ?? 0n).toString(10) +
+        '.\n'
+      : 'Benchmark comparison failed; no new output was published.\n';
+  } else if (report.command === 'benchmark report') {
+    status = report.ok
+      ? 'Rendered a self-contained benchmark comparison report for ' +
+        (report.benchmarkReportSummary?.comparisonId ?? 'unknown') +
+        '.\n'
+      : 'Benchmark report rendering failed; no new output was published.\n';
   } else {
     status = report.ok
       ? 'Validated ' + accepted.toString(10) + ' event(s).\n'

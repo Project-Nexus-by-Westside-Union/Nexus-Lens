@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "lens.analysis.v0.1",
+  "analysisId": "sha256:6dcf80470de5accd3ddd1119f1d8ca7590005b387ad6727a0569d3f2d691b8e1",
+  "analyzerVersion": "0.2.0",
+  "ruleSetVersions": ["lens.rules.standard.v0.1"],
+  "traceDigest": "sha256:02769fa55ccc60cf11b31636f93dbf35d470fd730194245adf8a785f41c42ca9",
+  "configurationDigest": "sha256:94ca682c858bb2cb76c395d196af225ca61c7ffcf76edf2b59bbe35a8ae0050d",
+  "sourceObservedThrough": "2026-09-13T00:03:03Z",
+  "scope": {
+    "inputKind": "canonical_jsonl",
+    "traceSchemaVersion": "lens.trace.v0.2",
+    "redactionPolicyVersion": "lens.redaction.v0.2",
+    "eventCount": "10",
+    "sourceObservedFrom": "2026-09-13T00:03:00Z"
+  },
+  "completeness": {
+    "dimensions": [
+      {
+        "dimension": "lifecycle",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "usage",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "pricing",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "outcomes",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "quality",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      },
+      {
+        "dimension": "routing",
+        "status": "complete",
+        "observed": "1",
+        "eligible": "1",
+        "reasonCodes": []
+      }
+    ]
+  },
+  "metrics": {
+    "items": [
+      { "metricId": "activity.tasks", "labels": [], "value": { "kind": "count", "value": "1" } },
+      {
+        "metricId": "activity.tasks_completed",
+        "labels": [],
+        "value": { "kind": "count", "value": "1" }
+      },
+      {
+        "metricId": "activity.tasks_failed",
+        "labels": [],
+        "value": { "kind": "count", "value": "0" }
+      },
+      {
+        "metricId": "cost.total",
+        "labels": [{ "name": "currency", "value": "USD" }],
+        "value": {
+          "kind": "money_micros",
+          "value": "3595",
+          "currency": "USD",
+          "pricingVersions": ["fictional.pricing.2026-09"]
+        }
+      },
+      {
+        "metricId": "duration.correction.total_ms",
+        "labels": [],
+        "value": { "kind": "duration_ms", "value": "2520" }
+      },
+      {
+        "metricId": "duration.task.median_ms",
+        "labels": [],
+        "value": { "kind": "duration_ms", "value": "2035" }
+      },
+      {
+        "metricId": "outcomes.achieved",
+        "labels": [
+          { "name": "outcome_type", "value": "support_ticket_triaged" },
+          { "name": "unit", "value": "tickets" }
+        ],
+        "value": { "kind": "count", "value": "1" }
+      },
+      {
+        "metricId": "quality.acceptance_rate",
+        "labels": [],
+        "value": { "kind": "ratio", "numerator": "1", "denominator": "1" }
+      },
+      {
+        "metricId": "quality.correction_rate",
+        "labels": [],
+        "value": { "kind": "ratio", "numerator": "1", "denominator": "1" }
+      },
+      {
+        "metricId": "quality.outcome_score_average",
+        "labels": [
+          { "name": "outcome_type", "value": "support_ticket_triaged" },
+          { "name": "unit", "value": "tickets" }
+        ],
+        "value": { "kind": "ratio", "numerator": "81", "denominator": "100" }
+      }
+    ]
+  },
+  "findings": [],
+  "limitations": []
+}

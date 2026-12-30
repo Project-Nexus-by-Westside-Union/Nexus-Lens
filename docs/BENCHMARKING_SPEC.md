@@ -144,7 +144,7 @@ Direct runner support may be deferred. Import-and-compare is sufficient for the 
 
 ## 11. Release gate
 
-Benchmark comparison is ready for v0.1 only when:
+Benchmark comparison is ready for `v0.2.0` (per [ADR-0005](adr/ADR-0005-phase3-benchmark-comparison-contracts.md)) only when:
 
 - A synthetic suite has at least two configurations and ten cases.
 - Expected grader outputs are checked into fixtures.

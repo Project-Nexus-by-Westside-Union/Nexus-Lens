@@ -1,8 +1,8 @@
 {
   "name": "@nexus-lens/local-report",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
-  "description": "Deterministic self-contained offline HTML reports for Nexus Lens analysis artifacts",
+  "description": "Deterministic self-contained offline HTML reports for Nexus Lens analysis and benchmark comparison artifacts",
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@nexus-lens/benchmark-model": "workspace:*",
     "@nexus-lens/report-model": "workspace:*"
   }
 }

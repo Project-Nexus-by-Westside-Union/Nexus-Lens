@@ -27,7 +27,19 @@ async function copyCurrentSource(destinationRoot) {
     throw new Error('Unable to enumerate repository source files.');
   }
 
+  const deletedListing = spawnSync('git', ['ls-files', '--deleted', '-z'], {
+    cwd: repositoryRoot,
+    encoding: 'utf8',
+  });
+  if (deletedListing.error !== undefined || deletedListing.status !== 0) {
+    throw new Error('Unable to enumerate deleted repository files.');
+  }
+  const deletedFiles = new Set(deletedListing.stdout.split('\0').filter(Boolean));
+
   for (const repositoryPath of listing.stdout.split('\0').filter(Boolean)) {
+    if (deletedFiles.has(repositoryPath)) {
+      continue;
+    }
     const sourcePath = resolve(repositoryRoot, repositoryPath);
     if (relative(repositoryRoot, sourcePath).startsWith('..')) {
       throw new Error('A source path escaped the repository.');

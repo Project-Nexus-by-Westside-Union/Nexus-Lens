@@ -92,9 +92,12 @@ describe('compiled nexus-lens CLI', () => {
     expect(help.stdout).toContain('nexus-lens redact <file>');
     expect(help.stdout).toContain('nexus-lens analyze <file>');
     expect(help.stdout).toContain('nexus-lens report <analysis.json>');
+    expect(help.stdout).toContain('nexus-lens benchmark validate <suite.json>');
+    expect(help.stdout).toContain('nexus-lens benchmark compare <suite.json>');
+    expect(help.stdout).toContain('nexus-lens benchmark report <comparison.json>');
 
     const version = runCli(['--version']);
-    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.4\n' });
+    expect(version).toMatchObject({ status: 0, stderr: '', stdout: '0.0.5\n' });
   });
 
   it('validates all v0.2 events and rejects a mixed-minor trace', () => {
@@ -242,8 +245,8 @@ describe('compiled nexus-lens CLI', () => {
       expect(parseJsonOutput(defaultRun)).toMatchObject({
         command: 'analyze',
         analysisSummary: {
-          analysisId: 'sha256:19fde28f37d9fbed2bcf06afb6c26aa2ada0d9dc5e2ff8bb829d1b8fde80b7cd',
-          metricsProduced: '52',
+          analysisId: 'sha256:92c94a464d535da64c3b3070690ca9ac170a832f6c20f82b88ebe09168bff957',
+          metricsProduced: '56',
           findingsProduced: '6',
         },
       });

@@ -28,7 +28,7 @@ import { addExactDecimal, nearestRankFromSorted, type DecimalAccumulator } from 
 import { resolveAnalyzerResourceLimits, type AnalyzerResourceLimits } from './limits.js';
 import type { AnalyzerRuleSet, RuleEvaluationContext, RuleEvaluationResult } from './rules.js';
 
-export const ANALYZER_VERSION = '0.1.0';
+export const ANALYZER_VERSION = '0.2.0';
 
 export const DEFAULT_ANALYZER_CONFIGURATION: AnalyzerConfiguration = Object.freeze({
   schemaVersion: 'lens.config.analysis.v0.1',
@@ -87,6 +87,8 @@ interface MutableCounters {
   executionFailed: bigint;
   resultAccepted: bigint;
   resultCorrected: bigint;
+  resultsAcceptedAfterCorrection: bigint;
+  totalCorrectionDurationMs: bigint;
   outcomeRecorded: bigint;
   retryStarted: bigint;
   fallbackStarted: bigint;
@@ -278,6 +280,8 @@ function newCounters(): MutableCounters {
     executionFailed: 0n,
     resultAccepted: 0n,
     resultCorrected: 0n,
+    resultsAcceptedAfterCorrection: 0n,
+    totalCorrectionDurationMs: 0n,
     outcomeRecorded: 0n,
     retryStarted: 0n,
     fallbackStarted: 0n,
@@ -322,6 +326,7 @@ export class StreamingAnalyzer {
   readonly #requestDurations: bigint[] = [];
   readonly #executionDurations: bigint[] = [];
   readonly #taskDurations: bigint[] = [];
+  readonly #correctionDurations: bigint[] = [];
   #traceSchemaVersion: TraceEvent['schemaVersion'] | undefined;
   #sourceObservedFrom: string | undefined;
   #sourceObservedThrough: string | undefined;
@@ -842,6 +847,11 @@ export class StreamingAnalyzer {
       }
       case 'result.corrected':
         this.#counters.resultCorrected += 1n;
+        this.#counters.totalCorrectionDurationMs += event.payload.correctionDurationMs;
+        if (event.payload.acceptedAfterCorrection) {
+          this.#counters.resultsAcceptedAfterCorrection += 1n;
+        }
+        this.#addDuration(this.#correctionDurations, event.payload.correctionDurationMs);
         addBounded(
           this.#correctedResultIds,
           exactKey(['result', event.traceId, event.payload.resultId]),
@@ -991,6 +1001,10 @@ export class StreamingAnalyzer {
     push('activity.executions_failed', scalar('count', this.#counters.executionFailed));
     push('activity.results_accepted', scalar('count', this.#counters.resultAccepted));
     push('activity.results_corrected', scalar('count', this.#counters.resultCorrected));
+    push(
+      'activity.results_accepted_after_correction',
+      scalar('count', this.#counters.resultsAcceptedAfterCorrection),
+    );
     push('activity.outcomes_recorded', scalar('count', this.#counters.outcomeRecorded));
     push('activity.retries_started', scalar('count', this.#counters.retryStarted));
     push('activity.fallbacks_started', scalar('count', this.#counters.fallbackStarted));
@@ -1014,6 +1028,13 @@ export class StreamingAnalyzer {
     this.#addDurationMetrics(push, 'request', this.#requestDurations);
     this.#addDurationMetrics(push, 'execution', this.#executionDurations);
     this.#addDurationMetrics(push, 'task', this.#taskDurations);
+    push(
+      'duration.correction.total_ms',
+      this.#traceSchemaVersion === 'lens.trace.v0.1'
+        ? unavailable('duration.correction_not_observed')
+        : scalar('duration_ms', this.#counters.totalCorrectionDurationMs),
+    );
+    this.#addDurationMetrics(push, 'correction', this.#correctionDurations);
 
     push(
       'reliability.task_completion_rate',
@@ -1080,7 +1101,7 @@ export class StreamingAnalyzer {
 
   #addDurationMetrics(
     push: (id: string, value: MetricValue, labels?: readonly MetricLabelJson[]) => void,
-    kind: 'request' | 'execution' | 'task',
+    kind: 'request' | 'execution' | 'task' | 'correction',
     samples: readonly bigint[],
   ): void {
     const ordered =

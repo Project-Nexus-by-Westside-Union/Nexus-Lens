@@ -25,6 +25,7 @@
     "perf:generate:phase2": "node scripts/generate-phase2-performance-trace.mjs",
     "perf:measure": "node scripts/measure-cli-performance.mjs",
     "perf:measure:phase2": "node scripts/measure-phase2-performance.mjs",
+    "perf:measure:phase3": "node scripts/measure-phase3-performance.mjs",
     "test": "turbo run test",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck"

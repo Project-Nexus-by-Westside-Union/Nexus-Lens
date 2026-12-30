@@ -374,7 +374,7 @@ describe('nexus-lens analyze', () => {
         exitCode: 0,
         readerSummary: { eventsAccepted: '17' },
         analysisSummary: {
-          analyzerVersion: '0.1.0',
+          analyzerVersion: '0.2.0',
           ruleSetVersions: ['lens.rules.standard.v0.1'],
           findingsProduced: '6',
           limitationsProduced: '0',
