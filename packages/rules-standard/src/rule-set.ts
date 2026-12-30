@@ -222,7 +222,7 @@ function appendEvidence(
   budget: StateBudget,
   ruleId: StandardRuleId,
 ): void {
-  if (target.some((candidate) => candidate.eventId === item.eventId) || target.length >= maximum) {
+  if (target.length >= maximum || target.some((candidate) => candidate.eventId === item.eventId)) {
     return;
   }
   budget.claimEvidence(ruleId, item);
@@ -496,7 +496,9 @@ export class StandardRuleSet implements AnalyzerRuleSet {
     }
     const operationKey = exactKey([event.payload.toolId, event.payload.operation]);
     const item = reference(event);
+    let created = false;
     const operation = this.#newGroup(execution.operations, operationKey, () => {
+      created = true;
       const initial: EventReference[] = [];
       appendEvidence(
         initial,
@@ -513,7 +515,7 @@ export class StandardRuleSet implements AnalyzerRuleSet {
         bestEvidence: [...initial],
       };
     });
-    if (operation.bestCount === 1n && operation.currentEvidence[0]?.eventId === item.eventId) {
+    if (created) {
       return;
     }
 

@@ -30,13 +30,6 @@ function diagnosticForError(error: unknown): CliDiagnostic {
   return inputDiagnostic();
 }
 
-function exitCodeForError(error: unknown): CliExitCode {
-  if (error instanceof SafeOutputError && error.category === 'security') {
-    return CLI_EXIT_CODES.security;
-  }
-  return CLI_EXIT_CODES.io;
-}
-
 export async function runRedactCommand(
   arguments_: RedactArguments,
   io: CliIo,
@@ -91,14 +84,15 @@ export async function runRedactCommand(
     return CLI_EXIT_CODES.success;
   } catch (error) {
     await writer?.abort();
-    const exitCode = exitCodeForError(error);
+    const diagnostic = diagnosticForError(error);
+    const exitCode = exitCodeForDiagnostics([diagnostic]);
     emitExecutionReport(
       io,
       {
         command: 'redact',
         ok: false,
         exitCode,
-        diagnostics: Object.freeze([diagnosticForError(error)]),
+        diagnostics: Object.freeze([diagnostic]),
         eventsWritten: 0n,
       },
       arguments_.json,

@@ -331,4 +331,18 @@ describe('boundary behavior', () => {
     (corrected.payload as Record<string, unknown>).qualityLabels = ['fact_fixed', 'fact_fixed'];
     expect(TraceEventJsonSchema.safeParse(corrected).success).toBe(false);
   });
+
+  it('enforces the total extension-item budget across multiple top-level namespaces', () => {
+    const source = readFixture('valid/session-started.json') as Record<string, unknown>;
+    const halfLimit = Math.floor(TRACE_LIMITS.extensionItems / 2) + 10;
+    source.extensions = {
+      'com.example.first': Array.from({ length: halfLimit }, () => 1),
+      'com.example.second': Array.from({ length: halfLimit }, () => 1),
+    };
+    const parsed = TraceEventJsonSchema.safeParse(source);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      expect(parsed.error.issues.some((issue) => issue.path[0] === 'extensions')).toBe(true);
+    }
+  });
 });

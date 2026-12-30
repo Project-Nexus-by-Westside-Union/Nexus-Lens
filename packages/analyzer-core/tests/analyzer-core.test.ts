@@ -488,6 +488,77 @@ describe('streaming analyzer', () => {
     });
   });
 
+  it('reports pricing.not_observed consistently when no request includes pricing', () => {
+    const analysis = analyzeRedactedEvents(
+      redact([requestCompleted(1, 5, undefined), ...completedWork(2)]),
+    );
+
+    expect(completeness(analysis, 'pricing')).toMatchObject({
+      status: 'unavailable',
+      observed: 0n,
+      eligible: 1n,
+      reasonCodes: ['pricing.not_observed'],
+    });
+    expect(metric(analysis, 'cost.total').value).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'pricing.not_observed',
+    });
+    expect(metric(analysis, 'cost.per_completed_task').value).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'pricing.not_observed',
+    });
+    expect(metric(analysis, 'cost.per_accepted_result').value).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'pricing.not_observed',
+    });
+    expect(
+      metric(analysis, 'cost.per_outcome_unit', {
+        outcome_type: 'booking',
+        unit: 'appointments',
+      }).value,
+    ).toEqual({
+      kind: 'unavailable',
+      reasonCode: 'pricing.not_observed',
+    });
+  });
+
+  it('fails closed with a resource limit when pricing-version cardinality exceeds the report bound', () => {
+    const analyzer = createStreamingAnalyzer();
+    const pricedEvents = redact(
+      Array.from({ length: 257 }, (_, index) =>
+        event(
+          'request.completed',
+          {
+            provider: 'fixture-provider',
+            model: 'fixture-model',
+            requestClass: 'interactive',
+            inputUnits: '10',
+            outputUnits: '4',
+            cachedInputUnits: '0',
+            reasoningUnits: '0',
+            durationMs: '5',
+            estimatedCostMicros: '1',
+            currency: 'CAD',
+            pricingVersion: `pricing.v${index + 1}`,
+            finishReason: 'complete',
+          },
+          index + 1,
+          {
+            occurredAt: `2026-01-01T00:${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}Z`,
+            observedAt: `2026-01-01T00:${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}Z`,
+          },
+        ),
+      ),
+    );
+
+    for (let index = 0; index < 256; index += 1) {
+      analyzer.consume(pricedEvents[index]!);
+    }
+    expect(() => analyzer.consume(pricedEvents[256]!)).toThrowError(
+      expect.objectContaining({ code: ANALYZER_ERROR_CODES.resourceLimit }),
+    );
+  });
+
   it('separates currencies and suppresses cross-currency unit economics', () => {
     const analysis = analyzeRedactedEvents(
       redact([

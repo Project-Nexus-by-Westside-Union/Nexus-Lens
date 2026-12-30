@@ -47,6 +47,7 @@ export type ParsedCommand =
     };
 
 const USAGE_ERROR = 'Command arguments are invalid. Run nexus-lens --help.';
+const VALUE_OPTIONS = new Set(['--out', '--config', '--max-errors']);
 
 function errorResult(json: boolean, message = USAGE_ERROR): ParsedCommand {
   return {
@@ -55,6 +56,29 @@ function errorResult(json: boolean, message = USAGE_ERROR): ParsedCommand {
     json,
     message,
   };
+}
+
+function hasFlagBeforeSeparator(
+  arguments_: ReadonlyArray<string>,
+  flags: ReadonlySet<string>,
+): boolean {
+  for (let index = 0; index < arguments_.length; index += 1) {
+    const argument = arguments_[index];
+    if (argument === undefined || argument === '--') {
+      break;
+    }
+    if (VALUE_OPTIONS.has(argument)) {
+      const next = arguments_[index + 1];
+      if (next !== undefined && !next.startsWith('-')) {
+        index += 1;
+      }
+      continue;
+    }
+    if (flags.has(argument)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function readOptionValue(
@@ -91,8 +115,105 @@ function parseMaxErrors(value: string | undefined): number | null {
   return parsed;
 }
 
+const HELP_FLAGS = new Set(['--help', '-h']);
+const VERSION_FLAGS = new Set(['--version', '-v']);
+const JSON_FLAGS = new Set(['--json']);
+
+interface ParsedOutputOptions {
+  readonly inputPath: string;
+  readonly outputPath: string;
+  readonly configurationPath?: string;
+  readonly force: boolean;
+  readonly json: boolean;
+}
+
+function parseOutputCommandOptions(
+  remaining: ReadonlyArray<string>,
+  allowConfig: boolean,
+):
+  | { readonly ok: true; readonly value: ParsedOutputOptions }
+  | { readonly ok: false; readonly error: ParsedCommand } {
+  const requestedJson = hasFlagBeforeSeparator(remaining, JSON_FLAGS);
+  let json = false;
+  let force = false;
+  let outputPath: string | undefined;
+  let configurationPath: string | undefined;
+  let optionsEnabled = true;
+  const positionals: string[] = [];
+
+  for (let index = 0; index < remaining.length; index += 1) {
+    const argument = remaining[index];
+    if (argument === undefined) continue;
+    if (optionsEnabled && argument === '--') {
+      optionsEnabled = false;
+      continue;
+    }
+    if (optionsEnabled && argument === '--json') {
+      if (json) return { ok: false, error: errorResult(requestedJson) };
+      json = true;
+      continue;
+    }
+    if (optionsEnabled && argument === '--force') {
+      if (force) return { ok: false, error: errorResult(requestedJson) };
+      force = true;
+      continue;
+    }
+    if (optionsEnabled) {
+      const outputOption = readOptionValue(argument, '--out', remaining, index);
+      if (outputOption.matched) {
+        if (
+          outputPath !== undefined ||
+          outputOption.value === undefined ||
+          outputOption.value.length === 0
+        ) {
+          return { ok: false, error: errorResult(requestedJson) };
+        }
+        outputPath = outputOption.value;
+        index = outputOption.next;
+        continue;
+      }
+
+      if (allowConfig) {
+        const configurationOption = readOptionValue(argument, '--config', remaining, index);
+        if (configurationOption.matched) {
+          if (
+            configurationPath !== undefined ||
+            configurationOption.value === undefined ||
+            configurationOption.value.length === 0
+          ) {
+            return { ok: false, error: errorResult(requestedJson) };
+          }
+          configurationPath = configurationOption.value;
+          index = configurationOption.next;
+          continue;
+        }
+      }
+    }
+    if (optionsEnabled && argument.startsWith('-')) {
+      return { ok: false, error: errorResult(requestedJson) };
+    }
+    positionals.push(argument);
+  }
+
+  const inputPath = positionals[0];
+  if (positionals.length !== 1 || inputPath === undefined || outputPath === undefined) {
+    return { ok: false, error: errorResult(requestedJson) };
+  }
+
+  return {
+    ok: true,
+    value: {
+      inputPath,
+      outputPath,
+      ...(configurationPath === undefined ? {} : { configurationPath }),
+      force,
+      json,
+    },
+  };
+}
+
 function parseValidate(remaining: ReadonlyArray<string>): ParsedCommand {
-  const requestedJson = remaining.includes('--json');
+  const requestedJson = hasFlagBeforeSeparator(remaining, JSON_FLAGS);
   let json = false;
   let maxErrors: number | undefined;
   let optionsEnabled = true;
@@ -127,11 +248,8 @@ function parseValidate(remaining: ReadonlyArray<string>): ParsedCommand {
     positionals.push(argument);
   }
 
-  if (positionals.length !== 1) {
-    return errorResult(requestedJson);
-  }
   const inputPath = positionals[0];
-  if (inputPath === undefined) {
+  if (positionals.length !== 1 || inputPath === undefined) {
     return errorResult(requestedJson);
   }
   return {
@@ -145,214 +263,34 @@ function parseValidate(remaining: ReadonlyArray<string>): ParsedCommand {
   };
 }
 
-function parseRedact(remaining: ReadonlyArray<string>): ParsedCommand {
-  const requestedJson = remaining.includes('--json');
-  let json = false;
-  let force = false;
-  let outputPath: string | undefined;
-  let optionsEnabled = true;
-  const positionals: string[] = [];
-
-  for (let index = 0; index < remaining.length; index += 1) {
-    const argument = remaining[index];
-    if (argument === undefined) continue;
-    if (optionsEnabled && argument === '--') {
-      optionsEnabled = false;
-      continue;
-    }
-    if (optionsEnabled && argument === '--json') {
-      if (json) return errorResult(requestedJson);
-      json = true;
-      continue;
-    }
-    if (optionsEnabled && argument === '--force') {
-      if (force) return errorResult(requestedJson);
-      force = true;
-      continue;
-    }
-    if (optionsEnabled) {
-      const option = readOptionValue(argument, '--out', remaining, index);
-      if (option.matched) {
-        if (outputPath !== undefined || option.value === undefined || option.value.length === 0) {
-          return errorResult(requestedJson);
-        }
-        outputPath = option.value;
-        index = option.next;
-        continue;
-      }
-    }
-    if (optionsEnabled && argument.startsWith('-')) {
-      return errorResult(requestedJson);
-    }
-    positionals.push(argument);
+function parseOutputCommand(
+  command: 'redact' | 'analyze' | 'report',
+  remaining: ReadonlyArray<string>,
+): ParsedCommand {
+  const parsed = parseOutputCommandOptions(remaining, command === 'analyze');
+  if (!parsed.ok) {
+    return parsed.error;
   }
-
-  if (positionals.length !== 1 || outputPath === undefined) {
-    return errorResult(requestedJson);
-  }
-  const inputPath = positionals[0];
-  if (inputPath === undefined) {
-    return errorResult(requestedJson);
+  if (command === 'analyze') {
+    return { kind: 'command', value: { command, ...parsed.value } };
   }
   return {
     kind: 'command',
     value: {
-      command: 'redact',
-      inputPath,
-      outputPath,
-      force,
-      json,
-    },
-  };
-}
-
-function parseAnalyze(remaining: ReadonlyArray<string>): ParsedCommand {
-  const requestedJson = remaining.includes('--json');
-  let json = false;
-  let force = false;
-  let outputPath: string | undefined;
-  let configurationPath: string | undefined;
-  let optionsEnabled = true;
-  const positionals: string[] = [];
-
-  for (let index = 0; index < remaining.length; index += 1) {
-    const argument = remaining[index];
-    if (argument === undefined) continue;
-    if (optionsEnabled && argument === '--') {
-      optionsEnabled = false;
-      continue;
-    }
-    if (optionsEnabled && argument === '--json') {
-      if (json) return errorResult(requestedJson);
-      json = true;
-      continue;
-    }
-    if (optionsEnabled && argument === '--force') {
-      if (force) return errorResult(requestedJson);
-      force = true;
-      continue;
-    }
-    if (optionsEnabled) {
-      const outputOption = readOptionValue(argument, '--out', remaining, index);
-      if (outputOption.matched) {
-        if (
-          outputPath !== undefined ||
-          outputOption.value === undefined ||
-          outputOption.value.length === 0
-        ) {
-          return errorResult(requestedJson);
-        }
-        outputPath = outputOption.value;
-        index = outputOption.next;
-        continue;
-      }
-
-      const configurationOption = readOptionValue(argument, '--config', remaining, index);
-      if (configurationOption.matched) {
-        if (
-          configurationPath !== undefined ||
-          configurationOption.value === undefined ||
-          configurationOption.value.length === 0
-        ) {
-          return errorResult(requestedJson);
-        }
-        configurationPath = configurationOption.value;
-        index = configurationOption.next;
-        continue;
-      }
-    }
-    if (optionsEnabled && argument.startsWith('-')) {
-      return errorResult(requestedJson);
-    }
-    positionals.push(argument);
-  }
-
-  if (positionals.length !== 1 || outputPath === undefined) {
-    return errorResult(requestedJson);
-  }
-  const inputPath = positionals[0];
-  if (inputPath === undefined) {
-    return errorResult(requestedJson);
-  }
-  return {
-    kind: 'command',
-    value: {
-      command: 'analyze',
-      inputPath,
-      outputPath,
-      ...(configurationPath === undefined ? {} : { configurationPath }),
-      force,
-      json,
-    },
-  };
-}
-
-function parseReport(remaining: ReadonlyArray<string>): ParsedCommand {
-  const requestedJson = remaining.includes('--json');
-  let json = false;
-  let force = false;
-  let outputPath: string | undefined;
-  let optionsEnabled = true;
-  const positionals: string[] = [];
-
-  for (let index = 0; index < remaining.length; index += 1) {
-    const argument = remaining[index];
-    if (argument === undefined) continue;
-    if (optionsEnabled && argument === '--') {
-      optionsEnabled = false;
-      continue;
-    }
-    if (optionsEnabled && argument === '--json') {
-      if (json) return errorResult(requestedJson);
-      json = true;
-      continue;
-    }
-    if (optionsEnabled && argument === '--force') {
-      if (force) return errorResult(requestedJson);
-      force = true;
-      continue;
-    }
-    if (optionsEnabled) {
-      const option = readOptionValue(argument, '--out', remaining, index);
-      if (option.matched) {
-        if (outputPath !== undefined || option.value === undefined || option.value.length === 0) {
-          return errorResult(requestedJson);
-        }
-        outputPath = option.value;
-        index = option.next;
-        continue;
-      }
-    }
-    if (optionsEnabled && argument.startsWith('-')) {
-      return errorResult(requestedJson);
-    }
-    positionals.push(argument);
-  }
-
-  if (positionals.length !== 1 || outputPath === undefined) {
-    return errorResult(requestedJson);
-  }
-  const inputPath = positionals[0];
-  if (inputPath === undefined) {
-    return errorResult(requestedJson);
-  }
-  return {
-    kind: 'command',
-    value: {
-      command: 'report',
-      inputPath,
-      outputPath,
-      force,
-      json,
+      command,
+      inputPath: parsed.value.inputPath,
+      outputPath: parsed.value.outputPath,
+      force: parsed.value.force,
+      json: parsed.value.json,
     },
   };
 }
 
 export function parseArguments(arguments_: ReadonlyArray<string>): ParsedCommand {
-  if (arguments_.length === 0 || arguments_.includes('--help') || arguments_.includes('-h')) {
+  if (arguments_.length === 0 || hasFlagBeforeSeparator(arguments_, HELP_FLAGS)) {
     return { kind: 'help' };
   }
-  if (arguments_.includes('--version') || arguments_.includes('-v')) {
+  if (hasFlagBeforeSeparator(arguments_, VERSION_FLAGS)) {
     return { kind: 'version' };
   }
 
@@ -360,14 +298,11 @@ export function parseArguments(arguments_: ReadonlyArray<string>): ParsedCommand
   if (command === 'validate') {
     return parseValidate(remaining);
   }
-  if (command === 'redact') {
-    return parseRedact(remaining);
+  if (command === 'redact' || command === 'analyze' || command === 'report') {
+    return parseOutputCommand(command, remaining);
   }
-  if (command === 'analyze') {
-    return parseAnalyze(remaining);
-  }
-  if (command === 'report') {
-    return parseReport(remaining);
-  }
-  return errorResult(arguments_.includes('--json'), 'A supported command is required.');
+  return errorResult(
+    hasFlagBeforeSeparator(arguments_, JSON_FLAGS),
+    'A supported command is required.',
+  );
 }

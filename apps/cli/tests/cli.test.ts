@@ -146,6 +146,43 @@ describe('nexus-lens validate', () => {
       exitCode: 1,
     });
   });
+
+  it('treats option-like filenames after -- as positional arguments rather than flags', async () => {
+    await withTempDirectory(async (directory) => {
+      const helpNamedInput = join(directory, '--help');
+      await writeValidTrace(helpNamedInput);
+      const capture = captureIo();
+      expect(await runCli(['validate', '--json', '--', helpNamedInput], capture.io)).toBe(0);
+      expect(parseJsonOutput(capture.stdout)).toMatchObject({
+        command: 'validate',
+        ok: true,
+        exitCode: 0,
+      });
+
+      const literalHelpCapture = captureIo();
+      expect(await runCli(['validate', '--json', '--', '--help'], literalHelpCapture.io)).toBe(3);
+      expect(parseJsonOutput(literalHelpCapture.stdout)).toMatchObject({
+        command: 'validate',
+        ok: false,
+        exitCode: 3,
+        diagnostics: [{ code: 'CLI_INPUT_IO' }],
+      });
+
+      const literalVersionCapture = captureIo();
+      expect(await runCli(['validate', '--json', '--', '-v'], literalVersionCapture.io)).toBe(3);
+      expect(parseJsonOutput(literalVersionCapture.stdout)).toMatchObject({
+        command: 'validate',
+        ok: false,
+        exitCode: 3,
+        diagnostics: [{ code: 'CLI_INPUT_IO' }],
+      });
+
+      const badArgsCapture = captureIo();
+      expect(await runCli(['validate', '--', '--json', 'extra'], badArgsCapture.io)).toBe(1);
+      expect(badArgsCapture.stdout.value).toBe('');
+      expect(badArgsCapture.stderr.value).toContain('CLI_USAGE');
+    });
+  });
 });
 
 describe('nexus-lens redact', () => {
@@ -455,7 +492,36 @@ describe('nexus-lens analyze', () => {
       expect(parseJsonOutput(oversizedCapture.stdout)).toMatchObject({
         diagnostics: [{ code: 'CLI_CONFIGURATION_LIMIT', category: 'resource' }],
       });
-      expect(await readdir(directory)).toEqual(['invalid-config.json', 'oversized-config.json']);
+
+      const deeplyNestedConfiguration = join(directory, 'nested-config.json');
+      const nestedOutput = join(directory, 'nested-analysis.json');
+      await writeFile(deeplyNestedConfiguration, '['.repeat(40) + ']'.repeat(40), {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const nestedCapture = captureIo();
+      expect(
+        await runCli(
+          [
+            'analyze',
+            positiveAnalysisFixturePath,
+            '--out',
+            nestedOutput,
+            '--config',
+            deeplyNestedConfiguration,
+            '--json',
+          ],
+          nestedCapture.io,
+        ),
+      ).toBe(1);
+      expect(parseJsonOutput(nestedCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_CONFIGURATION_INVALID', category: 'schema' }],
+      });
+      expect(await readdir(directory)).toEqual([
+        'invalid-config.json',
+        'nested-config.json',
+        'oversized-config.json',
+      ]);
     });
   });
 
@@ -634,9 +700,27 @@ describe('nexus-lens report', () => {
       expect(parseJsonOutput(oversizedCapture.stdout)).toMatchObject({
         diagnostics: [{ code: 'CLI_ANALYSIS_INPUT_LIMIT', category: 'resource' }],
       });
+
+      const pollutedInput = join(directory, 'polluted-analysis.json');
+      const pollutedOutput = join(directory, 'polluted-report.html');
+      await writeFile(pollutedInput, '{"__proto__":{"polluted":true}}\n', {
+        encoding: 'utf8',
+        flag: 'wx',
+      });
+      const pollutedCapture = captureIo();
+      expect(
+        await runCli(
+          ['report', pollutedInput, '--out', pollutedOutput, '--json'],
+          pollutedCapture.io,
+        ),
+      ).toBe(1);
+      expect(parseJsonOutput(pollutedCapture.stdout)).toMatchObject({
+        diagnostics: [{ code: 'CLI_ANALYSIS_INPUT_INVALID', category: 'schema' }],
+      });
       expect(await readdir(directory)).toEqual([
         'invalid-analysis.json',
         'oversized-analysis.json',
+        'polluted-analysis.json',
       ]);
     });
   });

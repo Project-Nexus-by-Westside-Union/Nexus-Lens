@@ -135,13 +135,13 @@ function validateExtensionValue(
   value: unknown,
   context: z.RefinementCtx,
   basePath: PropertyKey[],
-): void {
+  budget: { visitedItems: number },
+): boolean {
   const stack: Array<{
     readonly value: unknown;
     readonly path: PropertyKey[];
     readonly depth: number;
   }> = [{ value, path: [], depth: 0 }];
-  let visitedItems = 0;
 
   while (stack.length > 0) {
     const current = stack.pop();
@@ -149,14 +149,14 @@ function validateExtensionValue(
       break;
     }
 
-    visitedItems += 1;
-    if (visitedItems > TRACE_LIMITS.extensionItems) {
+    budget.visitedItems += 1;
+    if (budget.visitedItems > TRACE_LIMITS.extensionItems) {
       context.addIssue({
         code: 'custom',
         path: [...basePath, ...current.path],
         message: `Extensions must not exceed ${TRACE_LIMITS.extensionItems} traversed items.`,
       });
-      return;
+      return false;
     }
 
     if (current.depth > TRACE_LIMITS.extensionDepth) {
@@ -165,7 +165,7 @@ function validateExtensionValue(
         path: [...basePath, ...current.path],
         message: `Extensions must not exceed depth ${TRACE_LIMITS.extensionDepth}.`,
       });
-      return;
+      return true;
     }
 
     if (typeof current.value === 'string') {
@@ -235,11 +235,14 @@ function validateExtensionValue(
       message: 'Extension values must be JSON-compatible.',
     });
   }
+
+  return true;
 }
 
 export const ExtensionsSchema = z
   .record(z.string(), z.unknown())
   .superRefine((extensions, context) => {
+    const budget = { visitedItems: 0 };
     for (const [key, value] of Object.entries(extensions)) {
       if (
         !hasAtMostUtf8Bytes(key, TRACE_LIMITS.extensionKeyBytes) ||
@@ -253,7 +256,9 @@ export const ExtensionsSchema = z
         });
         continue;
       }
-      validateExtensionValue(value, context, [key]);
+      if (!validateExtensionValue(value, context, [key], budget)) {
+        return;
+      }
     }
   });
 

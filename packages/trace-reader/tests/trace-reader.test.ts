@@ -272,12 +272,25 @@ describe('bounded diagnostics and duplicate index', () => {
     expect(result.diagnostics[0]?.code).toBe(TRACE_DIAGNOSTIC_CODES.identicalDuplicate);
   });
 
-  it('fails closed on a conflicting duplicate', async () => {
+  it('fails closed on a conflicting duplicate without counting it as ignored', async () => {
     const input = readText(`${readerFixtures}conflicting-duplicate.jsonl`);
     const result = await collect(input);
     expect(result.events).toHaveLength(1);
+    expect(result.summary.eventsAccepted).toBe(1n);
+    expect(result.summary.eventsIgnored).toBe(0n);
+    expect(result.summary.eventsRejected).toBe(1n);
     expect(result.summary.terminatedEarly).toBe(true);
     expect(result.summary.terminationCode).toBe(TRACE_DIAGNOSTIC_CODES.conflictingDuplicate);
+  });
+
+  it('fails immediately when given an already-aborted signal on an empty stream', async () => {
+    const controller = new AbortController();
+    controller.abort(new Error('already-aborted'));
+    async function* empty(): AsyncGenerator<Uint8Array> {}
+
+    await expect(readTraceChunks(empty(), {}, { signal: controller.signal })).rejects.toThrow(
+      'already-aborted',
+    );
   });
 
   it('stops rather than weakening duplicate checks when the index is full', async () => {

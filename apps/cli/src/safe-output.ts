@@ -153,6 +153,7 @@ export class AtomicOutputWriter {
   readonly tempPath: string;
   private handle: FileHandle | undefined;
   private published = false;
+  private tempRemoved = false;
 
   private constructor(outputPath: string, tempPath: string, handle: FileHandle) {
     this.outputPath = outputPath;
@@ -206,6 +207,8 @@ export class AtomicOutputWriter {
 
       if (force) {
         await rename(this.tempPath, this.outputPath);
+        this.tempRemoved = true;
+        this.published = true;
       } else {
         try {
           await link(this.tempPath, this.outputPath);
@@ -215,9 +218,10 @@ export class AtomicOutputWriter {
           }
           throw error;
         }
+        this.published = true;
         await unlink(this.tempPath);
+        this.tempRemoved = true;
       }
-      this.published = true;
     } catch (error) {
       if (error instanceof SafeOutputError) {
         throw error;
@@ -235,12 +239,13 @@ export class AtomicOutputWriter {
       }
       this.handle = undefined;
     }
-    if (!this.published) {
+    if (!this.tempRemoved) {
       try {
         await unlink(this.tempPath);
+        this.tempRemoved = true;
       } catch (error) {
-        if (nodeErrorCode(error) !== 'ENOENT') {
-          // Cleanup remains scoped to the exact temporary path and best effort.
+        if (nodeErrorCode(error) === 'ENOENT') {
+          this.tempRemoved = true;
         }
       }
     }

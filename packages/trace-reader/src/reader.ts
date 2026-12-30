@@ -119,6 +119,12 @@ function canonicalDigest(event: TraceEvent): `sha256:${string}` {
   return `sha256:${digest}`;
 }
 
+function assertNotAborted(signal: AbortSignal | undefined): void {
+  if (signal?.aborted === true) {
+    throw signal.reason ?? new Error('Trace reading was aborted.');
+  }
+}
+
 function buildSummary(state: MutableReadState): TraceReadSummary {
   return Object.freeze({
     bytesRead: state.bytesRead,
@@ -258,8 +264,8 @@ export async function readTraceChunks(
     const digest = canonicalDigest(parsed.data);
     const existingDigest = eventIndex.get(parsed.data.eventId);
     if (existingDigest !== undefined) {
-      state.eventsIgnored += 1n;
       if (existingDigest === digest) {
+        state.eventsIgnored += 1n;
         return emitDiagnostic(
           makeDiagnostic(
             TRACE_DIAGNOSTIC_CODES.identicalDuplicate,
@@ -315,13 +321,13 @@ export async function readTraceChunks(
     return true;
   };
 
+  assertNotAborted(options.signal);
+
   for await (const chunk of chunks) {
     if (state.terminatedEarly) {
       break;
     }
-    if (options.signal?.aborted === true) {
-      throw options.signal.reason ?? new Error('Trace reading was aborted.');
-    }
+    assertNotAborted(options.signal);
 
     const buffer = Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
     state.bytesRead += BigInt(buffer.length);
@@ -338,6 +344,25 @@ export async function readTraceChunks(
       const newlineIndex = buffer.indexOf(10, segmentStart);
       const segmentEnd = newlineIndex === -1 ? buffer.length : newlineIndex;
       const segment = buffer.subarray(segmentStart, segmentEnd);
+
+      if (newlineIndex !== -1 && bufferedLineBytes === 0) {
+        if (segment.length > limits.maxLineBytes) {
+          state.eventsRejected += 1n;
+          await emitDiagnostic(
+            makeDiagnostic(TRACE_DIAGNOSTIC_CODES.lineLimit, 'error', 'resource', lineNumber),
+            true,
+          );
+          break;
+        }
+        state.peakBufferedLineBytes = Math.max(state.peakBufferedLineBytes, segment.length);
+        const shouldContinue = await processLine(segment, lineNumber);
+        lineNumber += 1;
+        if (!shouldContinue) {
+          break;
+        }
+        segmentStart = newlineIndex + 1;
+        continue;
+      }
 
       if (!appendSegment(segment)) {
         state.eventsRejected += 1n;

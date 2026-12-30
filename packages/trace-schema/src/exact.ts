@@ -88,10 +88,6 @@ export function serializeExactDecimal(value: ExactDecimal): string {
     serialized = `${negative ? '-' : ''}${padded.slice(0, splitAt)}.${padded.slice(splitAt)}`;
   }
 
-  if (value.significand === 0n && negative) {
-    throw new RangeError('Negative zero is not canonical.');
-  }
-
   assertNumericStringSize(serialized);
   return serialized;
 }

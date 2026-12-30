@@ -329,8 +329,8 @@ const CONTENT_KEY_SUFFIXES = Object.freeze([
   'accountid',
 ]);
 
-function buildPattern(parts: ReadonlyArray<string>): RegExp {
-  return new RegExp(parts.join(''), 'u');
+function buildPattern(parts: ReadonlyArray<string>, flags = 'u'): RegExp {
+  return new RegExp(parts.join(''), flags);
 }
 
 const STRONG_SECRET_PATTERNS = Object.freeze([
@@ -340,8 +340,8 @@ const STRONG_SECRET_PATTERNS = Object.freeze([
   buildPattern(['xox', '[abprs]-', '[A-Za-z0-9-]{20,}']),
   buildPattern(['AI', 'za', '[A-Za-z0-9_-]{24,}']),
   buildPattern(['ey', 'J[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}']),
-  buildPattern(['B', 'earer\\s+[A-Za-z0-9._~+/=-]{20,}']),
-  buildPattern(['-----BEGIN ', '(?:RSA |EC |OPENSSH )?', 'PRIVATE KEY-----']),
+  buildPattern(['B', 'earer\\s+[A-Za-z0-9._~+/=-]{20,}'], 'iu'),
+  buildPattern(['-----BEGIN ', '(?:RSA |DSA |EC |OPENSSH |ENCRYPTED )?', 'PRIVATE KEY-----']),
   buildPattern(['nxl', '_secret_', '[A-Za-z0-9_-]{16,}']),
 ]);
 

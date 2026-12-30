@@ -14,12 +14,12 @@ export function addExactDecimal(accumulator: DecimalAccumulator, value: ExactDec
   accumulator.significand += aligned;
 }
 
-export function nearestRank(
-  samples: readonly bigint[],
+export function nearestRankFromSorted(
+  ordered: readonly bigint[],
   percentileNumerator: bigint,
   percentileDenominator: bigint,
 ): bigint | undefined {
-  if (samples.length === 0) {
+  if (ordered.length === 0) {
     return undefined;
   }
   if (
@@ -30,8 +30,19 @@ export function nearestRank(
     throw new RangeError('Percentile must be within the interval (0, 1].');
   }
 
-  const ordered = [...samples].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   const count = BigInt(ordered.length);
   const rank = (percentileNumerator * count + percentileDenominator - 1n) / percentileDenominator;
   return ordered[Number(rank - 1n)];
+}
+
+export function nearestRank(
+  samples: readonly bigint[],
+  percentileNumerator: bigint,
+  percentileDenominator: bigint,
+): bigint | undefined {
+  if (samples.length === 0) {
+    return undefined;
+  }
+  const ordered = [...samples].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+  return nearestRankFromSorted(ordered, percentileNumerator, percentileDenominator);
 }

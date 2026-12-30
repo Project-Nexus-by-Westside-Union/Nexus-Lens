@@ -24,7 +24,7 @@ import {
 import type { ExactDecimal, TraceEvent } from '@nexus-lens/trace-schema';
 
 import { ANALYZER_ERROR_CODES, AnalyzerError } from './errors.js';
-import { addExactDecimal, nearestRank, type DecimalAccumulator } from './exact.js';
+import { addExactDecimal, nearestRankFromSorted, type DecimalAccumulator } from './exact.js';
 import { resolveAnalyzerResourceLimits, type AnalyzerResourceLimits } from './limits.js';
 import type { AnalyzerRuleSet, RuleEvaluationContext, RuleEvaluationResult } from './rules.js';
 
@@ -117,6 +117,17 @@ function addBounded(set: Set<string>, value: string, limit: number, kind: string
     throw resourceError(kind);
   }
   set.add(value);
+}
+
+function unionSize(left: ReadonlySet<string>, right: ReadonlySet<string>): number {
+  const [smaller, larger] = left.size <= right.size ? [left, right] : [right, left];
+  let overlap = 0;
+  for (const item of smaller) {
+    if (larger.has(item)) {
+      overlap += 1;
+    }
+  }
+  return left.size + right.size - overlap;
 }
 
 function labels(entries: ReadonlyArray<readonly [string, string]>): readonly MetricLabelJson[] {
@@ -636,7 +647,12 @@ export class StreamingAnalyzer {
       this.#costGroups += 1;
     }
     aggregate.totalMicros += cost;
-    aggregate.pricingVersions.add(pricingVersion);
+    addBounded(
+      aggregate.pricingVersions,
+      pricingVersion,
+      REPORT_MODEL_LIMITS.ruleSets,
+      'pricing-version',
+    );
   }
 
   #reduceRequest(
@@ -864,12 +880,8 @@ export class StreamingAnalyzer {
   #buildCompleteness(): readonly CompletenessDimension[] {
     const lifecycleEligible = BigInt(this.#taskIds.size + this.#executionIds.size);
     const lifecycleObserved = BigInt(
-      new Set([
-        ...this.#completedTaskIds,
-        ...this.#failedTaskIds,
-        ...this.#completedExecutionIds,
-        ...this.#failedExecutionIds,
-      ]).size,
+      unionSize(this.#completedTaskIds, this.#failedTaskIds) +
+        unionSize(this.#completedExecutionIds, this.#failedExecutionIds),
     );
     const requestCount = this.#counters.requestCompleted + this.#counters.requestFailed;
     const completedWork = BigInt(this.#completedWorkKeys.size);
@@ -964,7 +976,7 @@ export class StreamingAnalyzer {
     const requestCount = this.#counters.requestCompleted + this.#counters.requestFailed;
     const executionTerminal = this.#counters.executionCompleted + this.#counters.executionFailed;
     const taskTerminal = this.#counters.taskCompleted + this.#counters.taskFailed;
-    const knownResultIds = new Set([...this.#acceptedResultIds, ...this.#correctedResultIds]);
+    const knownResultCount = BigInt(unionSize(this.#acceptedResultIds, this.#correctedResultIds));
 
     push('activity.sessions', scalar('count', BigInt(this.#sessionIds.size)));
     push('activity.tasks', scalar('count', BigInt(this.#taskIds.size)));
@@ -1049,17 +1061,13 @@ export class StreamingAnalyzer {
     );
     push(
       'quality.acceptance_rate',
-      ratio(
-        BigInt(this.#acceptedResultIds.size),
-        BigInt(knownResultIds.size),
-        'denominator.no_known_results',
-      ),
+      ratio(BigInt(this.#acceptedResultIds.size), knownResultCount, 'denominator.no_known_results'),
     );
     push(
       'quality.correction_rate',
       ratio(
         BigInt(this.#correctedResultIds.size),
-        BigInt(knownResultIds.size),
+        knownResultCount,
         'denominator.no_known_results',
       ),
     );
@@ -1075,8 +1083,12 @@ export class StreamingAnalyzer {
     kind: 'request' | 'execution' | 'task',
     samples: readonly bigint[],
   ): void {
-    const median = nearestRank(samples, 50n, 100n);
-    const p95 = nearestRank(samples, 95n, 100n);
+    const ordered =
+      samples.length === 0
+        ? samples
+        : [...samples].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+    const median = nearestRankFromSorted(ordered, 50n, 100n);
+    const p95 = nearestRankFromSorted(ordered, 95n, 100n);
     push(
       `duration.${kind}.median_ms`,
       median === undefined
@@ -1118,11 +1130,11 @@ export class StreamingAnalyzer {
       requestCount > 0n && this.#pricedRequests === requestCount && orderedCosts.length === 1;
     if (!completeSingleCurrency) {
       const reason =
-        this.#pricedRequests < requestCount
-          ? 'pricing.incomplete'
-          : orderedCosts.length > 1
-            ? 'pricing.multiple_currencies'
-            : 'pricing.not_observed';
+        this.#pricedRequests === 0n
+          ? 'pricing.not_observed'
+          : this.#pricedRequests < requestCount
+            ? 'pricing.incomplete'
+            : 'pricing.multiple_currencies';
       push('cost.per_completed_task', unavailable(reason));
       push('cost.per_accepted_result', unavailable(reason));
       return;
@@ -1204,9 +1216,11 @@ export class StreamingAnalyzer {
       const reason =
         ordered.length !== 1
           ? 'outcomes.incomparable_groups'
-          : !costComplete
-            ? 'pricing.incomplete'
-            : 'pricing.multiple_currencies';
+          : this.#pricedRequests === 0n
+            ? 'pricing.not_observed'
+            : !costComplete
+              ? 'pricing.incomplete'
+              : 'pricing.multiple_currencies';
       for (const outcome of ordered) {
         push(
           'cost.per_outcome_unit',

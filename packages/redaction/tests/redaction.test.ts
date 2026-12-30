@@ -213,6 +213,27 @@ describe('residual scanning and fail-closed behavior', () => {
     expect('eventJsonText' in result).toBe(false);
   });
 
+  it('fails closed on case-insensitive bearer tokens and encrypted private-key markers', () => {
+    const bearerValue = ['b', 'earer ', 'a'.repeat(24)].join('');
+    const bearerInput = cleanSession();
+    bearerInput.extensions = { 'com.nexus.fixture': { safeHeader: bearerValue } };
+    const bearerResult = redactTraceEventJson(bearerInput);
+    expect(bearerResult.success).toBe(false);
+    if (!bearerResult.success) {
+      expect(bearerResult.code).toBe(REDACTION_FAILURE_CODES.residualSecret);
+      expect(JSON.stringify(bearerResult.path)).not.toContain(bearerValue);
+    }
+
+    const pemMarker = ['-----BEGIN ', 'ENCRYPTED ', 'PRIVATE KEY-----'].join('');
+    const pemInput = cleanSession();
+    pemInput.extensions = { 'com.nexus.fixture': { safeNote: pemMarker } };
+    const pemResult = redactTraceEventJson(pemInput);
+    expect(pemResult.success).toBe(false);
+    if (!pemResult.success) {
+      expect(pemResult.code).toBe(REDACTION_FAILURE_CODES.residualSecret);
+    }
+  });
+
   it('reports entropy-only extension strings as warnings rather than failures', () => {
     const input = cleanSession();
     input.extensions = {
