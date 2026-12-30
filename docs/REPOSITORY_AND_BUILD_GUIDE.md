@@ -22,17 +22,17 @@ Copy these package files into the new repository root:
 ```text
 START_HERE.md
 README.md
+LICENSE
 AGENTS.md
 CONTRIBUTING.md
 GOVERNANCE.md
 SECURITY.md
-LICENSE_RECOMMENDATION.md
 ANTIGRAVITY_REPO_BOOTSTRAP_PROMPT.md
 docs/
 examples/
 ```
 
-After licensing approval, add the actual `LICENSE` file. Do not commit `LICENSE_RECOMMENDATION.md` as if it were the license.
+Keep the official Apache-2.0 `LICENSE` file unmodified in the repository root.
 
 ## 3. Scaffold target
 
