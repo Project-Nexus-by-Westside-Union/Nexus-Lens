@@ -23,6 +23,7 @@ Copy these package files into the new repository root:
 START_HERE.md
 README.md
 LICENSE
+NOTICE
 AGENTS.md
 CONTRIBUTING.md
 GOVERNANCE.md

@@ -183,4 +183,6 @@ All packages remain private pending final naming/trademark clearance and public 
 
 ## Open-source boundary and attribution
 
-Nexus Lens is designed to stand alone under the [Apache License 2.0](LICENSE) with no mandatory dependency on the commercial Nexus Platform. Its efficiency methodology is inspired by Uber Engineering’s article [“Running a Software Factory Efficiently at Uber Scale”](https://www.uber.com/ca/en/blog/efficient-software-factory/) and is an independent implementation containing no Uber code, text, diagrams, or assets.
+Nexus Lens is developed and maintained by **Nexus Research** and is licensed under the [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE) for required redistribution attribution). It is designed to stand alone with no mandatory dependency on the commercial Nexus Platform.
+
+Its efficiency methodology is inspired by Uber Engineering’s article [“Running a Software Factory Efficiently at Uber Scale”](https://www.uber.com/ca/en/blog/efficient-software-factory/) and is an independent implementation containing no Uber code, text, diagrams, or assets.

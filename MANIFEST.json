@@ -48,6 +48,7 @@
   ],
   "governanceDocuments": [
     "LICENSE",
+    "NOTICE",
     "CONTRIBUTING.md",
     "GOVERNANCE.md",
     "SECURITY.md",
